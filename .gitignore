@@ -1,6 +1,8 @@
 # Dependencies and build output
 node_modules/
 dist/
+dist-ssr/
+*.local
 coverage/
 *.tsbuildinfo
 
@@ -8,6 +10,10 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Logs
+logs/
+*.log
 
 # Editor / OS
 .DS_Store

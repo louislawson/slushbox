@@ -1,0 +1,50 @@
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: calc(var(--space) * 6) calc(var(--space) * 2);
+}
+
+.title {
+  margin: 0;
+  font-size: 2.5rem;
+  letter-spacing: -0.01em;
+}
+
+.tagline {
+  margin: var(--space) 0 calc(var(--space) * 4);
+  font-size: 1.25rem;
+}
+
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  padding: calc(var(--space) * 3);
+  box-shadow: 0 8px 24px rgb(34 37 42 / 0.1);
+}
+
+.card h2 {
+  margin: 0 0 var(--space);
+  font-size: 1.1rem;
+}
+
+.ratios {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ratios th,
+.ratios td {
+  padding: var(--space) 0;
+  text-align: left;
+  border-bottom: 1px solid var(--color-backdrop);
+}
+
+.ratios td:last-child {
+  text-align: right;
+}
+
+.note {
+  margin: calc(var(--space) * 2) 0 0;
+  font-size: 0.95rem;
+}

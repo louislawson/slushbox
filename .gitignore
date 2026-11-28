@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Claude Code
+.claude/
+
+# Impeccable: commit design.json and surfaces/ (the durable design record);
+# ignore working files and per-machine config.
+.impeccable/mocks/
+.impeccable/decision/
+.impeccable/questions/
+.impeccable/review/
+.impeccable/build/
+.impeccable/hook.cache.json
+.impeccable/config.json
+.impeccable/config.local.json

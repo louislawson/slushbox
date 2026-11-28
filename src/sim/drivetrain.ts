@@ -1,20 +1,24 @@
-import { REPRESENTATIVE_CONVERTER, converterState } from './converter'
-import type { ConverterParams, ConverterState } from './converter'
+import { converterState } from './converter'
+import type { ConverterState } from './converter'
 import { solveSpeeds } from './solver'
-import { gm4l60e } from './transmissions/gm4l60e'
+import { forwardGears, ratioOf } from './truck'
+import type { ShiftChart, Truck } from './truck'
+import { c1500 } from './trucks/c1500'
 
 /**
- * The whole car, kept deliberately crude (docs/PLAN.md section 5):
- * engine → torque converter (or lock-up clutch) → 4L60-E → axle → wheels → vehicle.
+ * The whole truck, kept deliberately crude (docs/PLAN.md section 5):
+ * engine → torque converter (or lock-up clutch) → gearbox → axle → wheels → vehicle.
+ * Every function takes the truck's settings (src/sim/trucks), defaulting to
+ * the 1993 C1500.
  *
  * Gear ratios and which elements are engaged are exact (TRANSMISSION_DATA.md).
- * Shift points come from the ATSG 1993 4L60-E shift speed chart. The engine,
- * vehicle and converter numbers are representative, not manufacturer data,
- * and the UI must say so.
+ * The engine, vehicle and converter numbers are representative, not
+ * manufacturer data, and the UI must say so.
  */
 
 export type Selector = 'P' | 'R' | 'N' | 'D'
-export type Gear = 1 | 2 | 3 | 4
+/** Forward gear number, 1 upwards. */
+export type Gear = number
 export type LockupMode = 'auto' | 'on' | 'off'
 export type Phase = 'Idle' | 'Stall' | 'Pulling away' | 'Coupling' | 'Locked'
 
@@ -40,79 +44,10 @@ export interface DriveState {
   selector: Selector
 }
 
-export interface DrivetrainParams {
-  converter: ConverterParams
-  idleRpm: number
-  revLimitRpm: number
-  /** Full-throttle torque curve: [rpm, N·m], representative of a 1990s GM 5.7 L V8. */
-  torqueCurve: Array<[number, number]>
-  engineInertia: number
-  turbineInertia: number
-  massKg: number
-  wheelRadiusM: number
-  axleRatio: number
-  driveEfficiency: number
-  rollingResistance: number
-  dragAreaM2: number
-  maxBrakeG: number
-  /** Most force the rear tyres can put down, as a share of the car's weight. */
-  tractionG: number
-  /** Gear ratios, input ÷ output (worked out by the solver from the 4L60-E's teeth). */
-  ratios: Record<Gear | 'R', number>
-}
-
-const ratioOf = (gear: string) => {
-  const r = solveSpeeds(gm4l60e, gm4l60e.gears[gear])
-  return 1 / r.shafts[gm4l60e.output]
-}
-
-export const REPRESENTATIVE_DRIVETRAIN: DrivetrainParams = {
-  converter: REPRESENTATIVE_CONVERTER,
-  idleRpm: 650,
-  revLimitRpm: 5200,
-  torqueCurve: [
-    [0, 200],
-    [1000, 330],
-    [2000, 385],
-    [2800, 407],
-    [3600, 390],
-    [4400, 340],
-    [5000, 290],
-    [5600, 240],
-  ],
-  engineInertia: 0.25,
-  turbineInertia: 0.06,
-  massKg: 2000,
-  wheelRadiusM: 0.36,
-  axleRatio: 3.42,
-  driveEfficiency: 0.92,
-  rollingResistance: 0.013,
-  dragAreaM2: 1.0,
-  maxBrakeG: 0.8,
-  tractionG: 0.5,
-  ratios: { 1: ratioOf('1'), 2: ratioOf('2'), 3: ratioOf('3'), 4: ratioOf('4'), R: ratioOf('R') },
-}
-
-/**
- * ATSG 1993 Hydra-Matic 4L60-E shift speed chart, 5.7 L (L05), C10/G body,
- * 3.42 axle. Speeds are transmission output shaft rpm at each throttle
- * opening (TPS %). Infinity marks "shift not available at this TPS".
- */
-const CHART = {
-  tps: [10, 20, 30, 40, 50],
-  up: {
-    1: [466, 678, 762, 889, 953],
-    2: [847, 1228, 1440, 1652, 1800],
-    3: [1270, 1567, 2054, Infinity, Infinity],
-  } as Record<1 | 2 | 3, number[]>,
-  /** Downshift speeds at 0-10 % throttle. */
-  down: { 4: 1122, 3: 762, 2: 381 } as Record<2 | 3 | 4, number>,
-}
-
 /** Output rpm above which the gearbox shifts up out of `gear`. */
-export function upshiftSpeed(gear: 1 | 2 | 3, tps: number): number {
-  const row = CHART.up[gear]
-  const t = CHART.tps
+export function upshiftSpeed(gear: Gear, tps: number, chart: ShiftChart = c1500.shiftChart): number {
+  const row = chart.up[gear]
+  const t = chart.tps
   if (tps <= t[0]) return row[0]
   if (tps >= t[t.length - 1]) return row[row.length - 1]
   const exact = t.indexOf(tps)
@@ -129,19 +64,17 @@ export function upshiftSpeed(gear: 1 | 2 | 3, tps: number): number {
  * quarters of the matching upshift speed (representative), which always
  * leaves a gap so the gearbox doesn't hunt.
  */
-export function downshiftSpeed(gear: 2 | 3 | 4, tps: number): number {
-  const chart = CHART.down[gear]
-  if (tps <= 10) return chart
-  const up = upshiftSpeed((gear - 1) as 1 | 2 | 3, tps)
-  return Number.isFinite(up) ? Math.max(chart, up * 0.75) : Infinity
+export function downshiftSpeed(gear: Gear, tps: number, chart: ShiftChart = c1500.shiftChart): number {
+  const light = chart.down[gear]
+  if (tps <= chart.tps[0]) return light
+  const up = upshiftSpeed(gear - 1, tps, chart)
+  return Number.isFinite(up) ? Math.max(light, up * 0.75) : Infinity
 }
 
 const RPM_TO_RAD = (2 * Math.PI) / 60
 const G = 9.81
 const AIR = 1.2
 const SHIFT_DWELL = 0.8
-const LOCKUP_ON_KMH = 55
-const LOCKUP_OFF_KMH = 45
 
 /** Above this speed (m/s, about 5 km/h) the gearbox won't go into Reverse or Park. */
 const REVERSE_PARK_LIMIT = 1.5
@@ -157,8 +90,8 @@ export function effectiveSelector(requested: Selector, speed: number): Selector 
   return requested
 }
 
-export function initialState(): DriveState {
-  return { engineRpm: 650, turbineRpm: 0, speed: 0, gear: 1, lockupEngaged: false, shiftTimer: 0, selector: 'D' }
+export function initialState(p: Truck = c1500): DriveState {
+  return { engineRpm: p.idleRpm, turbineRpm: 0, speed: 0, gear: 1, lockupEngaged: false, shiftTimer: 0, selector: 'D' }
 }
 
 function interpolate(curve: Array<[number, number]>, x: number): number {
@@ -174,7 +107,7 @@ function interpolate(curve: Array<[number, number]>, x: number): number {
 }
 
 /** Net engine torque: throttle × full-load curve, plus the idle controller, minus internal friction. */
-function engineTorque(rpm: number, throttle: number, p: DrivetrainParams): number {
+function engineTorque(rpm: number, throttle: number, p: Truck): number {
   const friction = 12 + 0.008 * rpm
   if (rpm > p.revLimitRpm) return -friction
   const idle = Math.min(120, Math.max(0, 0.4 * (p.idleRpm - rpm) + 20))
@@ -183,12 +116,12 @@ function engineTorque(rpm: number, throttle: number, p: DrivetrainParams): numbe
   return pedal * interpolate(p.torqueCurve, rpm) + idle - friction
 }
 
-const outputRpmOf = (speed: number, p: DrivetrainParams) => (Math.abs(speed) / p.wheelRadiusM / RPM_TO_RAD) * p.axleRatio
+const outputRpmOf = (speed: number, p: Truck) => (Math.abs(speed) / p.wheelRadiusM / RPM_TO_RAD) * p.axleRatio
 
 /** Overall ratio engine-side ÷ wheels for the current selector and gear (0 when not driving). */
-function overallRatio(selector: Selector, gear: Gear, p: DrivetrainParams): number {
-  if (selector === 'D') return p.ratios[gear] * p.axleRatio
-  if (selector === 'R') return p.ratios.R * p.axleRatio // negative: wheels turn backwards
+function overallRatio(selector: Selector, gear: Gear, p: Truck): number {
+  if (selector === 'D') return ratioOf(p.transmission, String(gear)) * p.axleRatio
+  if (selector === 'R') return ratioOf(p.transmission, 'R') * p.axleRatio // negative: wheels turn backwards
   return 0
 }
 
@@ -196,13 +129,13 @@ function overallRatio(selector: Selector, gear: Gear, p: DrivetrainParams): numb
  * Advance the car by `dt` seconds. Pure function: returns a new state.
  * Uses small fixed sub-steps so the converter maths stays stable.
  */
-export function simulate(state: DriveState, inp: DriveInputs, dt: number, p = REPRESENTATIVE_DRIVETRAIN): DriveState {
+export function simulate(state: DriveState, inp: DriveInputs, dt: number, p: Truck = c1500): DriveState {
   let s = { ...state }
 
   // Selector change: pick a sensible gear when going into Drive.
   const selector = effectiveSelector(inp.selector, s.speed)
   if (selector !== s.selector) {
-    if (selector === 'D') s.gear = gearForSpeed(outputRpmOf(s.speed, p), inp.throttle * 100)
+    if (selector === 'D') s.gear = gearForSpeed(outputRpmOf(s.speed, p), inp.throttle * 100, p)
     s.lockupEngaged = false
     s.selector = selector
   }
@@ -210,17 +143,18 @@ export function simulate(state: DriveState, inp: DriveInputs, dt: number, p = RE
   const steps = Math.max(1, Math.ceil(dt / 0.004))
   for (let i = 0; i < steps; i++) s = physicsStep(s, inp, dt / steps, p)
   s = shiftLogic(s, inp, dt, p)
-  s = lockupLogic(s, inp)
+  s = lockupLogic(s, inp, p)
   return s
 }
 
-function gearForSpeed(outRpm: number, tps: number): Gear {
-  let g: Gear = 1
-  while (g < 4 && outRpm > upshiftSpeed(g as 1 | 2 | 3, tps)) g = (g + 1) as Gear
+function gearForSpeed(outRpm: number, tps: number, p: Truck): Gear {
+  const top = forwardGears(p.transmission)
+  let g = 1
+  while (g < top && outRpm > upshiftSpeed(g, tps, p.shiftChart)) g++
   return g
 }
 
-function physicsStep(s: DriveState, inp: DriveInputs, dt: number, p: DrivetrainParams): DriveState {
+function physicsStep(s: DriveState, inp: DriveInputs, dt: number, p: Truck): DriveState {
   const gr = overallRatio(s.selector, s.gear, p)
   const m = p.massKg
   const resist = (v: number) => p.rollingResistance * m * G * Math.sign(v) + 0.5 * AIR * p.dragAreaM2 * v * Math.abs(v)
@@ -287,27 +221,28 @@ function coast(
   return next
 }
 
-function shiftLogic(s: DriveState, inp: DriveInputs, dt: number, p: DrivetrainParams): DriveState {
+function shiftLogic(s: DriveState, inp: DriveInputs, dt: number, p: Truck): DriveState {
   const next = { ...s, shiftTimer: Math.max(0, s.shiftTimer - dt) }
   if (s.selector !== 'D' || next.shiftTimer > 0) return next
   const tps = inp.throttle * 100
   const out = outputRpmOf(s.speed, p)
-  const turbineIn = (g: Gear) => out * p.ratios[g]
+  const turbineIn = (g: Gear) => out * ratioOf(p.transmission, String(g))
   const shift = (gear: Gear) => ({ ...next, gear, shiftTimer: SHIFT_DWELL, lockupEngaged: false })
 
-  if (s.gear < 4) {
+  if (s.gear < forwardGears(p.transmission)) {
     const overRev = turbineIn(s.gear) > p.revLimitRpm - 200
-    if (out > upshiftSpeed(s.gear as 1 | 2 | 3, tps) || overRev) return shift((s.gear + 1) as Gear)
+    if (out > upshiftSpeed(s.gear, tps, p.shiftChart) || overRev) return shift(s.gear + 1)
   }
   if (s.gear > 1) {
-    const lower = (s.gear - 1) as Gear
+    const lower = s.gear - 1
     const safe = turbineIn(lower) < p.revLimitRpm - 400
-    if (out < downshiftSpeed(s.gear as 2 | 3 | 4, tps) && safe) return shift(lower)
+    if (out < downshiftSpeed(s.gear, tps, p.shiftChart) && safe) return shift(lower)
   }
   return next
 }
 
-function lockupLogic(s: DriveState, inp: DriveInputs): DriveState {
+function lockupLogic(s: DriveState, inp: DriveInputs, p: Truck): DriveState {
+  const rule = p.lockup
   const driving = s.selector === 'D' || s.selector === 'R'
   const kmh = Math.abs(s.speed) * 3.6
   let want = s.lockupEngaged
@@ -315,9 +250,10 @@ function lockupLogic(s: DriveState, inp: DriveInputs): DriveState {
   else if (inp.lockup === 'on') want = true
   else if (!s.lockupEngaged) {
     const sr = s.engineRpm > 0 ? s.turbineRpm / s.engineRpm : 0
-    want = s.selector === 'D' && s.gear >= 3 && inp.throttle <= 0.35 && inp.brake === 0 && kmh >= LOCKUP_ON_KMH && sr >= 0.8
+    want =
+      s.selector === 'D' && s.gear >= rule.minGear && inp.throttle <= rule.onMaxThrottle && inp.brake === 0 && kmh >= rule.onKmh && sr >= 0.8
   } else {
-    want = !(s.gear < 3 || inp.throttle > 0.55 || inp.brake > 0 || kmh < LOCKUP_OFF_KMH)
+    want = !(s.gear < rule.minGear || inp.throttle > rule.offThrottle || inp.brake > 0 || kmh < rule.offKmh)
   }
   // Never lock the engine below a safe speed: it would stall.
   if (want && Math.abs(s.turbineRpm) < 900) want = false
@@ -336,14 +272,14 @@ export interface DriveReadout {
   converter: ConverterState
   /** Power turned into heat in the converter's oil, in kW (zero when locked up). */
   heatKw: number
-  /** Engaged elements of the 4L60-E right now. */
+  /** The gearbox's engaged elements right now. */
   engaged: string[]
   /** Every gearbox shaft's speed in rpm (input = turbine). */
   shafts: Record<string, number>
 }
 
 /** Everything the screen needs to show, worked out from the state. */
-export function readout(s: DriveState, inp: DriveInputs, p = REPRESENTATIVE_DRIVETRAIN): DriveReadout {
+export function readout(s: DriveState, inp: DriveInputs, p: Truck = c1500): DriveReadout {
   const selector = effectiveSelector(inp.selector, s.speed)
   const locked = s.lockupEngaged
   const conv: ConverterState = locked
@@ -360,21 +296,15 @@ export function readout(s: DriveState, inp: DriveInputs, p = REPRESENTATIVE_DRIV
   else if (conv.statorLocked) phase = 'Pulling away'
   else phase = 'Coupling'
 
-  const engaged =
-    selector === 'D'
-      ? gm4l60e.gears[String(s.gear)]
-      : selector === 'R'
-        ? gm4l60e.gears.R
-        : selector === 'P'
-          ? ['loRev'] // ATSG chart: lo/reverse clutch applied in Park
-          : []
+  const box = p.transmission
+  const engaged = selector === 'D' ? box.gears[String(s.gear)] : selector === 'R' ? box.gears.R : selector === 'P' ? p.parkElements : []
 
   const driving = selector === 'D' || selector === 'R'
-  const solved = driving ? solveSpeeds(gm4l60e, engaged, s.turbineRpm) : null
+  const solved = driving ? solveSpeeds(box, engaged, s.turbineRpm) : null
   const shafts =
     solved && solved.determined
       ? solved.shafts
-      : Object.fromEntries(Object.keys(gm4l60e.shafts).map((k) => [k, k === 'input' ? s.turbineRpm : 0]))
+      : Object.fromEntries(Object.keys(box.shafts).map((k) => [k, k === box.input ? s.turbineRpm : 0]))
 
   const kmh = s.speed * 3.6
   return {

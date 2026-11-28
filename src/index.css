@@ -5,6 +5,7 @@
   --color-ink-soft: #565b63;
   --color-line: #dedbd5;
   --color-tomato: #e8553d;
+  --color-warning-text: #b3361f; /* tomato darkened to pass 4.5:1 on white for small text */
   --color-sunflower: #f5b83d;
   --color-cobalt: #2d6be0;
   --color-teal: #1fa58c;

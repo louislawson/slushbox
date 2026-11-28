@@ -53,7 +53,13 @@ export function GearboxScene(props: GearboxSceneProps) {
         <planeGeometry args={[60, 60]} />
         <shadowMaterial opacity={0.1} />
       </mesh>
-      <FitCamera controlsRef={props.controlsRef} radius={5.6} direction={[-0.95, 0.5, 1]} />
+      <FitCamera
+        controlsRef={props.controlsRef}
+        radius={5.6}
+        direction={[-0.95, 0.5, 1]}
+        target={[-1.6, 0, 0]}
+        narrow={{ direction: [-1.1, 0.65, 1], target: [-1.4, 0, 0], radius: 5.2 }}
+      />
       <OrbitControls
         makeDefault
         ref={props.controlsRef}

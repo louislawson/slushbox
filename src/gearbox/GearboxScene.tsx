@@ -5,6 +5,7 @@ import type { ReactNode, RefObject } from 'react'
 import { DoubleSide, Group, LatheGeometry, Vector2 } from 'three'
 import type { DriveReadout } from '../sim/drivetrain'
 import { colors } from '../theme'
+import { FlowArrows } from './FlowArrows'
 import { FitCamera } from '../three/FitCamera'
 import { PlanetarySet } from '../three/PlanetarySet'
 import type { PlanetarySpeeds } from '../three/PlanetarySet'
@@ -98,7 +99,14 @@ function Gearbox({ readout, lockupEngaged, loaded, reducedMotion }: GearboxScene
       <Shaft from={X.converter} to={X.reactionSet} radius={0.09} />
       <Shaft from={X.reactionSet} to={X.outputEnd} radius={0.13} />
 
-      <Converter x={X.converter} impeller={engineVis} turbine={turbineVis} stator={statorVis} />
+      <Converter
+        x={X.converter}
+        impeller={engineVis}
+        turbine={turbineVis}
+        stator={statorVis}
+        vortex={lockupEngaged ? 0 : Math.max(0, engineVis - Math.max(0, turbineVis)) * 0.55}
+        rotary={(engineVis + Math.max(0, turbineVis)) / 2}
+      />
       <ClutchPack x={X.lockup} inner={0.35} outer={1.35} plates={1} engaged={lockupEngaged} />
 
       <ClutchPack x={X.forward} inner={0.3} outer={0.75} engaged={engaged.has('forward')} />
@@ -159,9 +167,10 @@ function Shaft({ from, to, radius }: { from: number; to: number; radius: number 
 /**
  * The torque converter, cut open: a faint fixed shell, the engine-driven
  * impeller vanes, the turbine vanes that drive the gearbox, and the stator in
- * between on its one-way clutch. Fluid arrows come in a later step.
+ * between on its one-way clutch, with the oil shown as flow arrows.
  */
-function Converter({ x, impeller, turbine, stator }: { x: number; impeller: number; turbine: number; stator: number }) {
+function Converter(props: { x: number; impeller: number; turbine: number; stator: number; vortex: number; rotary: number }) {
+  const { x, impeller, turbine, stator } = props
   const R = 1.15 // centre of the doughnut's cross-section
   const r = 0.55 // radius of the cross-section
   const shell = useMemo(() => {
@@ -188,6 +197,7 @@ function Converter({ x, impeller, turbine, stator }: { x: number; impeller: numb
       <mesh geometry={shell} rotation={[0, 0, -Math.PI / 2]} receiveShadow>
         <meshStandardMaterial color={colors.converter} roughness={0.85} transparent opacity={0.3} side={DoubleSide} depthWrite={false} />
       </mesh>
+      <FlowArrows R={R} rho={r * 0.6} vortexRate={props.vortex} rotaryRate={props.rotary} />
       <Spinning x={0} speed={impeller}>
         {vanes(12, -1, colors.converter)}
       </Spinning>

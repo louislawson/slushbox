@@ -237,11 +237,10 @@ function shiftLogic(s: DriveState, inp: DriveInputs, dt: number, p: Truck): Driv
     const overRev = turbineIn(s.gear) > p.revLimitRpm - 200
     if (out > upshiftSpeed(s.gear, tps, p.shiftChart) || overRev) return shift(s.gear + 1)
   }
-  if (s.gear > 1) {
-    const lower = s.gear - 1
-    const safe = turbineIn(lower) < p.revLimitRpm - 400
-    if (out < downshiftSpeed(s.gear, tps, p.shiftChart) && safe) return shift(lower)
-  }
+  // Shift down as many gears as the chart asks for at once (a kickdown can skip gears), never over-revving.
+  let lower = s.gear
+  while (lower > 1 && out < downshiftSpeed(lower, tps, p.shiftChart) && turbineIn(lower - 1) < p.revLimitRpm - 400) lower--
+  if (lower < s.gear) return shift(lower)
   return next
 }
 

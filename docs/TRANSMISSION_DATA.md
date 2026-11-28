@@ -1,6 +1,6 @@
 # Transmission Reference Data
 
-Reference data for the two transmissions Slushbox models: the **GM 4L60-E** (v1, default) and the **ZF 8HP70** (v1.1). This file is the source of truth for the simulation's transmission configs and the expected values in their tests.
+Reference data for the two transmissions Slushbox models, the **GM 4L60-E** (v1, default) and the **ZF 8HP70** (v1.1), and for the two trucks they sit in (section 3). This file is the source of truth for the simulation's transmission configs, truck settings and the expected values in their tests.
 
 ## Confidence levels
 
@@ -222,7 +222,48 @@ One-way clutch behaviour **[D]**. In v1 the solver simply treats a one-way clutc
 
 ---
 
-## 3. Suggested config shape (for Phase 0)
+## 3. Trucks
+
+Each truck is one settings object in `src/sim/trucks/`. Gear ratios and engaged elements come from sections 1 and 2. Converter, friction, inertia and drag numbers are representative **[A]**, and the same converter is used in both trucks.
+
+### 1993 Chevrolet C1500 (5.7 L L05, 4L60-E)
+
+| Item | Value | Label |
+|---|---|---|
+| Engine | 5.7 L V8 (L05); torque curve peaking at 407 N·m (300 lb-ft) at 2,800 rpm | [A] |
+| Idle / rev limit | 650 / 5,200 rpm | [A] |
+| Mass | 2,000 kg | [A] |
+| Axle ratio | 3.42 (the ATSG chart row) | [P] |
+| Tyre radius | 0.36 m | [A] |
+| Shift points | ATSG 1993 shift speed chart, 5.7 L / C10 body / 3.42 axle (p. 8); harder-throttle downshifts at ¾ of the upshift speed | [P] / [A] |
+| Lock-up | 3rd and 4th, on at 55 km/h and up to 35% throttle, off below 45 km/h or above 55% throttle | [A] |
+| Fuel model | Efficiency 0.33, loss torque 92 + 0.006 × rpm N·m | [A] |
+| EPA highway figure | 17 US mpg (1992 C1500 2WD, 5.7 L, automatic 4-speed; the 1993 listing wasn't found) | [P] |
+| Result | 17.0 US mpg (13.8 L/100 km) at a steady 100 km/h, 1,755 rpm in 4th, locked up | [D] |
+
+The ATSG chart row says "C10": that's GM's body code. The 1988-on trucks were sold as the C1500.
+
+### 2013 Ram 1500 (5.7 L Hemi, ZF 8HP70)
+
+| Item | Value | Label |
+|---|---|---|
+| Transmission | ZF 8HP70 with the 5.7 L Hemi in the 2013 Ram 1500 | [P] |
+| Engine | 395 hp at 5,600 rpm, 407 lb-ft (552 N·m) at 3,950 rpm | [P] |
+| Torque curve | Shaped round those two points | [A] |
+| Idle / rev limit | 600 / 5,800 rpm | [A] |
+| Mass | 2,400 kg (crew cab 2WD: 5,235–5,302 lb) | [P] |
+| Axle ratio | 3.21 (not confirmed) | [A] |
+| Tyre radius | 0.40 m | [A] |
+| Drag | The same as the 1993 truck, so the comparison is about engine and gearbox | [A] |
+| Shift points | Hand-picked (ZF publishes no chart): up when the gearbox input reaches 1,250 / 1,700 / 3,000 / 5,300 rpm at 10 / 30 / 60 / 100% throttle; down at light throttle when it falls to 800 rpm. A kickdown can skip gears | [A] |
+| Lock-up | From 2nd gear, on at 20 km/h and up to 35% throttle, off below 15 km/h or above 55% throttle. ZF says its lock-up clutch "can be applied very early on" | [A] |
+| Fuel model | Efficiency 0.36, loss torque 81 + 0.006 × rpm N·m | [A] |
+| EPA highway figure | 21 US mpg (2013 2WD 5.7 L 8-speed, from a copy of the EPA data); 22 for the 2014 model on fueleconomy.gov | [P] |
+| Results | 21.0 US mpg (11.2 L/100 km) at a steady 100 km/h, 1,419 rpm in 8th, locked up. 0–100 km/h in about 6.9 s. Stall speed about 2,300 rpm. Flooring it from cruise kicks down 8 → 4 | [D] |
+
+---
+
+## 4. Suggested config shape (for Phase 0)
 
 A sketch of how this data could be written as a config file for the solver. This is not final.
 
@@ -276,4 +317,10 @@ Because the 8HP70 is the most demanding config, the Phase 0 tests should still c
 - ZF 8HP: ratios, tooth counts, shift elements: https://en.wikipedia.org/wiki/ZF_8HP_transmission
 - GM 4L60-E: ratios, solenoid pattern, rating, pinion count: https://en.wikipedia.org/wiki/GM_4L60-E_transmission · https://www.dieselhub.com/trans/4l60e.html
 - GM 4L60-E: application chart (p. 3), planetary layout (pp. 50–51): Automatic Transmission Service Group (ATSG), *THM 4L60-E* technical service manual, © ATSG 1999. Only facts are used from it; no drawings or text are reproduced.
+- 2013 Ram 1500 with the 8HP70 and 5.7 L Hemi: Chrysler press material, https://media.stellantisnorthamerica.com/pdf.do?id=12166
+- 5.7 L Hemi output and the 8-speed's ratios: Ram 1500 specifications (Canada), https://www.ramtruck.ca/en_dir/pdf/specifications/1500.pdf
+- 2013 Ram 1500 weights: J.D. Power specifications, https://www.jdpower.com/cars/2013/ram/ram-1500-pickup-v8/crew-cab-slt-2wd/specs
+- EPA fuel economy: 1992 C1500 2WD 5.7 L automatic, https://www.fueleconomy.gov/FEG/noframes/9234.shtml · 2014 Ram 1500 2WD 5.7 L 8-speed, https://www.fueleconomy.gov/feg/bymake/Ram2014.shtml · 2013 Ram 1500 2WD (copy of EPA data), https://mpgbuddy.com/cars/ram/1500-2wd/2013
+- ZF lock-up ("can be applied very early on"): https://www.zf.com/products/en/cars/products_65854.html
+- Willans-line fuel model: Ford, FISITA 2014 paper F2014-CET-140, https://go.fisita.com/store/papers/FISITA2014/F2014-CET-140
 - Verification: all **[V]** and **[D]** values were produced by a small linear solver applying the Willis equation to the data above (see PLAN.md, section 5).

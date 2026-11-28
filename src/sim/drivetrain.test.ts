@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { downshiftSpeed, initialState, readout, simulate, upshiftSpeed } from './drivetrain'
 import type { DriveInputs, DriveState } from './drivetrain'
+import type { Truck } from './truck'
+import { c1500 } from './trucks/c1500'
+import { ram1500 } from './trucks/ram1500'
 
 const inputs = (over: Partial<DriveInputs> = {}): DriveInputs => ({
   throttle: 0,
@@ -175,17 +178,17 @@ describe('readout', () => {
 })
 
 /** Hold a steady speed with a simple cruise control on the throttle, then report the readout. */
-function cruise(kmh: number, lockup: DriveInputs['lockup'] = 'auto') {
-  let s = initialState()
+function cruise(kmh: number, lockup: DriveInputs['lockup'] = 'auto', truck: Truck = c1500) {
+  let s = initialState(truck)
   let throttle = 0.3
   let integral = 0.15
   for (let t = 0; t < 120; t += 1 / 60) {
     const err = kmh - s.speed * 3.6
     integral = Math.min(1, Math.max(0, integral + err * 0.0005))
     throttle = Math.min(1, Math.max(0, integral + err * 0.02))
-    s = simulate(s, inputs({ throttle, lockup }), 1 / 60)
+    s = simulate(s, inputs({ throttle, lockup }), 1 / 60, truck)
   }
-  return { state: s, readout: readout(s, inputs({ throttle, lockup })) }
+  return { state: s, readout: readout(s, inputs({ throttle, lockup }), truck) }
 }
 
 describe('fuel (Willans line, representative)', () => {
@@ -215,5 +218,44 @@ describe('fuel (Willans line, representative)', () => {
   it('a stall test burns far more than idling', () => {
     const inp = inputs({ brake: 1, throttle: 1 })
     expect(readout(run(4, inp).final, inp).fuelLph).toBeGreaterThan(15)
+  })
+})
+
+describe('2013 Ram 1500 (Hemi, ZF 8HP70; shift chart and fuel representative)', () => {
+  /** Like run(), but for the Ram. */
+  function drive(seconds: number, inp: DriveInputs, start: DriveState = initialState(ram1500)) {
+    const history: DriveState[] = []
+    let s = start
+    for (let t = 0; t < seconds; t += 1 / 60) {
+      s = simulate(s, inp, 1 / 60, ram1500)
+      history.push(s)
+    }
+    return { final: s, history }
+  }
+
+  it('gentle throttle climbs 1 to 8 in order, then locks up', () => {
+    const { final, history } = drive(90, inputs({ throttle: 0.25 }))
+    const gears = history.map((s) => s.gear)
+    const changes = gears.filter((g, i) => i > 0 && g !== gears[i - 1])
+    expect(changes).toEqual([2, 3, 4, 5, 6, 7, 8])
+    expect(final.lockupEngaged).toBe(true)
+  })
+
+  it('flooring it from a 100 km/h cruise kicks straight down several gears', () => {
+    const { state } = cruise(100, 'auto', ram1500)
+    expect(state.gear).toBe(8)
+    const after = simulate(state, inputs({ throttle: 1 }), 1 / 60, ram1500)
+    expect(after.gear).toBeLessThanOrEqual(5)
+    expect(after.engineRpm).toBeLessThan(ram1500.revLimitRpm)
+  })
+
+  it('a steady 100 km/h runs at low revs in 8th, within about 10% of the EPA highway figure (21 US mpg)', () => {
+    const { state, readout: r } = cruise(100, 'auto', ram1500)
+    expect(r.engineRpm).toBeGreaterThan(1300)
+    expect(r.engineRpm).toBeLessThan(1550)
+    expect(r.fuelMpgUs!).toBeGreaterThan(21 * 0.9)
+    expect(r.fuelMpgUs!).toBeLessThan(21 * 1.1)
+    expect(r.fuelMpgUs!).toBeGreaterThan(cruise(100).readout.fuelMpgUs!) // better than the 1993 truck
+    expect(state.lockupEngaged).toBe(true)
   })
 })

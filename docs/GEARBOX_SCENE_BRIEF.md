@@ -54,9 +54,11 @@ Confirmed 2026-11-28 via `/impeccable shape`. Product facts live in [PRODUCT.md]
 
 ## 6. Layout and interaction
 - **Top bar:** "Slushbox" on the left; Sandbox · Gearbox · Things to try · sound toggle on the right.
-- **Gear card, top left:** large `D · 2`, with rpm, speed (km/h with mph) and the converter's state folded in: Idle, Stall, Pulling away, Coupling, Locked.
+- **Gear card, top left:** large `D · 2`, with rpm, speed (km/h with mph), the converter's state (Idle, Stall, Pulling away, Coupling, Locked) with a one-line explanation, oil heating in kW, and the lock-up clutch control (Auto / On / Off). Its "How does this really work?" expander shows speed ratio, torque ratio, efficiency and shaft speeds.
 - **Centre:** the gearbox spread out along one shaft, left to right from engine to output, filling most of the screen.
-- **Bottom centre control cluster:** Brake pill · big "Hold to accelerate" throttle · P R N D segmented selector. These are native, keyboard-operable controls.
+- **Bottom centre control cluster:** Brake on/off toggle · throttle pedal (a chunky slider that fills tomato) · P R N D segmented selector. These are native, keyboard-operable controls.
+  - *Changed in build (step 2c):* the brief's "Hold to accelerate" button became a variable throttle, because holding it means full throttle, and the 4L60-E never shifts to 4th at full throttle, so lock-up (learning goal 4) would be unreachable. The brake is a toggle so the stall test (brake on, full throttle) works with one mouse.
+  - Reverse and Park only engage below about 5 km/h; until then the card shows N and "Slow down to engage R".
 - **On part click:** a right-hand panel slides in with the Simple explanation and its "How does this really work?" expander. Clicking the backdrop closes it.
 - **Engaged clutches and band:** shown solid with a label. Released ones are shown faded and outlined, so colour isn't the only signal.
 - **Camera:** limited orbit and zoom, plus a reset button.

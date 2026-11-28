@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T21:18:21.275Z",
+  "title": "Design System: Slushbox",
+  "extensions": {
+    "colorMeta": {
+      "putty-backdrop": {
+        "role": "neutral",
+        "displayName": "Putty Backdrop",
+        "canonical": "#eceae6",
+        "tonalRamp": [
+          "#0c0b08",
+          "#252421",
+          "#413f3c",
+          "#5f5d5a",
+          "#82807c",
+          "#a6a4a1",
+          "#cccac6",
+          "#f0eeea"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#22252a",
+        "tonalRamp": [
+          "#090b10",
+          "#212429",
+          "#3d4045",
+          "#5a5e64",
+          "#7d8087",
+          "#a1a5ab",
+          "#c7cbd1",
+          "#ebeff6"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#565b63",
+        "tonalRamp": [
+          "#080b11",
+          "#20242b",
+          "#3b4048",
+          "#595e66",
+          "#7b8189",
+          "#9fa5ae",
+          "#c5cbd4",
+          "#e9eff8"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#dedbd5",
+        "tonalRamp": [
+          "#0d0b07",
+          "#26241f",
+          "#423f3b",
+          "#605d58",
+          "#83807a",
+          "#a7a49e",
+          "#cdcac4",
+          "#f1eee8"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "tomato": {
+        "role": "primary",
+        "displayName": "Throttle Tomato",
+        "canonical": "#e8553d",
+        "tonalRamp": [
+          "#250000",
+          "#4a0300",
+          "#721d10",
+          "#9d3726",
+          "#ce533f",
+          "#ef806c",
+          "#ffad9a",
+          "#ffd6c4"
+        ]
+      },
+      "warning-text": {
+        "role": "primary",
+        "displayName": "Warning Text",
+        "canonical": "#b3361f",
+        "tonalRamp": [
+          "#250000",
+          "#4a0300",
+          "#721d0e",
+          "#9d3724",
+          "#ce543d",
+          "#ef816a",
+          "#ffad98",
+          "#ffd6c3"
+        ]
+      },
+      "sunflower": {
+        "role": "secondary",
+        "displayName": "Sunflower",
+        "canonical": "#f5b83d",
+        "tonalRamp": [
+          "#1c0300",
+          "#3c1a00",
+          "#5f3500",
+          "#855100",
+          "#ad7300",
+          "#d19a22",
+          "#f3c26a",
+          "#ffe89f"
+        ]
+      },
+      "cobalt": {
+        "role": "secondary",
+        "displayName": "Cobalt",
+        "canonical": "#2d6be0",
+        "tonalRamp": [
+          "#00052e",
+          "#041f55",
+          "#183b7f",
+          "#2e59ab",
+          "#477cde",
+          "#73a3fc",
+          "#9fcbff",
+          "#c9f0ff"
+        ]
+      },
+      "planet-blue": {
+        "role": "secondary",
+        "displayName": "Planet Blue",
+        "canonical": "#5b8ff0",
+        "tonalRamp": [
+          "#00052e",
+          "#041f55",
+          "#183b7f",
+          "#2e59ab",
+          "#4a7cdc",
+          "#73a3fc",
+          "#9fcbff",
+          "#c9efff"
+        ]
+      },
+      "teal": {
+        "role": "secondary",
+        "displayName": "Teal",
+        "canonical": "#1fa58c",
+        "tonalRamp": [
+          "#00140a",
+          "#003222",
+          "#00523d",
+          "#00725b",
+          "#00967e",
+          "#41bca2",
+          "#6de3c8",
+          "#a1ffec"
+        ]
+      },
+      "impeller-tomato": {
+        "role": "secondary",
+        "displayName": "Impeller Tomato",
+        "canonical": "#c9472f",
+        "tonalRamp": [
+          "#250000",
+          "#4a0300",
+          "#721d0e",
+          "#9d3724",
+          "#ce543d",
+          "#ef816a",
+          "#ffad98",
+          "#ffd6c3"
+        ]
+      },
+      "turbine-tomato": {
+        "role": "secondary",
+        "displayName": "Turbine Tomato",
+        "canonical": "#8f3322",
+        "tonalRamp": [
+          "#250000",
+          "#4a0300",
+          "#721d0e",
+          "#983c2a",
+          "#c0604d",
+          "#ea8470",
+          "#ffad98",
+          "#ffd6c3"
+        ]
+      },
+      "metal": {
+        "role": "neutral",
+        "displayName": "Metal",
+        "canonical": "#8d9096",
+        "tonalRamp": [
+          "#090b0f",
+          "#222429",
+          "#3d4045",
+          "#5b5e63",
+          "#7d8086",
+          "#a2a5ab",
+          "#c7cbd1",
+          "#ebeef5"
+        ]
+      },
+      "fluid": {
+        "role": "secondary",
+        "displayName": "Fluid",
+        "canonical": "#34466e",
+        "tonalRamp": [
+          "#010629",
+          "#122246",
+          "#2d3e66",
+          "#4a5d86",
+          "#6b80ac",
+          "#8fa4d2",
+          "#b4cbfa",
+          "#d7efff"
+        ]
+      },
+      "released-pale": {
+        "role": "neutral",
+        "displayName": "Released Pale",
+        "canonical": "#cfcac2",
+        "tonalRamp": [
+          "#0e0b06",
+          "#27231d",
+          "#433f39",
+          "#615d56",
+          "#848078",
+          "#a9a49c",
+          "#cfcac2",
+          "#f3eee5"
+        ]
+      },
+      "putty-rim": {
+        "role": "neutral",
+        "displayName": "Putty Rim",
+        "canonical": "#b9b4ab",
+        "tonalRamp": [
+          "#0e0b05",
+          "#27231d",
+          "#433f38",
+          "#615d55",
+          "#848077",
+          "#a9a49b",
+          "#cfcac1",
+          "#f3eee4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The live gear readout and the Sandbox ratio, with tabular figures. 2.25rem under 860px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Panel titles; the brand wordmark is the 800-weight variant at 1.35rem."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel subtitles, phase names, expander summaries, control labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Explanations; secondary lines at 0.92rem in ink-soft."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Part tags and small notes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "soft-float",
+        "value": "0 8px 24px rgb(34 37 42 / 0.12)",
+        "purpose": "Every card, pill and the control cluster over the scene."
+      },
+      {
+        "name": "panel-edge",
+        "value": "-8px 0 24px rgb(34 37 42 / 0.1)",
+        "purpose": "The right-hand panel."
+      },
+      {
+        "name": "tag-lift",
+        "value": "0 2px 8px rgb(34 37 42 / 0.12)",
+        "purpose": "White part tags."
+      },
+      {
+        "name": "thumb-lift",
+        "value": "0 2px 8px rgb(34 37 42 / 0.25)",
+        "purpose": "The throttle thumb."
+      }
+    ],
+    "motion": [
+      {
+        "name": "chevron-turn",
+        "value": "transform 0.15s ease",
+        "purpose": "Expander chevron rotation. All transitions are removed under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-top-bar",
+        "value": "520px"
+      },
+      {
+        "name": "stacked",
+        "value": "860px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Pill Button",
+      "kind": "button",
+      "refersTo": "pill-button",
+      "description": "White floating pill over the scene: Things to try, Reset view, view buttons.",
+      "html": "<button class=\"ds-pill\">Things to try</button>",
+      "css": ".ds-pill{font:inherit;font-family:'Figtree Variable',system-ui,sans-serif;font-weight:700;color:var(--color-ink,#22252a);background:var(--color-surface,#fff);border:2px solid transparent;border-radius:999px;padding:8px 18px;box-shadow:0 8px 24px rgb(34 37 42 / 0.12);cursor:pointer}.ds-pill:hover{border-color:var(--color-ink,#22252a)}.ds-pill:focus-visible{outline:3px solid var(--color-cobalt,#2d6be0);outline-offset:2px}"
+    },
+    {
+      "name": "Quiet Pill",
+      "kind": "chip",
+      "refersTo": "pill-button-quiet",
+      "description": "Putty pill without shadow for buttons inside panels: Back, presets, part list.",
+      "html": "<button class=\"ds-quiet\">Sun gear</button>",
+      "css": ".ds-quiet{font:inherit;font-family:'Figtree Variable',system-ui,sans-serif;font-size:0.92rem;font-weight:600;color:var(--color-ink,#22252a);background:var(--color-backdrop,#eceae6);border:2px solid transparent;border-radius:999px;padding:4px 12px;cursor:pointer}.ds-quiet:hover{border-color:var(--color-ink,#22252a)}.ds-quiet:focus-visible{outline:3px solid var(--color-cobalt,#2d6be0);outline-offset:2px}"
+    },
+    {
+      "name": "Toggle",
+      "kind": "button",
+      "refersTo": "toggle-on",
+      "description": "Brake toggle: outlined white when off, solid ink when on.",
+      "html": "<button class=\"ds-toggle\" aria-pressed=\"false\">Brake off</button> <button class=\"ds-toggle\" aria-pressed=\"true\">Brake on</button>",
+      "css": ".ds-toggle{font:inherit;font-family:'Figtree Variable',system-ui,sans-serif;font-weight:700;font-size:1.05rem;min-width:7.5rem;padding:12px 20px;border-radius:999px;border:2px solid var(--color-ink,#22252a);background:var(--color-surface,#fff);color:var(--color-ink,#22252a);cursor:pointer}.ds-toggle[aria-pressed=true]{background:var(--color-ink,#22252a);color:var(--color-surface,#fff)}.ds-toggle:focus-visible{outline:3px solid var(--color-cobalt,#2d6be0);outline-offset:3px}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented-selected",
+      "description": "Putty track with a solid ink selected segment: P R N D and lock-up Auto/On/Off.",
+      "html": "<div class=\"ds-seg\"><span>P</span><span>R</span><span>N</span><span class=\"ds-seg-on\">D</span></div>",
+      "css": ".ds-seg{display:inline-grid;grid-auto-flow:column;gap:4px;padding:4px;background:var(--color-backdrop,#eceae6);border-radius:14px;font-family:'Figtree Variable',system-ui,sans-serif}.ds-seg span{padding:10px 14px;font-size:1.15rem;font-weight:750;border-radius:10px;cursor:pointer;color:var(--color-ink,#22252a)}.ds-seg .ds-seg-on{background:var(--color-ink,#22252a);color:var(--color-surface,#fff)}"
+    },
+    {
+      "name": "Readout Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White floating card with the live gear and figures.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-gear\">D · 1</p><p class=\"ds-fig\">2,578 rpm · 29 km/h (18 mph)</p><p class=\"ds-soft\">The turbine has nearly caught up.</p></div>",
+      "css": ".ds-card{width:20rem;padding:16px 20px;background:var(--color-surface,#fff);border-radius:22px;box-shadow:0 8px 24px rgb(34 37 42 / 0.12);font-family:'Figtree Variable',system-ui,sans-serif;color:var(--color-ink,#22252a);font-variant-numeric:tabular-nums}.ds-card p{margin:0}.ds-gear{font-size:3rem;font-weight:800;line-height:1.05;letter-spacing:-0.02em}.ds-fig{font-weight:600}.ds-card .ds-soft{margin-top:12px;font-size:0.92rem;color:var(--color-ink-soft,#565b63)}"
+    },
+    {
+      "name": "Throttle Pedal",
+      "kind": "custom",
+      "refersTo": "throttle",
+      "description": "Chunky pill slider filling tomato as it is pressed.",
+      "html": "<label class=\"ds-throttle\"><span>Throttle 35%</span><input type=\"range\" value=\"35\" style=\"--fill:35%\"></label>",
+      "css": ".ds-throttle{display:grid;gap:4px;width:17rem;font-family:'Figtree Variable',system-ui,sans-serif;font-weight:750;font-size:1.05rem;color:var(--color-ink,#22252a)}.ds-throttle input{appearance:none;width:100%;height:28px;margin:0;border-radius:999px;background:linear-gradient(to right,var(--color-tomato,#e8553d) var(--fill),rgb(232 85 61 / 0.14) var(--fill));cursor:pointer}.ds-throttle input::-webkit-slider-thumb{appearance:none;width:44px;height:44px;border-radius:50%;background:var(--color-tomato,#e8553d);border:4px solid #fff;box-shadow:0 2px 8px rgb(34 37 42 / 0.25)}.ds-throttle input::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:var(--color-tomato,#e8553d);border:4px solid #fff;box-shadow:0 2px 8px rgb(34 37 42 / 0.25)}.ds-throttle input:focus-visible{outline:3px solid var(--color-cobalt,#2d6be0);outline-offset:3px}"
+    },
+    {
+      "name": "Part Tags",
+      "kind": "chip",
+      "refersTo": "part-tag",
+      "description": "Name pills pinned to 3D parts: white by default, ink when applied, ink-outlined when selected.",
+      "html": "<span class=\"ds-tag\">Input set</span> <span class=\"ds-tag ds-tag-applied\">Forward clutch · applied</span> <span class=\"ds-tag ds-tag-selected\">2-4 band</span>",
+      "css": ".ds-tag{display:inline-block;padding:3px 10px;border-radius:999px;font-family:'Figtree Variable',system-ui,sans-serif;font-size:0.78rem;font-weight:650;white-space:nowrap;background:var(--color-surface,#fff);color:var(--color-ink,#22252a);box-shadow:0 2px 8px rgb(34 37 42 / 0.12)}.ds-tag-applied{background:var(--color-ink,#22252a);color:var(--color-surface,#fff);box-shadow:none}.ds-tag-selected{outline:2px solid var(--color-ink,#22252a);font-weight:750;box-shadow:none}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "nav",
+      "description": "Putty top bar with wordmark, scene links and Sound toggle.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-brand\">Slushbox</span><span class=\"ds-links\"><a class=\"ds-current\" href=\"#\">Gearbox</a><a href=\"#\">Sandbox</a><button class=\"ds-sound\">Sound</button></span></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 24px;background:var(--color-backdrop,#eceae6);border-bottom:1px solid var(--color-line,#dedbd5);font-family:'Figtree Variable',system-ui,sans-serif;color:var(--color-ink,#22252a)}.ds-brand{font-weight:800;font-size:1.35rem;letter-spacing:-0.01em}.ds-links{display:flex;align-items:center;gap:20px;font-weight:600}.ds-links a{color:inherit;text-decoration:none;border-bottom:3px solid transparent}.ds-links a:hover{border-bottom-color:var(--color-line,#dedbd5)}.ds-links a.ds-current{border-bottom-color:var(--color-ink,#22252a)}.ds-links a:focus-visible,.ds-sound:focus-visible{outline:3px solid var(--color-cobalt,#2d6be0);outline-offset:3px}.ds-sound{font:inherit;font-weight:650;color:inherit;background:#fff;border:2px solid var(--color-line,#dedbd5);border-radius:999px;padding:2px 12px;cursor:pointer}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Modern Model Kit",
+    "overview": "The gearbox is a beautifully made modern toy you drive yourself. Parts are soft matte plastic on a putty-grey studio floor under gentle light, spread out along one shaft like a kit laid out before assembly. White rounded cards and pills float over the scene with soft neutral shadows; everything is Figtree. It is deliberately not a dark 3D product viewer with glassy gauges.\n\nColour belongs to the parts, not the interface. The UI is ink on white, so the sunflower, cobalt, teal and tomato of the gearbox carry the picture. The one interface colour is tomato on the throttle, because the throttle is the thing to press.",
+    "keyCharacteristics": [
+      "Putty backdrop, white cards and pills, ink text and ink \"on\" states.",
+      "Each part type keeps one colour in every view.",
+      "Ink in the 3D scene means \"applied\" (clutches and band); pale means released.",
+      "Chunky, rounded, touchable controls with an 8px spacing rhythm."
+    ],
+    "rules": [
+      {
+        "name": "The Colour Is The Part Rule",
+        "body": "A part type's colour never changes between views, and part colours never decorate UI chrome. The Sandbox legend dots use the same sun, carrier and ring colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Means Applied Rule",
+        "body": "In 3D, ink is reserved for applied clutches and the applied band. Fixed hardware is metal, released elements are pale or a thin rim. Every applied state is also named in a tag, so colour is never the only signal.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "**Do** keep each part type in its colour everywhere, and add new part types by extending theme.ts and index.css together.",
+      "**Do** use ink for \"on\", \"selected\" and \"applied\", and name applied states in text as well.",
+      "**Do** build new controls from the white pill, quiet pill, toggle and segmented patterns, with the cobalt focus ring.",
+      "**Do** keep interface type in Figtree and live numbers in tabular figures."
+    ],
+    "donts": [
+      "**Don't** colour fixed hardware ink; use metal so ink keeps meaning \"applied\".",
+      "**Don't** put part colours on buttons, panels or text; tomato in the chrome is for the throttle.",
+      "**Don't** go dark or glassy: no dark stage, no translucent floating gauges.",
+      "**Don't** set small text in plain tomato on white; use warning-text."
+    ]
+  }
+}

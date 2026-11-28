@@ -1,0 +1,223 @@
+---
+name: Slushbox
+description: See inside an automatic gearbox.
+colors:
+  putty-backdrop: "#eceae6"
+  ink: "#22252a"
+  ink-soft: "#565b63"
+  line: "#dedbd5"
+  surface: "#ffffff"
+  tomato: "#e8553d"
+  warning-text: "#b3361f"
+  sunflower: "#f5b83d"
+  cobalt: "#2d6be0"
+  planet-blue: "#5b8ff0"
+  teal: "#1fa58c"
+  impeller-tomato: "#c9472f"
+  turbine-tomato: "#8f3322"
+  metal: "#8d9096"
+  fluid: "#34466e"
+  released-pale: "#cfcac2"
+  putty-rim: "#b9b4ab"
+typography:
+  display:
+    fontFamily: "'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "3rem"
+    fontWeight: 800
+    lineHeight: 1.05
+    letterSpacing: "-0.02em"
+    fontFeature: "tnum"
+  headline:
+    fontFamily: "'Figtree Variable', system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "'Figtree Variable', system-ui, sans-serif"
+    fontSize: "1.05rem"
+    fontWeight: 700
+  body:
+    fontFamily: "'Figtree Variable', system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "'Figtree Variable', system-ui, sans-serif"
+    fontSize: "0.78rem"
+    fontWeight: 650
+rounded:
+  segment: "10px"
+  track: "14px"
+  card: "22px"
+  pill: "999px"
+spacing:
+  unit: "8px"
+  sm: "12px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+components:
+  card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "16px 20px"
+  pill-button:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    padding: "8px 18px"
+  pill-button-quiet:
+    backgroundColor: "{colors.putty-backdrop}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    padding: "8px 18px"
+  toggle-on:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.pill}"
+    padding: "12px 20px"
+  toggle-off:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    padding: "12px 20px"
+  segmented-track:
+    backgroundColor: "{colors.putty-backdrop}"
+    rounded: "{rounded.track}"
+    padding: "4px"
+  segmented-selected:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.segment}"
+    padding: "7px 10px"
+  part-tag:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "3px 10px"
+  part-tag-applied:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.surface}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "3px 10px"
+---
+
+# Design System: Slushbox
+
+## Overview
+
+**Creative North Star: "The Modern Model Kit"**
+
+The gearbox is a beautifully made modern toy you drive yourself. Parts are soft matte plastic on a putty-grey studio floor under gentle light, spread out along one shaft like a kit laid out before assembly. White rounded cards and pills float over the scene with soft neutral shadows; everything is Figtree. It is deliberately not a dark 3D product viewer with glassy gauges.
+
+Colour belongs to the parts, not the interface. The UI is ink on white, so the sunflower, cobalt, teal and tomato of the gearbox carry the picture. The one interface colour is tomato on the throttle, because the throttle is the thing to press.
+
+**Key Characteristics:**
+- Putty backdrop, white cards and pills, ink text and ink "on" states.
+- Each part type keeps one colour in every view.
+- Ink in the 3D scene means "applied" (clutches and band); pale means released.
+- Chunky, rounded, touchable controls with an 8px spacing rhythm.
+
+## Colors
+
+A light, warm-neutral stage with a toybox of saturated part colours on it.
+
+### Primary
+- **Throttle Tomato** (tomato): the torque converter shell in 3D and the throttle pedal fill and thumb. The only saturated colour in the interface chrome.
+
+### Secondary (part colours, 3D)
+- **Sunflower** (sunflower): sun gears and the reaction sun shell (drum).
+- **Cobalt** (cobalt): carriers; also every focus ring. **Planet Blue** (planet-blue): planet gears, a lighter cobalt so they read inside the carrier.
+- **Teal** (teal): ring gears.
+- **Impeller / Turbine Tomato** (impeller-tomato, turbine-tomato): the converter's moving parts, darker than its shell.
+- **Fluid** (fluid): transmission oil and the flow arrows; a deep ink-blue so colour stays with the gears.
+- **Metal** (metal): fixed, unpowered hardware: shafts and the stator.
+
+### Neutral
+- **Putty Backdrop** (putty-backdrop): page, top bar, 3D background, quiet buttons, segmented track.
+- **Ink** (ink): all text, selected and "on" states, applied clutches and the applied band.
+- **Ink Soft** (ink-soft): secondary lines, hints, small notes.
+- **Line** (line): hairline dividers and borders.
+- **Surface** (surface): cards, pills, panels, part tags.
+- **Released Pale** (released-pale): released clutch packs and the loose band, at 55-60% opacity. **Putty Rim** (putty-rim): the released lock-up clutch rim and the floor-bounce of the hemisphere light.
+- **Warning Text** (warning-text): tomato darkened for small text on white (4.5:1), e.g. "waiting" states.
+
+### Named Rules
+**The Colour Is The Part Rule.** A part type's colour never changes between views, and part colours never decorate UI chrome. The Sandbox legend dots use the same sun, carrier and ring colours.
+
+**The Ink Means Applied Rule.** In 3D, ink is reserved for applied clutches and the applied band. Fixed hardware is metal, released elements are pale or a thin rim. Every applied state is also named in a tag, so colour is never the only signal.
+
+## Typography
+
+**Display, Body and Label Font:** Figtree Variable (with system-ui, -apple-system, Segoe UI, sans-serif)
+
+**Character:** One friendly geometric sans throughout, carried by weight (400 to 800) rather than by a second face.
+
+### Hierarchy
+- **Display** (800, 3rem, 1.05, tabular figures): the live gear ("D · 1") and the Sandbox ratio (3.25rem, 750). Drops to 2.25rem under 860px.
+- **Headline** (700, 1.5-1.6rem, -0.01em): panel titles. The brand wordmark is 800 at 1.35rem.
+- **Title** (700, 1.05rem): panel subtitles, phase names, expander summaries, control labels (throttle at 750).
+- **Body** (400, 1rem, 1.5): explanations. Secondary lines at 0.92rem in ink-soft. Live numbers use tabular figures.
+- **Label** (650, 0.78rem): part tags and small notes; segmented legends at 0.9rem.
+
+## Layout
+
+The 3D scene fills the stage below a 60px top bar. On desktop, interface sits in the corners over the scene: live readout card top left, "Things to try" top right, control cluster bottom centre, reset view bottom left, and a 22rem panel sliding in from the right. The Sandbox instead pairs the stage with a fixed 380px control column.
+
+Spacing is multiples of an 8px unit (8, 12, 16, 20, 24, 32). Overlays sit 24px from the stage edges.
+
+Under 860px everything stacks into one column: scene (46-50vh, min 280px), then controls right under it with the throttle full width, then the panel, then the readout card. Under 520px the top bar tightens.
+
+## Elevation & Depth
+
+Depth is soft and ambient. Floating cards and pills share one shadow; the 3D floor takes soft contact shadows at 10% opacity. Inside a panel, quiet buttons drop the shadow and sit on putty instead.
+
+### Shadow Vocabulary
+- **Soft float** (`box-shadow: 0 8px 24px rgb(34 37 42 / 0.12)`): every card, pill and the control cluster over the scene.
+- **Panel edge** (`box-shadow: -8px 0 24px rgb(34 37 42 / 0.1)`): the right-hand panel.
+- **Tag lift** (`box-shadow: 0 2px 8px rgb(34 37 42 / 0.12)`): white part tags.
+- **Thumb lift** (`box-shadow: 0 2px 8px rgb(34 37 42 / 0.25)`): the throttle thumb.
+
+## Shapes
+
+Everything is rounded and chunky. Cards are 22px, the control cluster 28px, buttons and tags are full pills, segmented controls are a 14px track holding 10px segments. Borders are 2px and mostly transparent, turning ink on hover. 3D parts are simple lathe and torus forms with plain teeth.
+
+## Components
+
+### Buttons
+- **Pill** (white, soft float, 2px transparent border, weight 650-700): Things to try, Reset view, Sandbox view buttons. Hover: border turns ink.
+- **Quiet pill**: the same on putty without shadow, for buttons inside panels (Back, presets, part list chips at 0.92rem).
+- **Toggle** (Brake, Sound): outlined white when off, solid ink when on.
+- **Focus:** every control gets a 3px cobalt outline, offset 2-3px.
+
+### Segmented control
+Putty track, selected segment solid ink with white text. Used for P R N D (large: 1.15rem, 750) and lock-up Auto/On/Off.
+
+### Cards / Containers
+White, 22px, soft float, 16px by 20px padding. Expanders inside use an ink CSS chevron and a hairline top border.
+
+### Throttle pedal
+A 28px-tall pill track that fills tomato to the pressed amount over a 14% tomato tint, with a 44px tomato thumb ringed in white.
+
+### Part tags
+Small pills pinned to 3D parts. White with tag lift by default; solid ink when the part is applied; white with a 2px ink outline when selected. Kept on screen at the canvas edges.
+
+### Navigation
+Top bar on putty with a hairline bottom border. Links are ink, weight 600; the current page has a 3px ink underline.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** keep each part type in its colour everywhere, and add new part types by extending theme.ts and index.css together.
+- **Do** use ink for "on", "selected" and "applied", and name applied states in text as well.
+- **Do** build new controls from the white pill, quiet pill, toggle and segmented patterns, with the cobalt focus ring.
+- **Do** keep interface type in Figtree and live numbers in tabular figures.
+
+### Don't:
+- **Don't** colour fixed hardware ink; use metal so ink keeps meaning "applied".
+- **Don't** put part colours on buttons, panels or text; tomato in the chrome is for the throttle.
+- **Don't** go dark or glassy: no dark stage, no translucent floating gauges.
+- **Don't** set small text in plain tomato on white; use warning-text.

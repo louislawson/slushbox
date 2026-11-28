@@ -23,7 +23,7 @@ Confirmed 2026-11-28 via `/impeccable shape`. Product facts live in [PRODUCT.md]
   | Cobalt | `#2D6BE0` |
   | Teal | `#1FA58C` |
 
-- **Materials:** soft matte plastic, gentle studio light with soft contact shadows, rounded chunky controls, small numbered tags on the parts.
+- **Materials:** soft matte plastic, gentle studio light with soft contact shadows, rounded chunky controls, small name tags on the parts. *(Changed in build: tags carry names rather than numbers, which says the same thing without a key to look up.)*
 - **Signature moment, the first throttle press:**
   - You hold the big throttle.
   - The converter's flow arrows loop hard, then swing to circling the shaft.

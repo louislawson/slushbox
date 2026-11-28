@@ -37,6 +37,7 @@ export function LabelLayer(props: {
   className: string
   labelClass: string
   strongClass: string
+  selectedClass?: string
 }) {
   const { labels, registry } = props
   return (
@@ -44,7 +45,7 @@ export function LabelLayer(props: {
       {labels.map((label) => (
         <div
           key={label.id}
-          className={label.strong ? props.strongClass : props.labelClass}
+          className={label.selected && props.selectedClass ? props.selectedClass : label.strong ? props.strongClass : props.labelClass}
           ref={(el) => {
             if (el) registry.current.set(label.id, el)
             else registry.current.delete(label.id)

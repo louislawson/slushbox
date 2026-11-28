@@ -7,6 +7,8 @@ export interface LabelSpec {
   position: [number, number, number]
   /** Strong style, e.g. an applied clutch. */
   strong?: boolean
+  /** Marks the part currently being explained. */
+  selected?: boolean
 }
 
 export type LabelRegistry = RefObject<Map<string, HTMLElement>>

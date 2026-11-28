@@ -1,4 +1,6 @@
 import { appliedSuffix, elementLabels, groupLabels } from '../content/gearbox'
+import { parts } from '../content/parts'
+import type { PartId } from '../content/parts'
 import type { LabelSpec } from '../three/labelTypes'
 
 /** Positions along the shaft (scene x), engine on the left, wheels on the right. */
@@ -16,8 +18,29 @@ export const X = {
   outputEnd: 6.6,
 }
 
-/** Four group labels always; a strong label for each applied clutch, band or lock-up. */
-export function gearboxLabels(engaged: readonly string[], lockupEngaged: boolean): LabelSpec[] {
+/** Where the "selected" label sits for each part. */
+const ANCHORS: Record<PartId, [number, number, number]> = {
+  converter: [X.converter, -1.9, 0],
+  impeller: [X.converter - 0.3, -1.9, 0],
+  turbine: [X.converter + 0.3, -1.9, 0],
+  stator: [X.converter, -1.9, 0],
+  lockup: [X.lockup, 1.7, 0],
+  forward: [X.forward, 1.15, 0],
+  clutch34: [X.clutch34, 1.35, 0],
+  reverseInput: [X.reverseInput, 1.55, 0],
+  band24: [X.drum, -1.5, 0],
+  inputSet: [X.inputSet, -1.6, 0],
+  reactionSet: [X.reactionSet, -1.75, 0],
+  loRoller: [X.loRoller, 1.2, 0],
+  loRev: [X.loRev, 1.5, 0],
+  shafts: [X.outputEnd - 0.5, 0.6, 0],
+}
+
+/**
+ * Four group labels always; a strong label for each applied clutch, band or
+ * lock-up; and a "selected" label on the part being explained.
+ */
+export function gearboxLabels(engaged: readonly string[], lockupEngaged: boolean, selected: PartId | null = null): LabelSpec[] {
   const on = new Set(engaged)
   const applied = (id: string) => `${elementLabels[id]} · ${appliedSuffix}`
   const labels: LabelSpec[] = [
@@ -42,5 +65,6 @@ export function gearboxLabels(engaged: readonly string[], lockupEngaged: boolean
   if (lockupEngaged) {
     labels.push({ id: 'lockup', text: `${groupLabels.lockup} · ${appliedSuffix}`, position: [X.lockup - 0.2, -1.75, 0], strong: true })
   }
+  if (selected) labels.push({ id: 'selected', text: `▸ ${parts[selected].title}`, position: ANCHORS[selected], selected: true })
   return labels
 }

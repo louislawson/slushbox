@@ -1,8 +1,10 @@
 import { OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
+import type { ThreeEvent } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { DoubleSide, Group, LatheGeometry, Vector2 } from 'three'
+import type { PartId } from '../content/parts'
 import type { DriveReadout } from '../sim/drivetrain'
 import { colors } from '../theme'
 import { FlowArrows } from './FlowArrows'
@@ -33,6 +35,8 @@ export interface GearboxSceneProps {
   controlsRef: RefObject<OrbitControlsHandle | null>
   labels: LabelSpec[]
   labelRegistry: LabelRegistry
+  /** Called with the part clicked, or null when the empty background is clicked. */
+  onSelect: (id: PartId | null) => void
 }
 
 /**
@@ -42,7 +46,14 @@ export interface GearboxSceneProps {
  */
 export function GearboxScene(props: GearboxSceneProps) {
   return (
-    <Canvas shadows camera={{ position: [-6, 5, 16], fov: 35 }} aria-label="3D view of a 4L60-E automatic gearbox">
+    <Canvas
+      shadows
+      camera={{ position: [-6, 5, 16], fov: 35 }}
+      aria-label="3D view of a 4L60-E automatic gearbox. Click a part to find out what it does."
+      onPointerMissed={(e) => {
+        if (e.type === 'click') props.onSelect(null)
+      }}
+    >
       <color attach="background" args={[colors.backdrop]} />
       <hemisphereLight args={['#ffffff', '#b9b4ab', 1.6]} />
       <directionalLight position={[2, 8, 9]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-radius={6}>
@@ -74,7 +85,12 @@ export function GearboxScene(props: GearboxSceneProps) {
   )
 }
 
-function Gearbox({ readout, lockupEngaged, loaded, reducedMotion }: GearboxSceneProps) {
+function Gearbox({ readout, lockupEngaged, loaded, reducedMotion, onSelect }: GearboxSceneProps) {
+  const pick = (id: PartId, children: ReactNode) => (
+    <Pick id={id} onSelect={onSelect}>
+      {children}
+    </Pick>
+  )
   const k = RPM_TO_RAD * (reducedMotion ? SLOW_MOTION_REDUCED : SLOW_MOTION)
   const sh = readout.shafts
   const engaged = new Set(readout.engaged)
@@ -96,8 +112,13 @@ function Gearbox({ readout, lockupEngaged, loaded, reducedMotion }: GearboxScene
   return (
     <group>
       {/* Shafts: input from the converter's turbine to the gearsets, output to the wheels. */}
-      <Shaft from={X.converter} to={X.reactionSet} radius={0.09} />
-      <Shaft from={X.reactionSet} to={X.outputEnd} radius={0.13} />
+      {pick(
+        'shafts',
+        <>
+          <Shaft from={X.converter} to={X.reactionSet} radius={0.09} />
+          <Shaft from={X.reactionSet} to={X.outputEnd} radius={0.13} />
+        </>,
+      )}
 
       <Converter
         x={X.converter}
@@ -106,15 +127,17 @@ function Gearbox({ readout, lockupEngaged, loaded, reducedMotion }: GearboxScene
         stator={statorVis}
         vortex={lockupEngaged ? 0 : Math.max(0, engineVis - Math.max(0, turbineVis)) * 0.55}
         rotary={(engineVis + Math.max(0, turbineVis)) / 2}
+        onSelect={onSelect}
       />
-      <ClutchPack x={X.lockup} inner={0.35} outer={1.35} plates={1} engaged={lockupEngaged} />
+      {pick('lockup', <ClutchPack x={X.lockup} inner={0.35} outer={1.35} plates={1} engaged={lockupEngaged} />)}
 
-      <ClutchPack x={X.forward} inner={0.3} outer={0.75} engaged={engaged.has('forward')} />
-      <ClutchPack x={X.clutch34} inner={0.3} outer={0.95} engaged={engaged.has('clutch34')} />
-      <ClutchPack x={X.reverseInput} inner={0.3} outer={1.15} engaged={engaged.has('reverseInput')} />
+      {pick('forward', <ClutchPack x={X.forward} inner={0.3} outer={0.75} engaged={engaged.has('forward')} />)}
+      {pick('clutch34', <ClutchPack x={X.clutch34} inner={0.3} outer={0.95} engaged={engaged.has('clutch34')} />)}
+      {pick('reverseInput', <ClutchPack x={X.reverseInput} inner={0.3} outer={1.15} engaged={engaged.has('reverseInput')} />)}
 
       {/* Reaction sun shell (drum) with the 2-4 band wrapped round it. */}
-      <Spinning x={X.drum} speed={sh.Sr * k}>
+      <Pick id="band24" onSelect={onSelect}>
+        <Spinning x={X.drum} speed={sh.Sr * k}>
         <mesh rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>
           <cylinderGeometry args={[0.95, 0.95, 0.7, 48, 1, true]} />
           <meshStandardMaterial color={colors.sun} roughness={0.75} side={DoubleSide} />
@@ -126,18 +149,49 @@ function Gearbox({ readout, lockupEngaged, loaded, reducedMotion }: GearboxScene
           </mesh>
         ))}
       </Spinning>
-      <Band x={X.drum} engaged={engaged.has('band24')} />
+        <Band x={X.drum} engaged={engaged.has('band24')} />
+      </Pick>
 
-      <group position={[X.inputSet, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <PlanetarySet {...INPUT_SET} ringPitchRadius={1.05} speeds={inputSpeeds} playing dim={!loaded.input} />
-      </group>
+      {pick(
+        'inputSet',
+        <group position={[X.inputSet, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <PlanetarySet {...INPUT_SET} ringPitchRadius={1.05} speeds={inputSpeeds} playing dim={!loaded.input} />
+        </group>,
+      )}
 
-      <group position={[X.reactionSet, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <PlanetarySet {...REACTION_SET} ringPitchRadius={1.17} speeds={reactionSpeeds} playing dim={!loaded.reaction} />
-      </group>
+      {pick(
+        'reactionSet',
+        <group position={[X.reactionSet, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <PlanetarySet {...REACTION_SET} ringPitchRadius={1.17} speeds={reactionSpeeds} playing dim={!loaded.reaction} />
+        </group>,
+      )}
 
-      <ClutchPack x={X.loRoller} inner={0.4} outer={0.9} plates={1} engaged={engaged.has('loRoller')} />
-      <ClutchPack x={X.loRev} inner={0.4} outer={1.2} engaged={engaged.has('loRev')} />
+      {pick('loRoller', <ClutchPack x={X.loRoller} inner={0.4} outer={0.9} plates={1} engaged={engaged.has('loRoller')} />)}
+      {pick('loRev', <ClutchPack x={X.loRev} inner={0.4} outer={1.2} engaged={engaged.has('loRev')} />)}
+    </group>
+  )
+}
+
+/**
+ * Makes everything inside clickable as one part. Ignores drags (orbiting the
+ * camera) and shows a pointer cursor on hover.
+ */
+function Pick({ id, onSelect, children }: { id: PartId; onSelect: (id: PartId) => void; children: ReactNode }) {
+  return (
+    <group
+      onClick={(e: ThreeEvent<MouseEvent>) => {
+        e.stopPropagation()
+        if (e.delta <= 4) onSelect(id)
+      }}
+      onPointerOver={(e: ThreeEvent<PointerEvent>) => {
+        e.stopPropagation()
+        document.body.style.cursor = 'pointer'
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = ''
+      }}
+    >
+      {children}
     </group>
   )
 }
@@ -169,8 +223,16 @@ function Shaft({ from, to, radius }: { from: number; to: number; radius: number 
  * impeller vanes, the turbine vanes that drive the gearbox, and the stator in
  * between on its one-way clutch, with the oil shown as flow arrows.
  */
-function Converter(props: { x: number; impeller: number; turbine: number; stator: number; vortex: number; rotary: number }) {
-  const { x, impeller, turbine, stator } = props
+function Converter(props: {
+  x: number
+  impeller: number
+  turbine: number
+  stator: number
+  vortex: number
+  rotary: number
+  onSelect: (id: PartId | null) => void
+}) {
+  const { x, impeller, turbine, stator, onSelect } = props
   const R = 1.15 // centre of the doughnut's cross-section
   const r = 0.55 // radius of the cross-section
   const shell = useMemo(() => {
@@ -194,16 +256,23 @@ function Converter(props: { x: number; impeller: number; turbine: number; stator
 
   return (
     <group position={[x, 0, 0]}>
-      <mesh geometry={shell} rotation={[0, 0, -Math.PI / 2]} receiveShadow>
+      <Pick id="converter" onSelect={onSelect}>
+        <mesh geometry={shell} rotation={[0, 0, -Math.PI / 2]} receiveShadow>
         <meshStandardMaterial color={colors.converter} roughness={0.85} transparent opacity={0.3} side={DoubleSide} depthWrite={false} />
       </mesh>
-      <FlowArrows R={R} rho={r * 0.6} vortexRate={props.vortex} rotaryRate={props.rotary} />
-      <Spinning x={0} speed={impeller}>
-        {vanes(12, -1, colors.converter)}
-      </Spinning>
-      <Spinning x={0} speed={turbine}>
-        {vanes(12, 1, '#f39a86')}
-      </Spinning>
+        <FlowArrows R={R} rho={r * 0.6} vortexRate={props.vortex} rotaryRate={props.rotary} />
+      </Pick>
+      <Pick id="impeller" onSelect={onSelect}>
+        <Spinning x={0} speed={impeller}>
+          {vanes(12, -1, colors.converter)}
+        </Spinning>
+      </Pick>
+      <Pick id="turbine" onSelect={onSelect}>
+        <Spinning x={0} speed={turbine}>
+          {vanes(12, 1, '#f39a86')}
+        </Spinning>
+      </Pick>
+      <Pick id="stator" onSelect={onSelect}>
       <Spinning x={0} speed={stator}>
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.5, 0.5, 0.18, 32]} />
@@ -219,6 +288,7 @@ function Converter(props: { x: number; impeller: number; turbine: number; stator
           )
         })}
       </Spinning>
+      </Pick>
     </group>
   )
 }

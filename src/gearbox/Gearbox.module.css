@@ -90,6 +90,10 @@
   font-size: 0.92rem;
 }
 
+.cardNote {
+  display: none; /* phones only: the top-right note is hidden there */
+}
+
 .advanced dd {
   margin: 0;
   font-weight: 650;
@@ -204,16 +208,144 @@
   box-shadow: 0 2px 8px rgb(34 37 42 / 0.25);
 }
 
-.note {
+/* Top right: the "Things to try" button and the representative-data note. */
+.topRight {
   position: absolute;
-  top: calc(var(--space) * 2);
+  top: calc(var(--space) * 3);
   right: calc(var(--space) * 3);
   z-index: 15;
+  display: grid;
+  justify-items: end;
+  gap: var(--space);
+}
+
+.openPanel,
+.panelBack {
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  padding: var(--space) calc(var(--space) * 2.25);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+}
+
+.openPanel:hover,
+.panelBack:hover {
+  border-color: var(--color-ink);
+}
+
+.note {
   margin: 0;
-  max-width: 30rem;
+  max-width: 24rem;
   font-size: 0.78rem;
   color: var(--color-ink-soft);
   text-align: right;
+}
+
+/* Right-hand panel: part explanations, things to try, the parts list. */
+.panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  width: 22rem;
+  overflow-y: auto;
+  padding: calc(var(--space) * 3);
+  background: var(--color-surface);
+  box-shadow: -8px 0 24px rgb(34 37 42 / 0.1);
+}
+
+.panel p {
+  margin: 0 0 var(--space);
+}
+
+.panelTitle {
+  margin: 0 2.5rem calc(var(--space) * 1.5) 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+.panelTitle:focus {
+  outline: none;
+}
+
+.panelSubtitle {
+  margin: calc(var(--space) * 3) 0 var(--space);
+  font-size: 1.05rem;
+}
+
+.panelClose {
+  position: absolute;
+  top: calc(var(--space) * 2);
+  right: calc(var(--space) * 2);
+  width: 2.5rem;
+  height: 2.5rem;
+  font: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--color-ink);
+  background: var(--color-backdrop);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.panelBack {
+  margin-top: calc(var(--space) * 2);
+  box-shadow: none;
+  background: var(--color-backdrop);
+}
+
+.tips {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.tips li + li {
+  margin-top: var(--space);
+}
+
+.partList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partList button {
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  background: var(--color-backdrop);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.partList button:hover {
+  border-color: var(--color-ink);
+}
+
+.panelNote {
+  margin-top: calc(var(--space) * 3) !important;
+  font-size: 0.8rem;
+  color: var(--color-ink-soft);
+}
+
+.openPanel:focus-visible,
+.panelBack:focus-visible,
+.panelClose:focus-visible,
+.partList button:focus-visible {
+  outline: 3px solid var(--color-cobalt);
+  outline-offset: 2px;
 }
 
 /* Labels floating on the 3D parts. */
@@ -226,7 +358,8 @@
 }
 
 .tag,
-.tagApplied {
+.tagApplied,
+.tagSelected {
   position: absolute;
   left: 0;
   top: 0;
@@ -248,6 +381,13 @@
 .tagApplied {
   background: var(--color-ink);
   color: var(--color-surface);
+}
+
+.tagSelected {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  outline: 2px solid var(--color-ink);
+  font-weight: 750;
 }
 
 /* Narrow screens: gearbox, then the controls right under it, then the gear card and note. */
@@ -280,19 +420,36 @@
   }
 
   .card {
-    order: 3;
+    order: 4;
     position: static;
     width: auto;
     margin: 0 var(--space) var(--space);
     padding: var(--space) calc(var(--space) * 2);
   }
 
-  .note {
-    order: 4;
+  .panel {
+    order: 3;
     position: static;
-    max-width: none;
-    margin: 0 calc(var(--space) * 2) calc(var(--space) * 2);
-    text-align: left;
+    width: auto;
+    margin: 0 var(--space) var(--space);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .topRight {
+    top: var(--space);
+    right: var(--space);
+  }
+
+  .note {
+    display: none; /* shown in the panel and at the foot of the card instead */
+  }
+
+  .cardNote {
+    display: block;
+    margin-top: var(--space) !important;
+    font-size: 0.8rem;
+    color: var(--color-ink-soft);
   }
 
   .gear {

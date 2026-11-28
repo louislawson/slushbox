@@ -1,5 +1,7 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { cardText, controlText, phaseLines, representativeNote } from '../content/gearbox'
+import { panelText } from '../content/parts'
+import type { PartId } from '../content/parts'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import type { DriveInputs, DriveReadout, LockupMode, Selector } from '../sim/drivetrain'
 import { solveTorques } from '../sim/solver'
@@ -11,6 +13,7 @@ import { Segmented } from '../ui/Segmented'
 import styles from './Gearbox.module.css'
 import { GearboxScene } from './GearboxScene'
 import { gearboxLabels } from './layout'
+import { PartsPanel } from './PartsPanel'
 import { useDriveSim } from './useDriveSim'
 
 const SELECTORS: ReadonlyArray<{ value: Selector; label: string }> = [
@@ -30,6 +33,25 @@ export function Gearbox() {
   const controlsRef = useRef<OrbitControlsHandle | null>(null)
   const labelRegistry = useLabelRegistry()
   const set = (patch: Partial<DriveInputs>) => setInputs((prev) => ({ ...prev, ...patch }))
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [selected, setSelected] = useState<PartId | null>(null)
+  const openButtonRef = useRef<HTMLButtonElement>(null)
+
+  /** A 3D part was clicked (or the background, which closes the panel). */
+  const selectFromScene = useCallback((id: PartId | null) => {
+    setSelected(id)
+    setPanelOpen(id !== null)
+  }, [])
+  const closePanel = useCallback(() => {
+    setPanelOpen(false)
+    setSelected(null)
+  }, [])
+  // After the panel closes, put focus back on the button that opens it (it only exists once the panel is gone).
+  const wasOpen = useRef(false)
+  useEffect(() => {
+    if (wasOpen.current && !panelOpen) openButtonRef.current?.focus()
+    wasOpen.current = panelOpen
+  }, [panelOpen])
 
   const engagedKey = readout.engaged.join(',')
   const loaded = useMemo(() => {
@@ -38,8 +60,8 @@ export function Gearbox() {
     return { input: busy('input'), reaction: busy('reaction') }
   }, [engagedKey])
   const labels = useMemo(
-    () => gearboxLabels(engagedKey ? engagedKey.split(',') : [], state.lockupEngaged),
-    [engagedKey, state.lockupEngaged],
+    () => gearboxLabels(engagedKey ? engagedKey.split(',') : [], state.lockupEngaged, panelOpen ? selected : null),
+    [engagedKey, state.lockupEngaged, panelOpen, selected],
   )
 
   return (
@@ -54,6 +76,7 @@ export function Gearbox() {
             controlsRef={controlsRef}
             labels={labels}
             labelRegistry={labelRegistry}
+            onSelect={selectFromScene}
           />
           <LabelLayer
             labels={labels}
@@ -61,11 +84,21 @@ export function Gearbox() {
             className={styles.labelLayer}
             labelClass={styles.tag}
             strongClass={styles.tagApplied}
+            selectedClass={styles.tagSelected}
           />
           <button type="button" className={styles.resetView} onClick={() => controlsRef.current?.reset()}>
             {controlText.resetView}
           </button>
+          {!panelOpen && (
+            <div className={styles.topRight}>
+              <button type="button" ref={openButtonRef} className={styles.openPanel} onClick={() => setPanelOpen(true)}>
+                {panelText.open}
+              </button>
+              <p className={styles.note}>{representativeNote}</p>
+            </div>
+          )}
         </div>
+        {panelOpen && <PartsPanel selected={selected} onSelect={setSelected} onClose={closePanel} />}
         <GearCard readout={readout} inputs={inputs} onLockup={(lockup) => set({ lockup })} />
       </section>
 
@@ -105,7 +138,6 @@ export function Gearbox() {
         />
       </div>
 
-      <p className={styles.note}>{representativeNote}</p>
     </div>
   )
 }
@@ -155,6 +187,7 @@ function GearCard(props: { readout: DriveReadout; inputs: DriveInputs; onLockup:
           <dd>{rpm(r.outputRpm)} rpm</dd>
         </dl>
       </details>
+      <p className={styles.cardNote}>{representativeNote}</p>
     </div>
   )
 }

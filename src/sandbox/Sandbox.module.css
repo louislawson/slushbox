@@ -1,0 +1,318 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  height: calc(100vh - var(--topbar-height));
+}
+
+.stage {
+  position: relative;
+  min-height: 0;
+}
+
+.canvasWrap {
+  height: 100%;
+}
+
+/* Floating card over the 3D view: the live result. */
+.resultCard {
+  position: absolute;
+  top: calc(var(--space) * 3);
+  left: calc(var(--space) * 3);
+  max-width: 22rem;
+  padding: calc(var(--space) * 2) calc(var(--space) * 3);
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  z-index: 20;
+}
+
+.ratio {
+  margin: 0;
+  font-size: 3.25rem;
+  font-weight: 750;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.ratioUnit {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.kind {
+  margin: calc(var(--space) / 2) 0 0;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.resultMessage {
+  margin: calc(var(--space) / 2) 0 0;
+}
+
+.viewButtons {
+  position: absolute;
+  left: calc(var(--space) * 3);
+  bottom: calc(var(--space) * 3);
+  display: flex;
+  gap: var(--space);
+}
+
+.pill {
+  font: inherit;
+  font-weight: 650;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  padding: var(--space) calc(var(--space) * 2.25);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+}
+
+.pill:hover {
+  border-color: var(--color-ink);
+}
+
+.pill:focus-visible,
+.segment input:focus-visible + span,
+.slider input:focus-visible,
+.details summary:focus-visible {
+  outline: 3px solid var(--color-cobalt);
+  outline-offset: 2px;
+}
+
+/* Side panel: the controls. */
+.panel {
+  overflow-y: auto;
+  padding: calc(var(--space) * 3);
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-line);
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+}
+
+.intro {
+  margin: var(--space) 0 calc(var(--space) * 2.5);
+}
+
+.part {
+  margin: 0 0 calc(var(--space) * 2);
+  padding: 0;
+  border: 0;
+}
+
+.partLegend {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  padding: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.sun {
+  background: var(--color-sunflower);
+}
+.carrier {
+  background: var(--color-cobalt);
+}
+.ring {
+  background: var(--color-teal);
+}
+
+.hint {
+  margin: 2px 0 var(--space);
+  font-size: 0.92rem;
+  color: var(--color-ink-soft);
+}
+
+/* Drive / Hold / Free / Output as one rounded segmented control (radio buttons underneath). */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--color-backdrop);
+  border-radius: 14px;
+}
+
+.segment input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segment span {
+  display: block;
+  padding: 7px 0;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.segment input:checked + span {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.subTitle {
+  margin: 0 0 var(--space);
+  font-size: 1.05rem;
+}
+
+.teeth {
+  margin: calc(var(--space) * 3) 0 calc(var(--space) * 2);
+}
+
+.slider {
+  display: grid;
+  gap: 2px;
+  margin-bottom: var(--space);
+}
+
+.slider input {
+  width: 100%;
+  accent-color: var(--color-ink);
+}
+
+.ringTeeth {
+  margin: 0 0 calc(var(--space) * 1.5);
+  font-size: 0.95rem;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+}
+
+.presets .pill {
+  box-shadow: none;
+  background: var(--color-backdrop);
+}
+
+.details {
+  margin-top: calc(var(--space) * 2);
+  padding-top: calc(var(--space) * 1.5);
+  border-top: 1px solid var(--color-line);
+}
+
+.details summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.details ul {
+  margin: var(--space) 0 0;
+  padding-left: 1.2em;
+}
+
+.details li + li {
+  margin-top: 6px;
+}
+
+.equation {
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.speeds {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.speeds caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.speeds th,
+.speeds td {
+  padding: 4px 0;
+  text-align: left;
+  font-weight: 400;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.speeds td {
+  text-align: right;
+}
+
+.small {
+  font-size: 0.85rem;
+  color: var(--color-ink-soft);
+}
+
+/* Labels floating on the 3D parts. */
+.tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Phones and narrow tablets: result card, then the gearset, then the controls. */
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .stage {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .canvasWrap {
+    height: 50vh;
+    min-height: 300px;
+  }
+
+  .resultCard {
+    position: static;
+    order: -1;
+    margin: var(--space) var(--space) 0;
+    max-width: none;
+    padding: var(--space) calc(var(--space) * 2);
+  }
+
+  .ratio {
+    font-size: 2.25rem;
+  }
+
+  .resultCard .resultMessage {
+    font-size: 0.9rem;
+  }
+
+  .viewButtons {
+    left: var(--space);
+    bottom: var(--space);
+  }
+
+  .panel {
+    border-left: 0;
+    border-top: 1px solid var(--color-line);
+    overflow: visible;
+  }
+}

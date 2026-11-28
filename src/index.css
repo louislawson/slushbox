@@ -1,7 +1,9 @@
-/* Design tokens (starting palette from docs/GEARBOX_SCENE_BRIEF.md). Shared later with the 3D materials. */
+/* Design tokens (palette from docs/GEARBOX_SCENE_BRIEF.md). The 3D colours live in src/theme.ts; keep them in step. */
 :root {
   --color-backdrop: #eceae6;
   --color-ink: #22252a;
+  --color-ink-soft: #565b63;
+  --color-line: #dedbd5;
   --color-tomato: #e8553d;
   --color-sunflower: #f5b83d;
   --color-cobalt: #2d6be0;
@@ -10,9 +12,10 @@
 
   --radius-card: 22px;
   --space: 8px;
+  --shadow-soft: 0 8px 24px rgb(34 37 42 / 0.12);
+  --topbar-height: 60px;
 
-  /* Typeface not chosen yet (open decision in the brief); system stack until then. */
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--color-ink);
   background: var(--color-backdrop);
   line-height: 1.5;
@@ -28,4 +31,10 @@
 body {
   margin: 0;
   min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

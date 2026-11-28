@@ -6,11 +6,13 @@ Slushbox is an educational yet fun web toy. You drive a real torque-converter au
 
 The gearbox is modelled on real, verified data for the GM 4L60-E, and every ratio and shaft speed on screen is exact.
 
-**Status:** Phase 0 done. The gear solver, the gearbox data and the torque converter model are built and tested. The 3D planetary sandbox (Phase 1) is next.
+**Try it:** [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk)
+
+**Status:** Phase 1 done. The 3D planetary sandbox is live: drive, hold or free each part of a gearset and watch the ratio change. The full 4L60-E gearbox scene (Phase 2, v1) is next.
 
 ## Getting started
 
-Needs Node 20.19+ or 22.12+.
+Needs Node 22.12+.
 
 ```sh
 npm install

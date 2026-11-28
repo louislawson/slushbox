@@ -34,7 +34,9 @@ export function PartsPanel(props: { selected: PartId | null; onSelect: (id: Part
   return (
     <aside className={styles.panel} aria-label={entry ? entry.title : panelText.tipsTitle}>
       <button type="button" className={styles.panelClose} onClick={onClose} aria-label={panelText.close}>
-        ×
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
       </button>
 
       {entry ? (
@@ -54,7 +56,7 @@ export function PartsPanel(props: { selected: PartId | null; onSelect: (id: Part
             </details>
           )}
           <button type="button" className={styles.panelBack} onClick={() => onSelect(null)}>
-            ← {panelText.back}
+            {panelText.back}
           </button>
         </>
       ) : (

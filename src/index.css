@@ -35,6 +35,36 @@ body {
   min-height: 100vh;
 }
 
+::selection {
+  background: rgb(245 184 61 / 0.45);
+  color: var(--color-ink);
+}
+
+/* "How does this really work?" and similar expanders: an ink chevron instead of the browser's marker. */
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin: 0 0.6em 0.12em 0.1em;
+  border-right: 2px solid var(--color-ink);
+  border-bottom: 2px solid var(--color-ink);
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

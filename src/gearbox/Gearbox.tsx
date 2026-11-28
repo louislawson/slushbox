@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { silenceEngineSound, updateEngineSound } from '../audio/engineSound'
 import { cardText, controlText, phaseLines, representativeNote } from '../content/gearbox'
 import { panelText } from '../content/parts'
 import type { PartId } from '../content/parts'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import type { DriveInputs, DriveReadout, LockupMode, Selector } from '../sim/drivetrain'
 import { solveTorques } from '../sim/solver'
@@ -24,16 +26,22 @@ const SELECTORS: ReadonlyArray<{ value: Selector; label: string }> = [
 ]
 const LOCKUP_MODES: LockupMode[] = ['auto', 'on', 'off']
 const rpm = (n: number) => Math.round(n).toLocaleString('en-GB')
+/** The panel's width on wide screens (22rem in Gearbox.module.css). */
+const PANEL_WIDTH_PX = 352
 
 /** The full 4L60-E scene: the 3D gearbox, the gear card and the control cluster. */
 export function Gearbox() {
   const [inputs, setInputs] = useState<DriveInputs>({ throttle: 0, brake: 1, selector: 'D', lockup: 'auto' })
   const { state, readout } = useDriveSim(inputs)
+  // Engine hum follows rpm and throttle (silent unless the visitor turned sound on).
+  useEffect(() => updateEngineSound(readout.engineRpm, inputs.throttle), [readout.engineRpm, inputs.throttle])
+  useEffect(() => silenceEngineSound, [])
   const reducedMotion = useReducedMotion()
   const controlsRef = useRef<OrbitControlsHandle | null>(null)
   const labelRegistry = useLabelRegistry()
   const set = (patch: Partial<DriveInputs>) => setInputs((prev) => ({ ...prev, ...patch }))
   const [panelOpen, setPanelOpen] = useState(false)
+  const wideLayout = useMediaQuery('(min-width: 861px)')
   const [selected, setSelected] = useState<PartId | null>(null)
   const openButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -77,6 +85,7 @@ export function Gearbox() {
             labels={labels}
             labelRegistry={labelRegistry}
             onSelect={selectFromScene}
+            labelInsetRight={panelOpen && wideLayout ? PANEL_WIDTH_PX : 0}
           />
           <LabelLayer
             labels={labels}

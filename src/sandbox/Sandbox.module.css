@@ -94,6 +94,8 @@
 /* Side panel: the controls. */
 .panel {
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
   padding: calc(var(--space) * 3);
   background: var(--color-surface);
   border-left: 1px solid var(--color-line);

@@ -65,6 +65,6 @@ export function gearboxLabels(engaged: readonly string[], lockupEngaged: boolean
   if (lockupEngaged) {
     labels.push({ id: 'lockup', text: `${groupLabels.lockup} · ${appliedSuffix}`, position: [X.lockup - 0.2, -1.75, 0], strong: true })
   }
-  if (selected) labels.push({ id: 'selected', text: `▸ ${parts[selected].title}`, position: ANCHORS[selected], selected: true })
+  if (selected) labels.push({ id: 'selected', text: parts[selected].title, position: ANCHORS[selected], selected: true })
   return labels
 }

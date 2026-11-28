@@ -12,7 +12,8 @@ import type { LabelRegistry, LabelSpec } from './labelTypes'
 const v = new Vector3()
 
 /** Inside the Canvas: moves each label to its 3D point's spot on screen. */
-export function LabelProjector({ labels, registry }: { labels: LabelSpec[]; registry: LabelRegistry }) {
+export function LabelProjector(props: { labels: LabelSpec[]; registry: LabelRegistry; insetRight?: number }) {
+  const { labels, registry, insetRight = 0 } = props
   const camera = useThree((s) => s.camera)
   const size = useThree((s) => s.size)
   useFrame(() => {
@@ -22,8 +23,11 @@ export function LabelProjector({ labels, registry }: { labels: LabelSpec[]; regi
       v.set(...label.position).project(camera)
       const visible = v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2
       el.style.visibility = visible ? 'visible' : 'hidden'
-      const x = ((v.x + 1) / 2) * size.width
-      const y = ((1 - v.y) / 2) * size.height
+      // Keep the whole label on screen: a label near the edge slides in rather than being cut off.
+      const halfW = el.offsetWidth / 2 + 6
+      const halfH = el.offsetHeight / 2 + 6
+      const x = Math.min(Math.max(((v.x + 1) / 2) * size.width, halfW), size.width - insetRight - halfW)
+      const y = Math.min(Math.max(((1 - v.y) / 2) * size.height, halfH), size.height - halfH)
       el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
     }
   })

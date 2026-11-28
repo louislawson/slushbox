@@ -10,21 +10,22 @@ Reference data for the gearboxes is in [TRANSMISSION_DATA.md](TRANSMISSION_DATA.
 
 ## 1. Guiding principles
 
-1. **Educational yet fun.** Every v1 feature serves a learning goal (section 2) or is cheap and makes the toy more fun. Anything else waits until after v1.
+1. **Educational yet fun.** Every feature serves a learning goal (section 2) or is cheap and makes the toy more fun. Anything else goes on the Later list (section 8).
 2. **Solo hobby: keep it simple.** No over-engineering. Choose the simplest thing that teaches the idea. The 3D work is where the effort goes (it's new to the builder), so everything else stays minimal.
 3. **Exact numbers, friendly pictures.** Ratios and speeds are exact. The visuals may simplify or exaggerate (spread-out layout, slowed motion, simple teeth), and the Advanced text says so where it matters.
 4. **Small playable steps.** Each phase after setup ends in something you can play with and deploy.
 
 ---
 
-## 2. Learning goals (v1)
+## 2. Learning goals
 
 After about 10 minutes, a visitor should be able to explain:
 
 1. **The converter:** why an automatic can sit still in gear, and how it multiplies torque when pulling away (stall, coupling point).
 2. **Planetary gears:** how holding or driving different parts gives different ratios, including reverse.
 3. **Changing gear:** a gearbox changes gear by swapping which clutches and brakes are engaged.
-4. **Lock-up:** why the lock-up clutch saves fuel at cruise. ("Why more gears save fuel" comes with the 8HP after v1.)
+4. **Lock-up:** why the lock-up clutch saves fuel at cruise.
+5. **More gears (v1.1):** why an 8-speed uses less fuel than a 4-speed: the engine can stay nearer its most efficient speed. Seen in the fuel readout.
 
 ---
 
@@ -32,7 +33,7 @@ After about 10 minutes, a visitor should be able to explain:
 
 | Area | Decision |
 |---|---|
-| Scope | Full transmission. v1 = GM 4L60-E. ZF 8HP comes after v1 |
+| Scope | Full transmission. v1 = GM 4L60-E. v1.1 adds the ZF 8HP70 (Phase 3) |
 | Audience | Layered: friendly Simple text, with an optional "How does this really work?" expander for the details |
 | Visual | 3D (React Three Fiber), friendly & colourful, colour by part type: sun gears sunflower, carriers and planets cobalt, ring gears teal, torque converter tomato |
 | Typeface | Figtree, via `@fontsource-variable/figtree` |
@@ -52,7 +53,7 @@ After about 10 minutes, a visitor should be able to explain:
 ## 4. The gearboxes
 
 - **GM 4L60-E (v1, default).** 2 planetary gearsets, a band and one-way clutches. It's easy to read in 3D and covers all four learning goals. All ratios have been verified from ATSG data.
-- **ZF 8HP70 (after v1).** The "modern 8-speed": 4 gearsets, 5 shift elements. All nine ratios have been verified from published tooth counts. It tells the "30 years of progress" story and serves learning goal 4's "more gears" half.
+- **ZF 8HP70 (v1.1).** The "modern 8-speed": 4 gearsets, 5 shift elements. All nine ratios have been verified from published tooth counts. It tells the "30 years of progress" story and serves learning goal 5. Chrysler paired it with the 5.7 L Hemi V8 in the 2013 Ram 1500, so both gearboxes sit in a 5.7 L V8 pickup.
 
 Both are defined as data (gearsets, shafts, elements, which elements are engaged in each gear), so adding the 8HP later means adding data, not code. See TRANSMISSION_DATA.md.
 
@@ -76,9 +77,10 @@ Standard characteristic curves, as functions of speed ratio SR = turbine rpm / i
 
 ### Engine and vehicle (representative, labelled as such)
 - A representative 1990s GM 5.7 L V8 (L05) torque curve against rpm, with a progressive throttle and an idle controller. Chosen to match the ATSG chart's 5.7 L rows.
-- A ~2,000 kg C10-style pickup with the chart's 3.42 axle and 0.36 m tyres, plus simple rolling and air drag. One speed equation, no handling.
-- Shift points from the ATSG 1993 shift speed chart (p. 8), row 5.7 L / C10 / 3.42 axle, in output shaft rpm by throttle. Light-throttle downshifts come from the chart; harder-throttle downshifts use ¾ of the upshift speed (representative), so it doesn't hunt.
+- A ~2,000 kg pickup in the style of a 1993 Chevrolet C1500, with the chart's 3.42 axle and 0.36 m tyres, plus simple rolling and air drag. One speed equation, no handling.
+- Shift points from the ATSG 1993 shift speed chart (p. 8), row 5.7 L / C10 body / 3.42 axle, in output shaft rpm by throttle. Light-throttle downshifts come from the chart; harder-throttle downshifts use ¾ of the upshift speed (representative), so it doesn't hunt.
 - Selector: **P R N D**.
+- From Phase 3, each truck is one settings object (engine, vehicle, gearbox, shift chart, lock-up rule) and a simple fuel model is added. See Phase 3.
 
 ---
 
@@ -143,11 +145,49 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **0. Setup + solver** ✅ | Vite/React/R3F project, repo, gear solver and converter maths, test-first | Tests reproduce every published 4L60-E and 8HP70 ratio |
 | **1. Planetary sandbox** ✅ | 3D sandbox scene (also the three.js learning project), first Azure deploy to `slushbox.louislawson.co.uk` (portal + generated workflow) | Any Drive/Hold/Output combination gives the right ratio, with visibly turning gears |
 | **2. Gearbox → v1** ✅ | Full 4L60-E scene: converter with arrow flow, spread-out gearsets, P R N D, instant shifts, crude vehicle, lock-up, stall test, engine hum, readouts, "Things to try", ~15 explanations | All four learning goals can be met by playing. Public release |
+| **3. ZF 8HP → v1.1** | A 2013 truck (5.7 L Hemi, Ram 1500, ZF 8HP70) beside the 1993 one, a fuel readout on both, and a 4-speed / 8-speed switch in the top bar | Learning goal 5 can be met by playing. Release v1.1.0 |
 
 v1 was released on 28 November 2026 at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
-### After v1 (no order yet)
-ZF 8HP preset · manual ranges (3, 2, 1) with coasting and engine braking · clutch-to-clutch shift dynamics · particle fluid · power-flow chevrons · camera presets and click-to-focus · lever diagram (Advanced) · failure modes ("what if the stator clutch fails?") · guided tours · missions · cookieless analytics · phone polish.
+### Phase 3: ZF 8HP → v1.1
+
+**The idea.** Two real trucks, 20 years apart, both with a 5.7 L V8: the **1993 Chevrolet C1500** with its 4-speed 4L60-E, and the **2013 Ram 1500** with its Hemi and ZF's 8-speed. Drive either, watch the fuel readout, and see why more gears use less fuel. Engine and gearbox both change, so the story is "30 years of progress" rather than a pure test of gears; the explanations say so. In short: two truck settings objects, a ten-line fuel formula, one new 3D scene and its text. The scene is where the effort and the fun go.
+
+**Decisions**
+
+| Area | Decision |
+|---|---|
+| Trucks | Two fixed, real pairings, no mixing. Named "1993 Chevrolet C1500" and "2013 Ram 1500" in each scene, next to the "representative numbers" note. (v1's plan said "C10", now fixed; GM dropped that name with the 1988 trucks. "C10" in the ATSG chart row and the code comments is the body code, so it stays.) |
+| Data | One settings object per truck, extending the existing one in `drivetrain.ts`: engine and vehicle numbers, its transmission, shift chart, lock-up rule and fuel numbers. The simulation handles any number of gears. No separate engine/vehicle/gearbox pieces |
+| 2013 engine | 5.7 L Hemi: 395 hp at 5,600 rpm and 407 lb-ft at 3,950 rpm [P]. The full-throttle curve is shaped round those two points [A] |
+| 2013 vehicle | Ram 1500 crew cab 2WD, about 2,400 kg (5,235–5,302 lb) [P]. Axle ratio, tyre size and drag are representative [A]: the axle ratio wasn't confirmed |
+| 8HP shift chart | Same format as the 4L60-E's (output rpm by throttle). ZF publishes no chart, so the numbers are written by hand [A], with a one-line note on how they were picked |
+| Lock-up | Part of each truck's settings. The 4L60-E is unchanged (3rd and 4th, on at 55 km/h, off at 45). The 8HP locks up from 2nd gear at about 20 km/h [A]: ZF says its lock-up clutch "can be applied very early on" |
+| Fuel | Willans line: fuel power = (power at the flywheel + friction power) ÷ indicated efficiency. Friction power grows with rpm, which is why lower revs save fuel. Two or three numbers per engine [A], tuned so steady 100 km/h is within about 10% of each truck's EPA highway figure: about 17 US mpg for the 1993 truck (the 1992 listing; 1993's wasn't found) and 21 for the 2013 (22 for 2014). A live figure only: L/100 km with US mpg alongside while moving, L/h when stopped. No fuel cut-off when you lift off. Labelled representative |
+| Readout card | Keeps "Oil heating" and adds a "Fuel" line under it. Why more gears save fuel is explained in its "How does this really work?" note, the 8HP explanation and "Things to try", with no new gauge |
+| 8HP scene | Same detail and style as the 4L60-E, reusing the gearset, clutch and converter parts. Readable order: gearsets 1 to 4 left to right, each brake and clutch beside what it holds or joins. Same converter, no torsional damper |
+| Explanations | Five new entries: the 8-speed (with the 1993-vs-2013 story), the four gearsets (gearset 4 alone makes 1st), brakes A and B, clutches C, D and E, and "three elements in every gear". The converter and lock-up entries are reused |
+| Switching | The top bar reads **4-speed · 8-speed · Sandbox**; model names and years are in each scene. Addresses: `#gearbox` stays the 4-speed (so v1 links work), `#8speed` is the same screen with the 2013 truck, `#sandbox` unchanged. Switching starts the truck fresh at idle; the sound setting carries over |
+| Sandbox | An "8HP gearset 4 (1st gear)" preset (sun 23, planets 31, ring 85), only if the tooth sliders already reach those counts |
+| Not in Phase 3 | A side-by-side race view, a "what would the other truck do" line, fuel averages or trip meters, an efficiency gauge, fuel cut-off, engine braking, cylinder deactivation |
+
+**Steps** (each ends playable and goes live, with commit approval in between; the 8HP stays out of reach until 3e)
+
+| Step | What | Done when |
+|---|---|---|
+| **3a. Truck settings** | The 4L60-E truck's settings as one object (shift chart and lock-up rule included); the simulation takes a truck and any number of gears | Every existing test passes and the 4-speed plays exactly as in v1 |
+| **3b. Fuel** | Fuel numbers and the formula, the fuel line and its note on the readout card, lock-up text that mentions fuel, a fuel tip in "Things to try" | One test: 100 km/h is within about 10% of 17 US mpg. Switching lock-up off at cruise visibly costs fuel |
+| **3c. The 2013 truck** | Hemi, Ram and 8HP70 settings. A short "Trucks" section in TRANSMISSION_DATA.md: one table per truck with sources and confidence labels | Three tests: 1 to 8 at light throttle, kickdown from cruise, rpm and fuel at 100 km/h in range (about 21 US mpg) |
+| **3d. 8HP scene** | The 3D layout, labels, and power-flow dimming for any number of gearsets. One finish-review round against the existing direction contract | All eight gears and reverse show the right parts applied and turning; readable on a phone |
+| **3e. Switch and content** | Top bar and addresses, truck names in each scene, the five explanations, "Things to try" for the 8HP, the Sandbox preset if it fits | Learning goal 5 can be met by playing |
+| **3f. Release** | README, PLAN, DESIGN.md if the look changed, release notes | v1.1.0 tagged, released and live |
+
+**Risks.** 3D clarity is the big one: four gearsets and five elements is more than the 4L60-E, so the spread-out layout and power-flow dimming matter even more. The 8HP shift chart and both fuel models are representative, and the UI says so.
+
+### Later (no order yet)
+Manual ranges (3, 2, 1) with coasting and engine braking · failure modes ("what if the stator clutch fails?") · power-flow chevrons · camera presets and click-to-focus · phone polish.
+
+Parked: clutch-to-clutch shift dynamics, particle fluid, lever diagram (Advanced), guided tours, missions, cookieless analytics. Each costs a lot for what it would teach, or "Things to try" already covers it.
 
 ---
 
@@ -156,17 +196,21 @@ ZF 8HP preset · manual ranges (3, 2, 1) with coasting and engine braking · clu
 - **Learning three.js** is the biggest effort. Phase 1 is small on purpose so it doubles as learning.
 - **3D clarity:** the spread-out layout and power-flow dimming are how the gearsets stay readable.
 - **Accuracy claims:** engine, vehicle and converter values are representative and labelled so. Gear data is verified.
-- **Scope creep:** anything not in Phase 2's list goes on the after-v1 list.
+- **Scope creep:** anything not in the current phase's list goes on the Later list.
 
 ---
 
 ## Sources
 
 - ZF 8HP: ratios, tooth counts, shift elements: https://en.wikipedia.org/wiki/ZF_8HP_transmission
+- 2013 Ram 1500 with the 8HP70 and 5.7 L Hemi: Chrysler press material, https://media.stellantisnorthamerica.com/pdf.do?id=12166 · https://www.cars.com/articles/2013-ram-1500-powertrain-deep-dive-453981
+- 5.7 L Hemi output and 8-speed ratios: Ram 1500 specifications (Canada), https://www.ramtruck.ca/en_dir/pdf/specifications/1500.pdf
+- 2013 Ram 1500 weights: J.D. Power specifications, https://www.jdpower.com/cars/2013/ram/ram-1500-pickup-v8/crew-cab-slt-2wd/specs
+- Willans-line fuel model: Ford, FISITA 2014 paper F2014-CET-140, https://go.fisita.com/store/papers/FISITA2014/F2014-CET-140
 - GM 4L60-E: ratios, solenoid pattern: https://en.wikipedia.org/wiki/GM_4L60-E_transmission · https://www.dieselhub.com/trans/4l60e.html
 - GM 4L60-E: application chart, planetary layout, shift speed chart: Automatic Transmission Service Group (ATSG), *THM 4L60-E* technical service manual (© ATSG 1999), pp. 3, 8, 50–51. Only facts are used; no drawings or text are reproduced.
 - Converter definitions (TR, K-factor, coupling point, efficiency): US patent 9879769, https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9879769 · SAE J643 Hydrodynamic Drive Test Code, https://saemobilus.sae.org/content/j643_201812 · EPA 40 CFR 1037.570 converter mapping, https://www.law.cornell.edu/cfr/text/40/1037.570
 - Converter components / lock-up: https://en.wikipedia.org/wiki/Torque_converter · Schaeffler symposium paper, https://www.schaeffler.com/remotemedien/media/_shared_media/08_media_library/01_publications/schaeffler_2/symposia_1/downloads_11/5_Torque_Converter_1.pdf · https://www.aa1car.com/library/torque_converters.htm
-- Lever analogy (after v1): Benford & Leising, SAE 810102, https://saemobilus.sae.org/content/810102 · ASEE teaching paper, https://peer.asee.org/using-lever-analogy-diagrams-in-teaching-compound-planetary-gear-trains.pdf
+- Lever analogy (parked): Benford & Leising, SAE 810102, https://saemobilus.sae.org/content/810102 · ASEE teaching paper, https://peer.asee.org/using-lever-analogy-diagrams-in-teaching-compound-planetary-gear-trains.pdf
 - Interactive-explainer inspiration: Bartosz Ciechanowski, *Gears* https://ciechanow.ski/gears/ and *Internal Combustion Engine* https://ciechanow.ski/internal-combustion-engine/
 - To read: BeamNG's torque converter notes, https://wiki.beamng.com/TorqueConverter

@@ -1,6 +1,6 @@
 # Transmission Reference Data
 
-Reference data for the two transmissions Slushbox models: the **GM 4L60-E** (v1, default) and the **ZF 8HP70** (after v1). This file is the source of truth for the simulation's transmission configs and the expected values in their tests.
+Reference data for the two transmissions Slushbox models: the **GM 4L60-E** (v1, default) and the **ZF 8HP70** (v1.1). This file is the source of truth for the simulation's transmission configs and the expected values in their tests.
 
 ## Confidence levels
 
@@ -267,7 +267,7 @@ For the 4L60-E (the v1 gearbox), keep the maths simple:
 - A **one-way clutch** (forward sprag, lo/roller) is listed as a normal locking element in the gears where the ATSG chart says "Holding". No direction logic is needed in v1.
 - The forward clutch and forward sprag act in series, so in the maths they're one element: "input drives Si", engaged in gears 1–3.
 
-Because the 8HP70 is the most demanding config, the Phase 0 tests should still cover it alongside the 4L60-E, even though its 3D scene comes after v1.
+Because the 8HP70 is the most demanding config, the Phase 0 tests should still cover it alongside the 4L60-E, even though its 3D scene comes in v1.1.
 
 ---
 

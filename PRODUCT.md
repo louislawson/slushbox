@@ -42,8 +42,8 @@ Slushbox is an educational yet fun web toy that lets you see inside a torque-con
 - Desktop/tablet first. Phones must be usable.
 - Metric units, with mph shown alongside speeds. English only, with all text kept in content files.
 - No analytics, cookies or backend in v1.
-- **Keep it simple:** solo hobby project. No over-engineering. Prefer the simplest option that teaches the idea, and park richer ideas on the after-v1 list (docs/PLAN.md section 8).
-- After v1: the ZF 8HP 8-speed, manual ranges with engine braking, shift dynamics, guided tours, missions.
+- **Keep it simple:** solo hobby project. No over-engineering. Prefer the simplest option that teaches the idea, and park richer ideas on the Later list (docs/PLAN.md section 8).
+- Next (v1.1): the ZF 8HP 8-speed in a 2013 Ram 1500 Hemi, with a fuel readout on both trucks. Later: manual ranges with engine braking, failure modes.
 
 ## Brand Commitments
 

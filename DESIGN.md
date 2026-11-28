@@ -203,7 +203,7 @@ White, 22px, soft float, 16px by 20px padding. Expanders inside use an ink CSS c
 A 28px-tall pill track that fills tomato to the pressed amount over a 14% tomato tint, with a 44px tomato thumb ringed in white.
 
 ### Part tags
-Small pills pinned to 3D parts. White with tag lift by default; solid ink when the part is applied; white with a 2px ink outline when selected. Kept on screen at the canvas edges.
+Small pills pinned to 3D parts, the same in the gearbox and the Sandbox. White with tag lift by default; solid ink when the part is applied; white with a 2px ink outline when selected. Kept on screen at the canvas edges.
 
 ### Navigation
 Top bar on putty with a hairline bottom border. Links are ink, weight 600; the current page has a 3px ink underline.
@@ -211,7 +211,7 @@ Top bar on putty with a hairline bottom border. Links are ink, weight 600; the c
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep each part type in its colour everywhere, and add new part types by extending theme.ts and index.css together.
+- **Do** keep each part type in its colour everywhere, and add new part types in theme.ts (and index.css too if the interface uses the colour).
 - **Do** use ink for "on", "selected" and "applied", and name applied states in text as well.
 - **Do** build new controls from the white pill, quiet pill, toggle and segmented patterns, with the cobalt focus ring.
 - **Do** keep interface type in Figtree and live numbers in tabular figures.

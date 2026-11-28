@@ -242,9 +242,10 @@
 .tag {
   padding: 3px 10px;
   border-radius: 999px;
-  background: var(--color-ink);
-  color: var(--color-surface);
-  font-size: 0.8rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 2px 8px rgb(34 37 42 / 0.12);
+  font-size: 0.78rem;
   font-weight: 650;
   white-space: nowrap;
   pointer-events: none;

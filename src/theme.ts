@@ -1,6 +1,7 @@
 /**
- * Design tokens used by the 3D scene. The same values are CSS custom
- * properties in index.css; keep the two in step.
+ * Design tokens used by the 3D scene. Colours the interface also uses are
+ * CSS custom properties in index.css; keep those in step. Colours only the
+ * 3D scene uses (planet, impeller, turbine, metal, released, rim) live here only.
  * Colour by part type (docs/GEARBOX_SCENE_BRIEF.md): sun gears sunflower,
  * carriers and planets cobalt, ring gears teal, torque converter tomato,
  * clutches ink, fluid deep ink-blue.
@@ -20,4 +21,8 @@ export const colors = {
   metal: '#8d9096',
   /** Transmission fluid: a deep ink-blue, so colour stays with the gears and converter. */
   fluid: '#34466e',
+  /** A released clutch pack or the loose band: pale, so ink keeps meaning "applied". */
+  released: '#cfcac2',
+  /** Putty rim: the released lock-up clutch outline, and the floor bounce of the hemisphere light. */
+  rim: '#b9b4ab',
 } as const

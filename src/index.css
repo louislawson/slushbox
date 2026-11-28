@@ -1,4 +1,4 @@
-/* Design tokens (palette from docs/GEARBOX_SCENE_BRIEF.md). The 3D colours live in src/theme.ts; keep them in step. */
+/* Design tokens (palette from docs/GEARBOX_SCENE_BRIEF.md). src/theme.ts repeats the ones the 3D scene shares; keep them in step. 3D-only colours live in theme.ts alone. */
 :root {
   --color-backdrop: #eceae6;
   --color-ink: #22252a;

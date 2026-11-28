@@ -57,7 +57,7 @@ export function GearboxScene(props: GearboxSceneProps) {
       }}
     >
       <color attach="background" args={[colors.backdrop]} />
-      <hemisphereLight args={['#ffffff', '#b9b4ab', 1.6]} />
+      <hemisphereLight args={['#ffffff', colors.rim, 1.6]} />
       <directionalLight position={[2, 8, 9]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-radius={6}>
         <orthographicCamera attach="shadow-camera" args={[-9, 9, 6, -6, 0.1, 40]} />
       </directionalLight>
@@ -324,7 +324,7 @@ function ClutchPack(props: {
     return (
       <mesh position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
         <torusGeometry args={[outer, 0.035, 8, 64]} />
-        <meshStandardMaterial color="#b9b4ab" roughness={0.7} />
+        <meshStandardMaterial color={colors.rim} roughness={0.7} />
       </mesh>
     )
   }
@@ -333,7 +333,7 @@ function ClutchPack(props: {
       {Array.from({ length: plates }, (_, i) => (
         <mesh key={i} geometry={plate} position={[(i - (plates - 1) / 2) * gap, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>
           <meshStandardMaterial
-            color={engaged ? colors.ink : '#cfcac2'}
+            color={engaged ? colors.ink : colors.released}
             roughness={0.7}
             side={DoubleSide}
             transparent
@@ -351,7 +351,7 @@ function Band({ x, engaged }: { x: number; engaged: boolean }) {
     <mesh position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0.4]}>
       <torusGeometry args={[engaged ? 1.02 : 1.12, 0.06, 12, 64, Math.PI * 1.85]} />
       <meshStandardMaterial
-        color={engaged ? colors.ink : '#cfcac2'}
+        color={engaged ? colors.ink : colors.released}
         roughness={0.6}
         transparent
         opacity={engaged ? 1 : 0.6}

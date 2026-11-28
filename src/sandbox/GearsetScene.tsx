@@ -34,7 +34,7 @@ export function GearsetScene(props: GearsetSceneProps) {
     <Canvas shadows camera={{ position: [0, 1.4, 8.5], fov: 35 }} aria-label="3D view of a planetary gearset">
       <color attach="background" args={[colors.backdrop]} />
       {/* Soft studio light: a sky/ground fill plus one key light that casts soft shadows. */}
-      <hemisphereLight args={['#ffffff', '#b9b4ab', 1.6]} />
+      <hemisphereLight args={['#ffffff', colors.rim, 1.6]} />
       <directionalLight position={[3, 5, 7]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} shadow-radius={6} />
       <Gearset {...props} />
       <LabelProjector labels={props.labels} registry={props.labelRegistry} />

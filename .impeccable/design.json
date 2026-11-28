@@ -410,7 +410,7 @@
       }
     ],
     "dos": [
-      "**Do** keep each part type in its colour everywhere, and add new part types by extending theme.ts and index.css together.",
+      "**Do** keep each part type in its colour everywhere, and add new part types in theme.ts (and index.css too if the interface uses the colour).",
       "**Do** use ink for \"on\", \"selected\" and \"applied\", and name applied states in text as well.",
       "**Do** build new controls from the white pill, quiet pill, toggle and segmented patterns, with the cobalt focus ring.",
       "**Do** keep interface type in Figtree and live numbers in tabular figures."

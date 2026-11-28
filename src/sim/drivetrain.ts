@@ -143,6 +143,20 @@ const SHIFT_DWELL = 0.8
 const LOCKUP_ON_KMH = 55
 const LOCKUP_OFF_KMH = 45
 
+/** Above this speed (m/s, about 5 km/h) the gearbox won't go into Reverse or Park. */
+const REVERSE_PARK_LIMIT = 1.5
+
+/**
+ * What the gearbox actually does with the lever position: Reverse only engages
+ * once the car has (almost) stopped rolling forwards, and Park once it has
+ * (almost) stopped. Until then it acts like Neutral.
+ */
+export function effectiveSelector(requested: Selector, speed: number): Selector {
+  if (requested === 'R' && speed > REVERSE_PARK_LIMIT) return 'N' // still rolling forwards
+  if (requested === 'P' && Math.abs(speed) > REVERSE_PARK_LIMIT) return 'N'
+  return requested
+}
+
 export function initialState(): DriveState {
   return { engineRpm: 650, turbineRpm: 0, speed: 0, gear: 1, lockupEngaged: false, shiftTimer: 0, selector: 'D' }
 }
@@ -186,10 +200,11 @@ export function simulate(state: DriveState, inp: DriveInputs, dt: number, p = RE
   let s = { ...state }
 
   // Selector change: pick a sensible gear when going into Drive.
-  if (inp.selector !== s.selector) {
-    if (inp.selector === 'D') s.gear = gearForSpeed(outputRpmOf(s.speed, p), inp.throttle * 100)
+  const selector = effectiveSelector(inp.selector, s.speed)
+  if (selector !== s.selector) {
+    if (selector === 'D') s.gear = gearForSpeed(outputRpmOf(s.speed, p), inp.throttle * 100)
     s.lockupEngaged = false
-    s.selector = inp.selector
+    s.selector = selector
   }
 
   const steps = Math.max(1, Math.ceil(dt / 0.004))
@@ -329,6 +344,7 @@ export interface DriveReadout {
 
 /** Everything the screen needs to show, worked out from the state. */
 export function readout(s: DriveState, inp: DriveInputs, p = REPRESENTATIVE_DRIVETRAIN): DriveReadout {
+  const selector = effectiveSelector(inp.selector, s.speed)
   const locked = s.lockupEngaged
   const conv: ConverterState = locked
     ? { speedRatio: 1, torqueRatio: 1, pumpTorque: 0, turbineTorque: 0, efficiency: 1, statorLocked: false }
@@ -340,20 +356,20 @@ export function readout(s: DriveState, inp: DriveInputs, p = REPRESENTATIVE_DRIV
   let phase: Phase
   if (locked) phase = 'Locked'
   else if (inp.throttle < 0.05 && s.engineRpm < 900) phase = 'Idle'
-  else if ((inp.selector === 'D' || inp.selector === 'R') && conv.speedRatio < 0.1) phase = 'Stall'
+  else if ((selector === 'D' || selector === 'R') && conv.speedRatio < 0.1) phase = 'Stall'
   else if (conv.statorLocked) phase = 'Pulling away'
   else phase = 'Coupling'
 
   const engaged =
-    inp.selector === 'D'
+    selector === 'D'
       ? gm4l60e.gears[String(s.gear)]
-      : inp.selector === 'R'
+      : selector === 'R'
         ? gm4l60e.gears.R
-        : inp.selector === 'P'
+        : selector === 'P'
           ? ['loRev'] // ATSG chart: lo/reverse clutch applied in Park
           : []
 
-  const driving = inp.selector === 'D' || inp.selector === 'R'
+  const driving = selector === 'D' || selector === 'R'
   const solved = driving ? solveSpeeds(gm4l60e, engaged, s.turbineRpm) : null
   const shafts =
     solved && solved.determined
@@ -362,7 +378,7 @@ export function readout(s: DriveState, inp: DriveInputs, p = REPRESENTATIVE_DRIV
 
   const kmh = s.speed * 3.6
   return {
-    gearLabel: inp.selector === 'D' ? String(s.gear) : inp.selector,
+    gearLabel: selector === 'D' ? String(s.gear) : selector,
     engineRpm: s.engineRpm,
     turbineRpm: s.turbineRpm,
     outputRpm: outputRpmOf(s.speed, p),

@@ -138,6 +138,18 @@ describe('driving', () => {
     expect(readout(final, inp).gearLabel).toBe('R')
   })
 
+  it('refuses Reverse and Park while moving: it acts like Neutral until the car slows down', () => {
+    const moving = run(10, inputs({ throttle: 0.6 })).final
+    const reverse = simulate(moving, inputs({ selector: 'R' }), 1 / 60)
+    expect(reverse.speed).toBeGreaterThan(5) // still rolling forwards, not slammed into reverse
+    expect(readout(reverse, inputs({ selector: 'R' })).gearLabel).toBe('N')
+    const park = simulate(moving, inputs({ selector: 'P' }), 1 / 60)
+    expect(park.speed).toBeGreaterThan(5) // no parking-pawl crash stop
+    const stopped = run(20, inputs({ selector: 'R', brake: 1 }), reverse).final
+    expect(stopped.speed).toBe(0)
+    expect(readout(stopped, inputs({ selector: 'R' })).gearLabel).toBe('R')
+  })
+
   it('braking hard brings the car to a stop and it stays stopped', () => {
     const moving = run(15, inputs({ throttle: 0.6 })).final
     const { final } = run(15, inputs({ brake: 1 }), moving)

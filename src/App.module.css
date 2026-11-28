@@ -23,20 +23,29 @@
   font-weight: 600;
 }
 
+.link,
 .current {
-  border-bottom: 3px solid var(--color-ink);
+  color: var(--color-ink);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
 }
 
-.soon {
-  color: var(--color-ink-soft);
+.current {
+  border-bottom-color: var(--color-ink);
+}
+
+.link:hover {
+  border-bottom-color: var(--color-line);
+}
+
+.link:focus-visible,
+.current:focus-visible {
+  outline: 3px solid var(--color-cobalt);
+  outline-offset: 3px;
 }
 
 @media (max-width: 520px) {
   .topbar {
     padding: 0 calc(var(--space) * 2);
-  }
-
-  .soon {
-    display: none;
   }
 }

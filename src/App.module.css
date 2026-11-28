@@ -16,6 +16,7 @@
 
 .nav {
   display: flex;
+  align-items: center;
   gap: calc(var(--space) * 2.5);
   margin: 0;
   padding: 0;
@@ -34,6 +35,29 @@
   border-bottom-color: var(--color-ink);
 }
 
+.sound {
+  font: inherit;
+  font-weight: 650;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 2px solid var(--color-line);
+  border-radius: 999px;
+  padding: 2px 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sound[aria-pressed='true'] {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.sound:focus-visible {
+  outline: 3px solid var(--color-cobalt);
+  outline-offset: 2px;
+}
+
 .link:hover {
   border-bottom-color: var(--color-line);
 }
@@ -46,6 +70,20 @@
 
 @media (max-width: 520px) {
   .topbar {
-    padding: 0 calc(var(--space) * 2);
+    padding: 0 calc(var(--space) * 1.5);
+    gap: var(--space);
+  }
+
+  .brand {
+    font-size: 1.1rem;
+  }
+
+  .nav {
+    gap: calc(var(--space) * 1.5);
+    font-size: 0.92rem;
+  }
+
+  .sound {
+    padding: 2px 8px;
   }
 }

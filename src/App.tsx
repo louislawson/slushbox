@@ -1,6 +1,7 @@
 import '@fontsource-variable/figtree'
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import styles from './App.module.css'
+import { startEngineSound, stopEngineSound } from './audio/engineSound'
 import { Gearbox } from './gearbox/Gearbox'
 import { Sandbox } from './sandbox/Sandbox'
 
@@ -18,6 +19,13 @@ function useScene(): Scene {
 
 export default function App() {
   const scene = useScene()
+  const [soundOn, setSoundOn] = useState(false)
+  const toggleSound = () => {
+    // Browsers only allow audio to start from a click, so this happens here, not in an effect.
+    if (soundOn) stopEngineSound()
+    else startEngineSound()
+    setSoundOn(!soundOn)
+  }
   const link = (target: Scene, label: string) => (
     <a href={`#${target}`} className={scene === target ? styles.current : styles.link} aria-current={scene === target ? 'page' : undefined}>
       {label}
@@ -31,6 +39,13 @@ export default function App() {
           <ul className={styles.nav}>
             <li>{link('gearbox', 'Gearbox')}</li>
             <li>{link('sandbox', 'Sandbox')}</li>
+            {scene === 'gearbox' && (
+              <li>
+                <button type="button" className={styles.sound} aria-pressed={soundOn} onClick={toggleSound}>
+                  Sound
+                </button>
+              </li>
+            )}
           </ul>
         </nav>
       </header>

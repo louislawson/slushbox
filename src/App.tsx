@@ -3,18 +3,22 @@ import { useState, useSyncExternalStore } from 'react'
 import styles from './App.module.css'
 import { startEngineSound, stopEngineSound } from './audio/engineSound'
 import { Gearbox } from './gearbox/Gearbox'
+import { eightSpeed, fourSpeed } from './gearbox/views'
 import { Sandbox } from './sandbox/Sandbox'
 
-type Scene = 'sandbox' | 'gearbox'
+type Scene = 'sandbox' | 'gearbox' | '8speed'
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange)
   return () => window.removeEventListener('hashchange', onChange)
 }
 
-/** The scene comes from the address bar (#sandbox, otherwise the gearbox), so links and Back work. */
+/** The scene comes from the address bar (#sandbox, #8speed, otherwise the 4-speed gearbox), so links and Back work. */
 function useScene(): Scene {
-  return useSyncExternalStore(subscribe, () => (window.location.hash === '#sandbox' ? 'sandbox' : 'gearbox'))
+  return useSyncExternalStore(subscribe, () => {
+    const hash = window.location.hash
+    return hash === '#sandbox' ? 'sandbox' : hash === '#8speed' ? '8speed' : 'gearbox'
+  })
 }
 
 export default function App() {
@@ -39,7 +43,7 @@ export default function App() {
           <ul className={styles.nav}>
             <li>{link('gearbox', 'Gearbox')}</li>
             <li>{link('sandbox', 'Sandbox')}</li>
-            {scene === 'gearbox' && (
+            {scene !== 'sandbox' && (
               <li>
                 <button type="button" className={styles.sound} aria-pressed={soundOn} onClick={toggleSound}>
                   Sound
@@ -49,7 +53,14 @@ export default function App() {
           </ul>
         </nav>
       </header>
-      <main>{scene === 'gearbox' ? <Gearbox /> : <Sandbox />}</main>
+      <main>
+        {scene === 'sandbox' ? (
+          <Sandbox />
+        ) : (
+          // The key remounts the screen on a switch, so each truck starts fresh at idle.
+          <Gearbox key={scene} view={scene === '8speed' ? eightSpeed : fourSpeed} />
+        )}
+      </main>
     </>
   )
 }

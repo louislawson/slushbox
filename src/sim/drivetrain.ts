@@ -254,7 +254,7 @@ function lockupLogic(s: DriveState, inp: DriveInputs, p: Truck): DriveState {
   else if (!s.lockupEngaged) {
     const sr = s.engineRpm > 0 ? s.turbineRpm / s.engineRpm : 0
     want =
-      s.selector === 'D' && s.gear >= rule.minGear && inp.throttle <= rule.onMaxThrottle && inp.brake === 0 && kmh >= rule.onKmh && sr >= 0.8
+      s.selector === 'D' && s.gear >= rule.minGear && inp.throttle <= rule.onMaxThrottle && inp.brake === 0 && kmh >= rule.onKmh && sr >= rule.minSpeedRatio
   } else {
     want = !(s.gear < rule.minGear || inp.throttle > rule.offThrottle || inp.brake > 0 || kmh < rule.offKmh)
   }

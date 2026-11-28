@@ -236,7 +236,7 @@ Each truck is one settings object in `src/sim/trucks/`. Gear ratios and engaged 
 | Axle ratio | 3.42 (the ATSG chart row) | [P] |
 | Tyre radius | 0.36 m | [A] |
 | Shift points | ATSG 1993 shift speed chart, 5.7 L / C10 body / 3.42 axle (p. 8); harder-throttle downshifts at ¾ of the upshift speed | [P] / [A] |
-| Lock-up | 3rd and 4th, on at 55 km/h and up to 35% throttle, off below 45 km/h or above 55% throttle | [A] |
+| Lock-up | 3rd and 4th, on at 55 km/h and up to 35% throttle once the turbine reaches 80% of engine speed; off below 45 km/h or above 55% throttle | [A] |
 | Fuel model | Efficiency 0.33, loss torque 92 + 0.006 × rpm N·m | [A] |
 | EPA highway figure | 17 US mpg (1992 C1500 2WD, 5.7 L, automatic 4-speed; the 1993 listing wasn't found) | [P] |
 | Result | 17.0 US mpg (13.8 L/100 km) at a steady 100 km/h, 1,755 rpm in 4th, locked up | [D] |
@@ -256,7 +256,7 @@ The ATSG chart row says "C10": that's GM's body code. The 1988-on trucks were so
 | Tyre radius | 0.40 m | [A] |
 | Drag | The same as the 1993 truck, so the comparison is about engine and gearbox | [A] |
 | Shift points | Hand-picked (ZF publishes no chart): up when the gearbox input reaches 1,250 / 1,700 / 3,000 / 5,300 rpm at 10 / 30 / 60 / 100% throttle; down at light throttle when it falls to 800 rpm. A kickdown can skip gears | [A] |
-| Lock-up | From 2nd gear, on at 20 km/h and up to 35% throttle, off below 15 km/h or above 55% throttle. ZF says its lock-up clutch "can be applied very early on" | [A] |
+| Lock-up | From 2nd gear, on at 20 km/h and up to 35% throttle once the turbine reaches half engine speed; off below 15 km/h or above 55% throttle. ZF says its lock-up clutch "can be applied very early on" | [A] |
 | Fuel model | Efficiency 0.36, loss torque 81 + 0.006 × rpm N·m | [A] |
 | EPA highway figure | 21 US mpg (2013 2WD 5.7 L 8-speed, from a copy of the EPA data); 22 for the 2014 model on fueleconomy.gov | [P] |
 | Results | 21.0 US mpg (11.2 L/100 km) at a steady 100 km/h, 1,419 rpm in 8th, locked up. 0–100 km/h in about 6.9 s. Stall speed about 2,300 rpm. Flooring it from cruise kicks down 8 → 4 | [D] |

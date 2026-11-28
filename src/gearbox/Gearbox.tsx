@@ -7,16 +7,14 @@ import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import type { DriveInputs, DriveReadout, LockupMode, Selector } from '../sim/drivetrain'
 import { solveTorques } from '../sim/solver'
-import { gm4l60e } from '../sim/transmissions/gm4l60e'
 import { useLabelRegistry } from '../three/labelTypes'
 import { LabelLayer } from '../three/labels'
 import type { OrbitControlsHandle } from '../three/orbitControls'
 import { Segmented } from '../ui/Segmented'
 import styles from './Gearbox.module.css'
-import { GearboxScene } from './GearboxScene'
-import { gearboxLabels } from './layout'
 import { PartsPanel } from './PartsPanel'
 import { useDriveSim } from './useDriveSim'
+import type { GearboxView } from './views'
 
 const SELECTORS: ReadonlyArray<{ value: Selector; label: string }> = [
   { value: 'P', label: 'P' },
@@ -29,10 +27,11 @@ const rpm = (n: number) => Math.round(n).toLocaleString('en-GB')
 /** The panel's width on wide screens (22rem in Gearbox.module.css). */
 const PANEL_WIDTH_PX = 352
 
-/** The full 4L60-E scene: the 3D gearbox, the gear card and the control cluster. */
-export function Gearbox() {
+/** A gearbox screen (4-speed or 8-speed): the 3D gearbox, the gear card and the control cluster. */
+export function Gearbox({ view }: { view: GearboxView }) {
   const [inputs, setInputs] = useState<DriveInputs>({ throttle: 0, brake: 1, selector: 'D', lockup: 'auto' })
-  const { state, readout } = useDriveSim(inputs)
+  const { state, readout } = useDriveSim(inputs, view.truck)
+  const { Scene } = view
   // Engine hum follows rpm and throttle (silent unless the visitor turned sound on).
   useEffect(() => updateEngineSound(readout.engineRpm, inputs.throttle), [readout.engineRpm, inputs.throttle])
   useEffect(() => silenceEngineSound, [])
@@ -62,21 +61,21 @@ export function Gearbox() {
   }, [panelOpen])
 
   const engagedKey = readout.engaged.join(',')
+  const box = view.truck.transmission
   const loaded = useMemo(() => {
-    const t = solveTorques(gm4l60e, engagedKey ? engagedKey.split(',') : [])
-    const busy = (id: string) => t.determined && Math.abs(t.gearsetLoad[id] ?? 0) > 1e-9
-    return { input: busy('input'), reaction: busy('reaction') }
-  }, [engagedKey])
+    const t = solveTorques(box, engagedKey ? engagedKey.split(',') : [])
+    return Object.fromEntries(box.gearsets.map((g) => [g.id, t.determined && Math.abs(t.gearsetLoad[g.id] ?? 0) > 1e-9]))
+  }, [box, engagedKey])
   const labels = useMemo(
-    () => gearboxLabels(engagedKey ? engagedKey.split(',') : [], state.lockupEngaged, panelOpen ? selected : null),
-    [engagedKey, state.lockupEngaged, panelOpen, selected],
+    () => view.labels(engagedKey ? engagedKey.split(',') : [], state.lockupEngaged, panelOpen ? selected : null, !wideLayout),
+    [view, engagedKey, state.lockupEngaged, panelOpen, selected, wideLayout],
   )
 
   return (
     <div className={styles.layout}>
       <section className={styles.stage} aria-label="Gearbox">
         <div className={styles.canvasWrap}>
-          <GearboxScene
+          <Scene
             readout={readout}
             lockupEngaged={state.lockupEngaged}
             loaded={loaded}
@@ -107,7 +106,7 @@ export function Gearbox() {
             </div>
           )}
         </div>
-        {panelOpen && <PartsPanel selected={selected} onSelect={setSelected} onClose={closePanel} />}
+        {panelOpen && <PartsPanel partIds={view.partIds} selected={selected} onSelect={setSelected} onClose={closePanel} />}
         <GearCard readout={readout} inputs={inputs} onLockup={(lockup) => set({ lockup })} />
       </section>
 

@@ -19,7 +19,7 @@ export const X = {
 }
 
 /** Where the "selected" label sits for each part. */
-const ANCHORS: Record<PartId, [number, number, number]> = {
+const ANCHORS: Partial<Record<PartId, [number, number, number]>> = {
   converter: [X.converter, -1.9, 0],
   impeller: [X.converter - 0.3, -1.9, 0],
   turbine: [X.converter + 0.3, -1.9, 0],
@@ -65,6 +65,7 @@ export function gearboxLabels(engaged: readonly string[], lockupEngaged: boolean
   if (lockupEngaged) {
     labels.push({ id: 'lockup', text: `${groupLabels.lockup} · ${appliedSuffix}`, position: [X.lockup - 0.2, -1.75, 0], strong: true })
   }
-  if (selected) labels.push({ id: 'selected', text: parts[selected].title, position: ANCHORS[selected], selected: true })
+  const anchor = selected ? ANCHORS[selected] : undefined
+  if (selected && anchor) labels.push({ id: 'selected', text: parts[selected].title, position: anchor, selected: true })
   return labels
 }

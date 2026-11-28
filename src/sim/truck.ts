@@ -26,6 +26,8 @@ export interface LockupRule {
   offKmh: number
   /** ...or above this much throttle (0 to 1). */
   offThrottle: number
+  /** The turbine must have caught up to this share of engine speed before it applies (smooths the clunk). */
+  minSpeedRatio: number
 }
 
 /**

@@ -241,6 +241,13 @@ describe('2013 Ram 1500 (Hemi, ZF 8HP70; shift chart and fuel representative)', 
     expect(final.lockupEngaged).toBe(true)
   })
 
+  it('locks up early, well before the 1993 truck would (from 2nd gear at low speed)', () => {
+    const { history } = drive(30, inputs({ throttle: 0.25 }))
+    const first = history.find((s) => s.lockupEngaged)!
+    expect(first.gear).toBeLessThanOrEqual(4)
+    expect(first.speed * 3.6).toBeLessThan(45)
+  })
+
   it('flooring it from a 100 km/h cruise kicks straight down several gears', () => {
     const { state } = cruise(100, 'auto', ram1500)
     expect(state.gear).toBe(8)

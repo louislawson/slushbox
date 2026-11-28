@@ -4,16 +4,19 @@ import { panelText, parts, thingsToTry } from '../content/parts'
 import type { PartId } from '../content/parts'
 import styles from './Gearbox.module.css'
 
-const PART_IDS = Object.keys(parts) as PartId[]
-
 /**
  * The right-hand panel. With a part selected it explains that part (plain
  * words, plus a deeper expander); otherwise it shows "Things to try" and a
  * list of every part, which is also how keyboard users reach the
  * explanations without clicking in the 3D view.
  */
-export function PartsPanel(props: { selected: PartId | null; onSelect: (id: PartId | null) => void; onClose: () => void }) {
-  const { selected, onSelect, onClose } = props
+export function PartsPanel(props: {
+  partIds: readonly PartId[]
+  selected: PartId | null
+  onSelect: (id: PartId | null) => void
+  onClose: () => void
+}) {
+  const { partIds, selected, onSelect, onClose } = props
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Move focus to the new heading so keyboard and screen-reader users land on the content.
@@ -71,7 +74,7 @@ export function PartsPanel(props: { selected: PartId | null; onSelect: (id: Part
           </ul>
           <h3 className={styles.panelSubtitle}>{panelText.partsTitle}</h3>
           <ul className={styles.partList}>
-            {PART_IDS.map((id) => (
+            {partIds.map((id) => (
               <li key={id}>
                 <button type="button" onClick={() => onSelect(id)}>
                   {parts[id].title}

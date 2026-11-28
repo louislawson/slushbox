@@ -20,6 +20,12 @@ export type PartId =
   | 'loRoller'
   | 'loRev'
   | 'shafts'
+  // ZF 8HP (8-speed scene)
+  | 'eightSpeed'
+  | 'gearsets8'
+  | 'brakes8'
+  | 'clutches8'
+  | 'threeElements'
 
 export interface PartEntry {
   title: string
@@ -155,7 +161,59 @@ export const parts: Record<PartId, PartEntry> = {
       'The output shaft carries the input set’s carrier and the reaction set’s ring, so both gearsets can drive the wheels.',
     ],
   },
+  // Draft wording for the 8-speed; written up properly in step 3e.
+  eightSpeed: {
+    title: 'The ZF 8-speed',
+    simple: ['Eight forward gears from four simple gearsets and five clutches and brakes.'],
+  },
+  gearsets8: {
+    title: 'The four gearsets',
+    simple: ['Four simple planetary gearsets, linked to each other by shafts. Gearset 4 makes 1st gear on its own.'],
+  },
+  brakes8: {
+    title: 'Brakes A and B',
+    simple: ['Brakes hold part of a gearset still against the case.'],
+  },
+  clutches8: {
+    title: 'Clutches C, D and E',
+    simple: ['Clutches join two shafts so they turn together.'],
+  },
+  threeElements: {
+    title: 'Three in every gear',
+    simple: ['In every gear exactly three of the five clutches and brakes are applied.'],
+  },
 }
+
+/** The parts each gearbox's panel lists (and so can explain from the keyboard). */
+export const fourSpeedParts: PartId[] = [
+  'converter',
+  'impeller',
+  'turbine',
+  'stator',
+  'lockup',
+  'forward',
+  'clutch34',
+  'reverseInput',
+  'band24',
+  'inputSet',
+  'reactionSet',
+  'loRoller',
+  'loRev',
+  'shafts',
+]
+export const eightSpeedParts: PartId[] = [
+  'eightSpeed',
+  'converter',
+  'impeller',
+  'turbine',
+  'stator',
+  'lockup',
+  'gearsets8',
+  'brakes8',
+  'clutches8',
+  'threeElements',
+  'shafts',
+]
 
 export const thingsToTry: string[] = [
   'Keep the brake on and floor the throttle. That’s a stall test: watch the oil churn and the heat climb.',

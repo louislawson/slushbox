@@ -1,0 +1,299 @@
+import { OrbitControls } from '@react-three/drei'
+import { Canvas, useFrame } from '@react-three/fiber'
+import type { ThreeEvent } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import type { ReactNode, RefObject } from 'react'
+import { DoubleSide, Group, LatheGeometry, Vector2 } from 'three'
+import type { PartId } from '../content/parts'
+import type { DriveReadout } from '../sim/drivetrain'
+import { colors } from '../theme'
+import { FlowArrows } from './FlowArrows'
+import { FitCamera } from '../three/FitCamera'
+import { LabelProjector } from '../three/labels'
+import type { LabelRegistry, LabelSpec } from '../three/labelTypes'
+import type { OrbitControlsHandle } from '../three/orbitControls'
+
+/**
+ * Pieces shared by both gearbox scenes (4-speed and 8-speed): the canvas with
+ * its lights, floor and camera, and the converter, clutch, band and shaft parts.
+ */
+
+/** What both gearbox scenes are given. */
+export interface GearboxSceneProps {
+  readout: DriveReadout
+  lockupEngaged: boolean
+  /** Which gearsets carry load right now, by gearset id (others fade back). */
+  loaded: Record<string, boolean>
+  reducedMotion: boolean
+  controlsRef: RefObject<OrbitControlsHandle | null>
+  labels: LabelSpec[]
+  labelRegistry: LabelRegistry
+  /** Called with the part clicked, or null when the empty background is clicked. */
+  onSelect: (id: PartId | null) => void
+  /** Pixels covered on the right (the open panel), so labels stay out from under it. */
+  labelInsetRight?: number
+}
+
+/** The canvas, lights, floor, labels and camera; the gearbox itself goes in as children. */
+export function SceneFrame(
+  props: GearboxSceneProps & {
+    ariaLabel: string
+    camera: { radius: number; target: [number, number, number]; narrow: { target: [number, number, number]; radius: number } }
+    children: ReactNode
+  },
+) {
+  return (
+    <Canvas
+      shadows
+      camera={{ position: [-6, 5, 16], fov: 35 }}
+      aria-label={props.ariaLabel}
+      onPointerMissed={(e) => {
+        if (e.type === 'click') props.onSelect(null)
+      }}
+    >
+      <color attach="background" args={[colors.backdrop]} />
+      <hemisphereLight args={['#ffffff', colors.rim, 1.6]} />
+      <directionalLight position={[2, 8, 9]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-radius={6}>
+        <orthographicCamera attach="shadow-camera" args={[-9, 9, 6, -6, 0.1, 40]} />
+      </directionalLight>
+      {props.children}
+      <LabelProjector labels={props.labels} registry={props.labelRegistry} insetRight={props.labelInsetRight} />
+      <mesh position={[0, -2.2, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[60, 60]} />
+        <shadowMaterial opacity={0.1} />
+      </mesh>
+      <FitCamera
+        controlsRef={props.controlsRef}
+        radius={props.camera.radius}
+        direction={[-0.95, 0.5, 1]}
+        target={props.camera.target}
+        narrow={{ direction: [-1.1, 0.65, 1], target: props.camera.narrow.target, radius: props.camera.narrow.radius }}
+      />
+      <OrbitControls
+        makeDefault
+        ref={props.controlsRef}
+        enablePan={false}
+        minAzimuthAngle={-1.45}
+        maxAzimuthAngle={0.3}
+        minPolarAngle={0.35}
+        maxPolarAngle={Math.PI / 2 + 0.15}
+      />
+    </Canvas>
+  )
+}
+
+/**
+ * Makes everything inside clickable as one part. Ignores drags (orbiting the
+ * camera) and shows a pointer cursor on hover.
+ */
+export function Pick({ id, onSelect, children }: { id: PartId; onSelect: (id: PartId) => void; children: ReactNode }) {
+  return (
+    <group
+      onClick={(e: ThreeEvent<MouseEvent>) => {
+        e.stopPropagation()
+        if (e.delta <= 4) onSelect(id)
+      }}
+      onPointerOver={(e: ThreeEvent<PointerEvent>) => {
+        e.stopPropagation()
+        document.body.style.cursor = 'pointer'
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = ''
+      }}
+    >
+      {children}
+    </group>
+  )
+}
+
+/** A group that spins about the shaft (x axis) at `speed` radians per second. */
+export function Spinning({ x, speed, children }: { x: number; speed: number; children: ReactNode }) {
+  const ref = useRef<Group>(null)
+  useFrame((_, delta) => {
+    if (ref.current) ref.current.rotation.x += speed * Math.min(delta, 0.1)
+  })
+  return (
+    <group ref={ref} position={[x, 0, 0]}>
+      {children}
+    </group>
+  )
+}
+
+export function Shaft({ from, to, radius }: { from: number; to: number; radius: number }) {
+  return (
+    <mesh position={[(from + to) / 2, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+      <cylinderGeometry args={[radius, radius, to - from, 24]} />
+      <meshStandardMaterial color={colors.metal} roughness={0.6} />
+    </mesh>
+  )
+}
+
+/**
+ * The torque converter, cut open, with its lock-up clutch in front: a fixed
+ * shell, the engine-driven impeller vanes, the turbine vanes that drive the
+ * gearbox, and the stator in between on its one-way clutch, with the oil
+ * shown as flow arrows. Speeds come from the readout.
+ */
+export function ConverterWithLockup(props: {
+  x: number
+  lockupX: number
+  readout: DriveReadout
+  lockupEngaged: boolean
+  k: number
+  onSelect: (id: PartId | null) => void
+}) {
+  const { readout, lockupEngaged, k, onSelect } = props
+  const engineVis = readout.engineRpm * k
+  const turbineVis = readout.turbineRpm * k
+  return (
+    <>
+      <Converter
+        x={props.x}
+        impeller={engineVis}
+        turbine={turbineVis}
+        stator={readout.converter.statorLocked ? 0 : turbineVis * 0.9}
+        vortex={lockupEngaged ? 0 : Math.max(0, engineVis - Math.max(0, turbineVis)) * 0.55}
+        rotary={(engineVis + Math.max(0, turbineVis)) / 2}
+        onSelect={onSelect}
+      />
+      <Pick id="lockup" onSelect={onSelect}>
+        <ClutchPack x={props.lockupX} inner={0.35} outer={1.35} plates={1} engaged={lockupEngaged} releasedAsRim />
+      </Pick>
+    </>
+  )
+}
+
+function Converter(props: {
+  x: number
+  impeller: number
+  turbine: number
+  stator: number
+  vortex: number
+  rotary: number
+  onSelect: (id: PartId | null) => void
+}) {
+  const { x, impeller, turbine, stator, onSelect } = props
+  const R = 1.15 // centre of the doughnut's cross-section
+  const r = 0.55 // radius of the cross-section
+  const shell = useMemo(() => {
+    const pts: Vector2[] = []
+    for (let i = 0; i <= 48; i++) {
+      const t = (i / 48) * Math.PI * 2
+      pts.push(new Vector2(R + r * Math.cos(t), r * Math.sin(t)))
+    }
+    return new LatheGeometry(pts, 64, Math.PI / 2, Math.PI) // the half facing away from the camera, so you can see inside
+  }, [])
+  const vanes = (count: number, side: -1 | 1, color: string) =>
+    Array.from({ length: count }, (_, i) => {
+      const phi = (i * 2 * Math.PI) / count
+      return (
+        <mesh key={i} position={[(side * r) / 2, R * Math.cos(phi), R * Math.sin(phi)]} rotation={[phi, 0, 0]} castShadow>
+          <boxGeometry args={[r * 0.7, r * 1.05, 0.03]} />
+          <meshStandardMaterial color={color} roughness={0.7} />
+        </mesh>
+      )
+    })
+
+  return (
+    <group position={[x, 0, 0]}>
+      <Pick id="converter" onSelect={onSelect}>
+        <mesh geometry={shell} rotation={[0, 0, -Math.PI / 2]} receiveShadow>
+          <meshStandardMaterial color={colors.converter} roughness={0.85} side={DoubleSide} />
+        </mesh>
+        <FlowArrows R={R} rho={r * 0.6} vortexRate={props.vortex} rotaryRate={props.rotary} />
+      </Pick>
+      <Pick id="impeller" onSelect={onSelect}>
+        <Spinning x={0} speed={impeller}>
+          {vanes(12, -1, colors.impeller)}
+        </Spinning>
+      </Pick>
+      <Pick id="turbine" onSelect={onSelect}>
+        <Spinning x={0} speed={turbine}>
+          {vanes(12, 1, colors.turbine)}
+        </Spinning>
+      </Pick>
+      <Pick id="stator" onSelect={onSelect}>
+        <Spinning x={0} speed={stator}>
+          <mesh rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.5, 0.5, 0.18, 32]} />
+            <meshStandardMaterial color={colors.metal} roughness={0.6} />
+          </mesh>
+          {Array.from({ length: 10 }, (_, i) => {
+            const phi = (i * 2 * Math.PI) / 10
+            return (
+              <mesh key={i} position={[0, 0.68 * Math.cos(phi), 0.68 * Math.sin(phi)]} rotation={[phi + 0.5, 0, 0]}>
+                <boxGeometry args={[0.16, 0.36, 0.05]} />
+                <meshStandardMaterial color={colors.metal} roughness={0.6} />
+              </mesh>
+            )
+          })}
+        </Spinning>
+      </Pick>
+    </group>
+  )
+}
+
+/** A stack of clutch plates round the shaft: solid ink when clamped (applied), a pale ghost when released. */
+export function ClutchPack(props: {
+  x: number
+  inner: number
+  outer: number
+  engaged: boolean
+  plates?: number
+  /** Draw a released clutch as a thin outline rim instead of a pale plate (for big plates that would hide what's behind). */
+  releasedAsRim?: boolean
+}) {
+  const { x, inner, outer, engaged, plates = 3, releasedAsRim = false } = props
+  const gap = engaged ? 0.09 : 0.15 // plates squeeze together when the clutch applies
+  // A flat washer with real thickness: a thin rectangle spun round the shaft.
+  const plate = useMemo(() => {
+    const t = 0.055
+    const pts = [
+      new Vector2(inner, -t / 2),
+      new Vector2(outer, -t / 2),
+      new Vector2(outer, t / 2),
+      new Vector2(inner, t / 2),
+      new Vector2(inner, -t / 2),
+    ]
+    return new LatheGeometry(pts, 48)
+  }, [inner, outer])
+  useEffect(() => () => plate.dispose(), [plate])
+  if (releasedAsRim && !engaged) {
+    return (
+      <mesh position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <torusGeometry args={[outer, 0.035, 8, 64]} />
+        <meshStandardMaterial color={colors.rim} roughness={0.7} />
+      </mesh>
+    )
+  }
+  return (
+    <group position={[x, 0, 0]}>
+      {Array.from({ length: plates }, (_, i) => (
+        <mesh key={i} geometry={plate} position={[(i - (plates - 1) / 2) * gap, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>
+          <meshStandardMaterial
+            color={engaged ? colors.ink : colors.released}
+            roughness={0.7}
+            side={DoubleSide}
+            transparent
+            opacity={engaged ? 1 : 0.55}
+          />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/** A band: a strap round a drum, pulled tight in ink when applied, loose and pale when released. */
+export function Band({ x, engaged }: { x: number; engaged: boolean }) {
+  return (
+    <mesh position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0.4]}>
+      <torusGeometry args={[engaged ? 1.02 : 1.12, 0.06, 12, 64, Math.PI * 1.85]} />
+      <meshStandardMaterial
+        color={engaged ? colors.ink : colors.released}
+        roughness={0.6}
+        transparent
+        opacity={engaged ? 1 : 0.6}
+      />
+    </mesh>
+  )
+}

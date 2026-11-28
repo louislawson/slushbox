@@ -10,11 +10,22 @@ export const elementLabels: Record<string, string> = {
   loRev: 'Lo/reverse clutch',
 }
 
+/** Short on-screen names for the ZF 8HP's brakes and clutches. */
+export const eightSpeedElementLabels: Record<string, string> = {
+  A: 'Brake A',
+  B: 'Brake B',
+  C: 'Clutch C',
+  D: 'Clutch D',
+  E: 'Clutch E',
+}
+
 export const groupLabels = {
   converter: 'Torque converter',
   inputSet: 'Input set',
   reactionSet: 'Reaction set',
   lockup: 'Lock-up clutch',
+  gearset: (n: number) => `Gearset ${n}`,
+  allGearsets: 'Gearsets 1–4',
 }
 
 export const appliedSuffix = 'applied'

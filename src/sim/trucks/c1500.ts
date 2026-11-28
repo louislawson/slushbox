@@ -26,7 +26,7 @@ export const c1500: Truck = {
     },
     down: { 4: 1122, 3: 762, 2: 381 },
   },
-  lockup: { minGear: 3, onKmh: 55, onMaxThrottle: 0.35, offKmh: 45, offThrottle: 0.55 },
+  lockup: { minGear: 3, onKmh: 55, onMaxThrottle: 0.35, offKmh: 45, offThrottle: 0.55, minSpeedRatio: 0.8 },
   converter: REPRESENTATIVE_CONVERTER,
   idleRpm: 650,
   revLimitRpm: 5200,

@@ -10,7 +10,17 @@
 }
 
 .canvasWrap {
+  position: relative;
   height: 100%;
+}
+
+/* Layer over the 3D view that holds the part labels. */
+.labelLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10;
 }
 
 /* Floating card over the 3D view: the live result. */
@@ -270,6 +280,9 @@
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
+  position: absolute;
+  left: 0;
+  top: 0;
 }
 
 /* Phones and narrow tablets: result card, then the gearset, then the controls. */

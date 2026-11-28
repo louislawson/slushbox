@@ -13,8 +13,13 @@ import { useReducedMotion } from '../hooks/useReducedMotion'
 import { PRESETS, describeRatio, solveSandbox } from '../sim/sandbox'
 import type { Role, Roles } from '../sim/sandbox'
 import type { Member } from '../sim/types'
+import { GEAR_DEPTH } from '../three/PlanetarySet'
+import { useLabelRegistry } from '../three/labelTypes'
+import { LabelLayer } from '../three/labels'
+import type { LabelSpec } from '../three/labelTypes'
+import type { OrbitControlsHandle } from '../three/orbitControls'
+import { planetaryLayout } from '../three/planetaryLayout'
 import { GearsetScene } from './GearsetScene'
-import type { OrbitControlsHandle } from './GearsetScene'
 import styles from './Sandbox.module.css'
 
 const MEMBERS: Member[] = ['sun', 'carrier', 'ring']
@@ -29,6 +34,15 @@ export function Sandbox() {
   const [playing, setPlaying] = useState(true)
   const reducedMotion = useReducedMotion()
   const controlsRef = useRef<OrbitControlsHandle | null>(null)
+  const labelRegistry = useLabelRegistry()
+  const labels = useMemo<LabelSpec[]>(() => {
+    const { centreDistance, ringOuter } = planetaryLayout(sun, planet, 2)
+    return [
+      { id: 'sun', text: 'Sun', position: [0, 0, GEAR_DEPTH] },
+      { id: 'carrier', text: 'Planets + carrier', position: [0, -centreDistance, GEAR_DEPTH + 0.2] },
+      { id: 'ring', text: 'Ring', position: [ringOuter * 0.72, ringOuter * 0.72, 0] },
+    ]
+  }, [sun, planet])
 
   const result = useMemo(() => solveSandbox({ sun, planet, roles }), [sun, planet, roles])
 
@@ -51,7 +65,16 @@ export function Sandbox() {
           planetSpin={result.planetSpin}
           playing={playing}
           inputSpeed={reducedMotion ? 0.25 : 0.7}
-          controlsRef={controlsRef}
+            controlsRef={controlsRef}
+            labels={labels}
+            labelRegistry={labelRegistry}
+          />
+          <LabelLayer
+            labels={labels}
+            registry={labelRegistry}
+            className={styles.labelLayer}
+            labelClass={styles.tag}
+            strongClass={styles.tag}
           />
         </div>
         <ResultCard result={result} />

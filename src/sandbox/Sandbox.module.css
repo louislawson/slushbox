@@ -85,7 +85,6 @@
 }
 
 .pill:focus-visible,
-.segment input:focus-visible + span,
 .slider input:focus-visible,
 .details summary:focus-visible {
   outline: 3px solid var(--color-cobalt);
@@ -112,14 +111,13 @@
 
 .part {
   margin: 0 0 calc(var(--space) * 2);
-  padding: 0;
-  border: 0;
 }
 
 .partLegend {
   display: flex;
   align-items: center;
   gap: var(--space);
+  margin: 0;
   padding: 0;
   font-weight: 700;
   font-size: 1.05rem;
@@ -145,37 +143,6 @@
   margin: 2px 0 var(--space);
   font-size: 0.92rem;
   color: var(--color-ink-soft);
-}
-
-/* Drive / Hold / Free / Output as one rounded segmented control (radio buttons underneath). */
-.segmented {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 4px;
-  background: var(--color-backdrop);
-  border-radius: 14px;
-}
-
-.segment input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.segment span {
-  display: block;
-  padding: 7px 0;
-  text-align: center;
-  font-weight: 600;
-  font-size: 0.95rem;
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.segment input:checked + span {
-  background: var(--color-ink);
-  color: var(--color-surface);
 }
 
 .subTitle {

@@ -1,0 +1,63 @@
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.track {
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--color-backdrop);
+  border-radius: 14px;
+}
+
+.segment input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segment span {
+  display: block;
+  padding: 7px 10px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.large .segment span {
+  padding: 10px 14px;
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.segment input:checked + span {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.segment input:focus-visible + span {
+  outline: 3px solid var(--color-cobalt);
+  outline-offset: 2px;
+}

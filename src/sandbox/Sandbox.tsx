@@ -19,6 +19,7 @@ import { LabelLayer } from '../three/labels'
 import type { LabelSpec } from '../three/labelTypes'
 import type { OrbitControlsHandle } from '../three/orbitControls'
 import { planetaryLayout } from '../three/planetaryLayout'
+import { Segmented } from '../ui/Segmented'
 import { GearsetScene } from './GearsetScene'
 import styles from './Sandbox.module.css'
 
@@ -96,27 +97,21 @@ export function Sandbox() {
         </p>
 
         {MEMBERS.map((m) => (
-          <fieldset key={m} className={styles.part}>
-            <legend className={styles.partLegend}>
-              <span className={`${styles.dot} ${styles[m]}`} aria-hidden="true" />
+          <div key={m} className={styles.part}>
+            <p className={styles.partLegend} aria-hidden="true">
+              <span className={`${styles.dot} ${styles[m]}`} />
               {partNames[m]}
-            </legend>
+            </p>
             <p className={styles.hint}>{partHints[m]}</p>
-            <div className={styles.segmented}>
-              {ROLES.map((role) => (
-                <label key={role} className={styles.segment}>
-                  <input
-                    type="radio"
-                    name={`role-${m}`}
-                    value={role}
-                    checked={roles[m] === role}
-                    onChange={() => setRole(m, role)}
-                  />
-                  <span>{roleNames[role]}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+            <Segmented
+              name={`role-${m}`}
+              label={`${partNames[m]}: ${partHints[m]}`}
+              hideLabel
+              options={ROLES.map((role) => ({ value: role, label: roleNames[role] }))}
+              value={roles[m]}
+              onChange={(role) => setRole(m, role)}
+            />
+          </div>
         ))}
 
         <div className={styles.teeth}>

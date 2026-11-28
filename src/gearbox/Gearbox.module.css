@@ -25,6 +25,11 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-soft);
   font-variant-numeric: tabular-nums;
+  /* Stop above the control cluster; scroll if the expander makes it taller. */
+  max-height: calc(100% - var(--space) * 3 - 132px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
 }
 
 .card p {
@@ -62,7 +67,7 @@
   color: var(--color-ink-soft);
 }
 
-.heat {
+.fuel {
   margin-bottom: calc(var(--space) * 1.5) !important;
 }
 
@@ -88,6 +93,12 @@
   gap: 4px var(--space);
   margin: var(--space) 0 0;
   font-size: 0.92rem;
+}
+
+.advancedNote {
+  margin-top: var(--space) !important;
+  font-size: 0.85rem;
+  color: var(--color-ink-soft);
 }
 
 .cardNote {
@@ -427,6 +438,7 @@
     order: 4;
     position: static;
     width: auto;
+    max-height: none;
     margin: 0 var(--space) var(--space);
     padding: var(--space) calc(var(--space) * 2);
   }

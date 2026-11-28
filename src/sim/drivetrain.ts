@@ -72,6 +72,10 @@ export function downshiftSpeed(gear: Gear, tps: number, chart: ShiftChart = c150
 }
 
 const RPM_TO_RAD = (2 * Math.PI) / 60
+/** Usable energy in a litre of petrol, in joules (lower heating value, about 32 MJ/L). */
+const PETROL_J_PER_L = 32e6
+/** Below this speed (km/h) fuel is shown per hour, not per 100 km. */
+const FUEL_PER_DISTANCE_KMH = 5
 const G = 9.81
 const AIR = 1.2
 const SHIFT_DWELL = 0.8
@@ -272,6 +276,13 @@ export interface DriveReadout {
   converter: ConverterState
   /** Power turned into heat in the converter's oil, in kW (zero when locked up). */
   heatKw: number
+  /** Power the engine is putting out at the flywheel, in kW. */
+  engineKw: number
+  /** Fuel burnt, in litres per hour. */
+  fuelLph: number
+  /** Fuel use per distance while moving; null below walking pace. */
+  fuelL100km: number | null
+  fuelMpgUs: number | null
   /** The gearbox's engaged elements right now. */
   engaged: string[]
   /** Every gearbox shaft's speed in rpm (input = turbine). */
@@ -307,6 +318,13 @@ export function readout(s: DriveState, inp: DriveInputs, p: Truck = c1500): Driv
       : Object.fromEntries(Object.keys(box.shafts).map((k) => [k, k === box.input ? s.turbineRpm : 0]))
 
   const kmh = s.speed * 3.6
+  // Willans line: fuel power = (flywheel power + friction and pumping) ÷ efficiency.
+  const w = s.engineRpm * RPM_TO_RAD
+  const flywheelW = Math.max(0, engineTorque(s.engineRpm, inp.throttle, p)) * w
+  const [a, b] = p.fuel.lossTorque
+  const fuelLph = (((flywheelW + (a + b * s.engineRpm) * w) / p.fuel.efficiency) * 3600) / PETROL_J_PER_L
+  const moving = Math.abs(kmh) >= FUEL_PER_DISTANCE_KMH
+  const fuelL100km = moving ? (fuelLph / Math.abs(kmh)) * 100 : null
   return {
     gearLabel: selector === 'D' ? String(s.gear) : selector,
     engineRpm: s.engineRpm,
@@ -317,6 +335,10 @@ export function readout(s: DriveState, inp: DriveInputs, p: Truck = c1500): Driv
     phase,
     converter: conv,
     heatKw,
+    engineKw: flywheelW / 1000,
+    fuelLph,
+    fuelL100km,
+    fuelMpgUs: fuelL100km ? 235.215 / fuelL100km : null,
     engaged,
     shafts,
   }

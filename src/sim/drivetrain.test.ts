@@ -173,3 +173,47 @@ describe('readout', () => {
     expect(readout(s, inputs({ selector: 'N' })).engaged).toEqual([])
   })
 })
+
+/** Hold a steady speed with a simple cruise control on the throttle, then report the readout. */
+function cruise(kmh: number, lockup: DriveInputs['lockup'] = 'auto') {
+  let s = initialState()
+  let throttle = 0.3
+  let integral = 0.15
+  for (let t = 0; t < 120; t += 1 / 60) {
+    const err = kmh - s.speed * 3.6
+    integral = Math.min(1, Math.max(0, integral + err * 0.0005))
+    throttle = Math.min(1, Math.max(0, integral + err * 0.02))
+    s = simulate(s, inputs({ throttle, lockup }), 1 / 60)
+  }
+  return { state: s, readout: readout(s, inputs({ throttle, lockup })) }
+}
+
+describe('fuel (Willans line, representative)', () => {
+  it('idles at about 2 litres an hour, shown per hour when standing still', () => {
+    const { final } = run(5, inputs({ selector: 'N' }))
+    const r = readout(final, inputs({ selector: 'N' }))
+    expect(r.fuelLph).toBeGreaterThan(1.5)
+    expect(r.fuelLph).toBeLessThan(3)
+    expect(r.fuelL100km).toBeNull()
+  })
+
+  it('a steady 100 km/h is within about 10% of the EPA highway figure (17 US mpg)', () => {
+    const { state, readout: r } = cruise(100)
+    expect(r.speedKmh).toBeCloseTo(100, 0)
+    expect(state.gear).toBe(4)
+    expect(state.lockupEngaged).toBe(true)
+    expect(r.fuelMpgUs!).toBeGreaterThan(17 * 0.9)
+    expect(r.fuelMpgUs!).toBeLessThan(17 * 1.1)
+  })
+
+  it('switching lock-up off at cruise costs fuel', () => {
+    const on = cruise(100).readout
+    const off = cruise(100, 'off').readout
+    expect(off.fuelL100km!).toBeGreaterThan(on.fuelL100km! * 1.1)
+  })
+
+  it('a stall test burns far more than idling', () => {
+    const inp = inputs({ brake: 1, throttle: 1 })
+    expect(readout(run(4, inp).final, inp).fuelLph).toBeGreaterThan(15)
+  })
+})

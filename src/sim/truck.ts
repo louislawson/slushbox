@@ -58,6 +58,20 @@ export interface Truck {
   maxBrakeG: number
   /** Most force the driven tyres can put down, as a share of the truck's weight. */
   tractionG: number
+  fuel: FuelModel
+}
+
+/**
+ * Willans-line fuel model (representative):
+ * fuel power = (flywheel power + loss power) ÷ efficiency.
+ * Loss power is the engine's own friction and pumping, as a torque that grows
+ * with rpm times engine speed, so the same work costs more fuel at high revs.
+ */
+export interface FuelModel {
+  /** Share of the fuel's energy that becomes work on the pistons (about 0.3 to 0.4). */
+  efficiency: number
+  /** Friction and pumping torque in N·m: a + b × rpm. */
+  lossTorque: [number, number]
 }
 
 /** Number of forward gears: the transmission's gears named 1, 2, 3... */

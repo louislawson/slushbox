@@ -171,8 +171,11 @@ function GearCard(props: { readout: DriveReadout; inputs: DriveInputs; onLockup:
         </span>
         <span className={styles.phaseLine}>{phaseLines[r.phase]}</span>
       </p>
-      <p className={styles.heat}>
+      <p>
         {cardText.heat}: <strong>{r.heatKw.toFixed(1)} kW</strong>
+      </p>
+      <p className={styles.fuel}>
+        {cardText.fuel}: <strong>{cardText.fuelValue(r.fuelL100km, r.fuelMpgUs, r.fuelLph)}</strong>
       </p>
       <Segmented
         name="lockup"
@@ -194,7 +197,12 @@ function GearCard(props: { readout: DriveReadout; inputs: DriveInputs; onLockup:
           <dd>{rpm(r.turbineRpm)} rpm</dd>
           <dt>{cardText.advanced.output}</dt>
           <dd>{rpm(r.outputRpm)} rpm</dd>
+          <dt>{cardText.advanced.engine}</dt>
+          <dd>{r.engineKw.toFixed(1)} kW</dd>
+          <dt>{cardText.advanced.fuelRate}</dt>
+          <dd>{r.fuelLph.toFixed(1)} L/h</dd>
         </dl>
+        <p className={styles.advancedNote}>{cardText.fuelNote}</p>
       </details>
       <p className={styles.cardNote}>{representativeNote}</p>
     </div>

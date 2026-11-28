@@ -20,7 +20,7 @@ export const groupLabels = {
 export const appliedSuffix = 'applied'
 
 export const representativeNote =
-  'Engine, vehicle and converter numbers are representative, not manufacturer data. Gear ratios and clutch use are the real 4L60-E.'
+  'Engine, vehicle, converter and fuel numbers are representative, not manufacturer data. Gear ratios and clutch use are the real 4L60-E.'
 
 /** One line per converter state, shown under the state name in the gear card. */
 export const phaseLines: Record<string, string> = {
@@ -34,6 +34,10 @@ export const phaseLines: Record<string, string> = {
 export const cardText = {
   converter: 'Converter',
   heat: 'Oil heating',
+  fuel: 'Fuel',
+  /** Fuel per distance while moving, per hour when standing still. */
+  fuelValue: (l100km: number | null, mpgUs: number | null, lph: number) =>
+    l100km !== null && mpgUs !== null ? `${l100km.toFixed(1)} L/100 km (${mpgUs.toFixed(0)} US mpg)` : `${lph.toFixed(1)} L/h`,
   lockup: 'Lock-up clutch',
   lockupModes: { auto: 'Auto', on: 'On', off: 'Off' },
   waitingFor: (sel: string) => `Slow down to engage ${sel}`,
@@ -44,7 +48,11 @@ export const cardText = {
     efficiency: 'Converter efficiency',
     turbine: 'Gearbox input (turbine)',
     output: 'Gearbox output',
+    engine: 'Engine power',
+    fuelRate: 'Fuel burn',
   },
+  fuelNote:
+    'Fuel: the engine burns fuel for the power it sends to the gearbox, plus its own friction and pumping losses, which grow with rpm. The same power at lower revs wastes less, which is why lock-up and taller gears save fuel. Tuned so a steady 100 km/h is close to the real truck’s official highway figure of about 17 US mpg.',
 }
 
 export const controlText = {

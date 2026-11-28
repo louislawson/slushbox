@@ -72,7 +72,7 @@ export const parts: Record<PartId, PartEntry> = {
     title: 'Lock-up clutch',
     simple: [
       'A clutch inside the converter that clamps the turbine to the engine side, so the two turn as one. No slip means no wasted heat, which saves fuel at a steady cruise.',
-      'Try it: cruise gently until it locks, then set Lock-up to Off and watch the rpm and the oil heating go back up.',
+      'Try it: cruise gently until it locks, then set Lock-up to Off and watch the rpm, the oil heating and the fuel go back up.',
     ],
     advanced: [
       'Real lock-up clutches are applied by oil pressure and controlled by the engine computer through a solenoid, with springs to soak up engine pulses. In this model it’s simply on or off: it locks in 3rd and 4th above about 55 km/h at light throttle, and lets go when you floor it or brake.',
@@ -161,7 +161,8 @@ export const thingsToTry: string[] = [
   'Keep the brake on and floor the throttle. That’s a stall test: watch the oil churn and the heat climb.',
   'Brake off and a gentle throttle (about 25%). Watch the clutches and band swap over at each shift.',
   'Hold a steady cruise until the lock-up clutch clicks in. The rpm drops and the oil stops heating.',
-  'Now set Lock-up to Off at cruise. The engine runs faster and the heat comes back.',
+  'Now set Lock-up to Off at cruise. The engine runs faster, the heat comes back and the fuel figure climbs.',
+  'Hold a steady 100 km/h and read the fuel: about 17 US mpg, close to the real truck. Then try 60 and 120 km/h.',
   'Floor it from a standstill. It holds each gear longer and never takes 4th at full throttle, just like the real 4L60-E.',
   'Stop, then pick R. The reverse input and lo/reverse clutches take over, and the reaction set does the work.',
   'Click any part to find out what it does.',

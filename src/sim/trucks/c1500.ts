@@ -51,4 +51,6 @@ export const c1500: Truck = {
   dragAreaM2: 1.0,
   maxBrakeG: 0.8,
   tractionG: 0.5,
+  // Tuned so a steady 100 km/h comes out near the EPA highway figure (about 17 US mpg) and idle near 2 L/h.
+  fuel: { efficiency: 0.33, lossTorque: [92, 0.006] },
 }

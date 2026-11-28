@@ -63,6 +63,6 @@ Confirmed 2026-11-28 via `/impeccable shape`. Product facts live in [PRODUCT.md]
 
 ## 7. Open decisions for the build
 These are not to be invented silently:
-- Which colour goes to which part type (converter, suns, carriers, rings, clutches, band/brakes, fluid), checked for colour-blind safety.
-- The typeface: a friendly modern grotesque that avoids Impeccable's list of overused faces.
+- ~~Gearset colours~~: settled in Phase 1. Sun gears sunflower, carriers and planets cobalt (planets a lighter cobalt), ring gears teal, converter tomato. Still open: clutches, band/brakes and fluid, decided when the gearbox scene is built.
+- ~~Typeface~~: settled in Phase 1, Figtree.
 - After the first build: run Impeccable's finish review and documenter to write `DESIGN.md`.

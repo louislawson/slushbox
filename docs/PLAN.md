@@ -34,13 +34,14 @@ After about 10 minutes, a visitor should be able to explain:
 |---|---|
 | Scope | Full transmission. v1 = GM 4L60-E. ZF 8HP comes after v1 |
 | Audience | Layered: friendly Simple text, with an optional "How does this really work?" expander for the details |
-| Visual | 3D (React Three Fiber), friendly & colourful, colour by part type |
+| Visual | 3D (React Three Fiber), friendly & colourful, colour by part type: sun gears sunflower, carriers and planets cobalt, ring gears teal, torque converter tomato |
+| Typeface | Figtree, via `@fontsource-variable/figtree` |
 | Play style | Pure sandbox, plus a static "Things to try" list per scene. No missions in v1 |
 | Opening | The gearbox fills the screen, idling, with one big throttle |
 | Devices | Desktop/tablet first. Phones usable |
 | Units | Metric, with mph alongside speeds, e.g. "80 km/h (50 mph)". No toggle |
 | Sound | A simple engine hum that follows rpm, muted by default |
-| Hosting | Azure Static Web Apps, from a public GitHub repo |
+| Hosting | Azure Static Web Apps (Free plan), created in the Azure portal from the public GitHub repo, deploying through the workflow Azure generates. Public URL: `slushbox.louislawson.co.uk` (a CNAME added at the DNS provider) |
 | Publishing | Public repo from day one. Documented as a project on louislawson.co.uk. Code under MIT, docs and written content under CC BY 4.0 |
 | Language | English only. Text lives in content files, not code |
 | Analytics | None in v1 |
@@ -140,7 +141,7 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | Phase | What | Done when |
 |---|---|---|
 | **0. Setup + solver** | Vite/React/R3F project, repo, gear solver and converter maths, test-first | Tests reproduce every published 4L60-E and 8HP70 ratio |
-| **1. Planetary sandbox** | 3D sandbox scene (also the three.js learning project), first Azure deploy. Decide first: the public URL (likely `slushbox.louislawson.co.uk`) and how to provision (Azure portal + generated workflow, or one small Terraform file reusing the website's state) | Any Drive/Hold/Output combination gives the right ratio, with visibly turning gears |
+| **1. Planetary sandbox** | 3D sandbox scene (also the three.js learning project), first Azure deploy to `slushbox.louislawson.co.uk` (portal + generated workflow) | Any Drive/Hold/Output combination gives the right ratio, with visibly turning gears |
 | **2. Gearbox → v1** | Full 4L60-E scene: converter with arrow flow, spread-out gearsets, P R N D, instant shifts, crude vehicle, lock-up, stall test, engine hum, readouts, "Things to try", ~15 explanations | All four learning goals can be met by playing. Public release |
 
 ### After v1 (no order yet)

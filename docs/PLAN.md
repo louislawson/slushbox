@@ -119,7 +119,8 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | Concern | Choice |
 |---|---|
 | Build | Vite + TypeScript |
-| UI | React |
+| UI | React. Bootstrapped from Vite's official `react-ts` template |
+| Styling | Plain CSS, no UI framework: custom properties for design tokens (shared with the 3D materials), Vite's built-in CSS Modules, native HTML controls, `@fontsource` for the typeface |
 | 3D | three.js via React Three Fiber + drei |
 | State | Zustand |
 | Simulation | Plain TypeScript module with no rendering dependencies |
@@ -139,7 +140,7 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | Phase | What | Done when |
 |---|---|---|
 | **0. Setup + solver** | Vite/React/R3F project, repo, gear solver and converter maths, test-first | Tests reproduce every published 4L60-E and 8HP70 ratio |
-| **1. Planetary sandbox** | 3D sandbox scene (also the three.js learning project), first Azure deploy | Any Drive/Hold/Output combination gives the right ratio, with visibly turning gears |
+| **1. Planetary sandbox** | 3D sandbox scene (also the three.js learning project), first Azure deploy. Decide first: the public URL (likely `slushbox.louislawson.co.uk`) and how to provision (Azure portal + generated workflow, or one small Terraform file reusing the website's state) | Any Drive/Hold/Output combination gives the right ratio, with visibly turning gears |
 | **2. Gearbox → v1** | Full 4L60-E scene: converter with arrow flow, spread-out gearsets, P R N D, instant shifts, crude vehicle, lock-up, stall test, engine hum, readouts, "Things to try", ~15 explanations | All four learning goals can be met by playing. Public release |
 
 ### After v1 (no order yet)

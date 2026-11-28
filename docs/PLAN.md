@@ -142,7 +142,9 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 |---|---|---|
 | **0. Setup + solver** ✅ | Vite/React/R3F project, repo, gear solver and converter maths, test-first | Tests reproduce every published 4L60-E and 8HP70 ratio |
 | **1. Planetary sandbox** ✅ | 3D sandbox scene (also the three.js learning project), first Azure deploy to `slushbox.louislawson.co.uk` (portal + generated workflow) | Any Drive/Hold/Output combination gives the right ratio, with visibly turning gears |
-| **2. Gearbox → v1** | Full 4L60-E scene: converter with arrow flow, spread-out gearsets, P R N D, instant shifts, crude vehicle, lock-up, stall test, engine hum, readouts, "Things to try", ~15 explanations | All four learning goals can be met by playing. Public release |
+| **2. Gearbox → v1** ✅ | Full 4L60-E scene: converter with arrow flow, spread-out gearsets, P R N D, instant shifts, crude vehicle, lock-up, stall test, engine hum, readouts, "Things to try", ~15 explanations | All four learning goals can be met by playing. Public release |
+
+v1 was released on 28 November 2026 at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
 ### After v1 (no order yet)
 ZF 8HP preset · manual ranges (3, 2, 1) with coasting and engine braking · clutch-to-clutch shift dynamics · particle fluid · power-flow chevrons · camera presets and click-to-focus · lever diagram (Advanced) · failure modes ("what if the stator clutch fails?") · guided tours · missions · cookieless analytics · phone polish.

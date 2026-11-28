@@ -75,9 +75,9 @@ Standard characteristic curves, as functions of speed ratio SR = turbine rpm / i
 - Curves are **representative** (real ones aren't published), tuned so stall speed is plausible for the engine. The UI labels them that way.
 
 ### Engine and vehicle (representative, labelled as such)
-- A ~5.3 L GM V8-style torque curve against rpm and throttle, plus idle.
-- A ~2,300 kg pickup/SUV-like vehicle with a typical axle ratio and tyre size, and simple rolling and air drag. One speed equation, no handling.
-- Shift points taken from the ATSG shift speed chart (p. 8). Simple up/down speeds by throttle, with a gap between them so it doesn't hunt between gears.
+- A representative 1990s GM 5.7 L V8 (L05) torque curve against rpm, with a progressive throttle and an idle controller. Chosen to match the ATSG chart's 5.7 L rows.
+- A ~2,000 kg C10-style pickup with the chart's 3.42 axle and 0.36 m tyres, plus simple rolling and air drag. One speed equation, no handling.
+- Shift points from the ATSG 1993 shift speed chart (p. 8), row 5.7 L / C10 / 3.42 axle, in output shaft rpm by throttle. Light-throttle downshifts come from the chart; harder-throttle downshifts use ¾ of the upshift speed (representative), so it doesn't hunt.
 - Selector: **P R N D**.
 
 ---

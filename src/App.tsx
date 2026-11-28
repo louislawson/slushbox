@@ -11,9 +11,9 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener('hashchange', onChange)
 }
 
-/** The scene comes from the address bar (#gearbox or #sandbox), so links and Back work. */
+/** The scene comes from the address bar (#sandbox, otherwise the gearbox), so links and Back work. */
 function useScene(): Scene {
-  return useSyncExternalStore(subscribe, () => (window.location.hash === '#gearbox' ? 'gearbox' : 'sandbox'))
+  return useSyncExternalStore(subscribe, () => (window.location.hash === '#sandbox' ? 'sandbox' : 'gearbox'))
 }
 
 export default function App() {
@@ -29,8 +29,8 @@ export default function App() {
         <span className={styles.brand}>Slushbox</span>
         <nav aria-label="Scenes">
           <ul className={styles.nav}>
-            <li>{link('sandbox', 'Sandbox')}</li>
             <li>{link('gearbox', 'Gearbox')}</li>
+            <li>{link('sandbox', 'Sandbox')}</li>
           </ul>
         </nav>
       </header>

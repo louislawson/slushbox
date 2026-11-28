@@ -67,6 +67,66 @@ export function gearRatio(config: TransmissionConfig, gear: string): number {
   return 1 / out
 }
 
+export interface TorqueResult {
+  determined: boolean
+  /** Torque leaving the output shaft for an input torque of 1. Equals the gear ratio. */
+  outputTorque: number
+  /** Per gearset: its torque scale τ (sun s·τ, ring r·τ, carrier −(s+r)·τ). Zero means it just idles. */
+  gearsetLoad: Record<string, number>
+  /** Torque carried by each engaged element. */
+  elementTorque: Record<string, number>
+}
+
+/**
+ * Static torque balance for a gear, with an input torque of 1 and no losses.
+ * Each gearset passes torque in fixed proportions to its tooth counts, so one
+ * unknown per gearset is enough; each engaged element adds one unknown (the
+ * torque it carries), and the output torque is the last. One equation per
+ * shaft: everything acting on it adds up to zero.
+ */
+export function solveTorques(config: TransmissionConfig, engaged: readonly string[]): TorqueResult {
+  const empty: TorqueResult = { determined: false, outputTorque: 0, gearsetLoad: {}, elementTorque: {} }
+  if (!solveSpeeds(config, engaged).determined) return empty
+  const memberShaft = validate(config, engaged)
+  const shaftIds = Object.keys(config.shafts)
+  const row = new Map(shaftIds.map((id, i) => [id, i]))
+  const gs = config.gearsets
+  const n = gs.length + engaged.length + 1 // unknowns: gearset scales, element torques, output torque
+  const m = shaftIds.map(() => new Array<number>(n + 1).fill(0))
+
+  gs.forEach((g, k) => {
+    const coeff: Record<Member, number> = { sun: g.sun, ring: g.ring, carrier: -(g.sun + g.ring) }
+    for (const member of ['sun', 'ring', 'carrier'] as const) {
+      m[row.get(memberShaft.get(`${g.id}.${member}`)!)!][k] -= coeff[member] // torque the shaft hands to the gearset
+    }
+  })
+  engaged.forEach((id, j) => {
+    const el = config.elements[id]
+    const c = gs.length + j
+    if (el.kind === 'brake') m[row.get(el.shaft)!][c] += 1
+    else {
+      m[row.get(el.shafts[0])!][c] += 1
+      m[row.get(el.shafts[1])!][c] -= 1
+    }
+  })
+  m[row.get(config.output)!][n - 1] -= 1 // the load takes torque out of the output shaft
+  m[row.get(config.input)!][n] = -1 // the engine puts 1 in (moved to the right-hand side)
+
+  let x: number[] | null
+  try {
+    x = gaussianSolve(m, n)
+  } catch {
+    return empty
+  }
+  if (!x) return empty
+  return {
+    determined: true,
+    outputTorque: x[n - 1],
+    gearsetLoad: Object.fromEntries(gs.map((g, k) => [g.id, clean(x[k])])),
+    elementTorque: Object.fromEntries(engaged.map((id, j) => [id, clean(x[gs.length + j])])),
+  }
+}
+
 /** Check the config and return a lookup from each gearset member to its shaft. */
 function validate(config: TransmissionConfig, engaged: readonly string[]): Map<string, string> {
   const fail = (msg: string): never => {

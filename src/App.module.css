@@ -89,8 +89,8 @@
   }
 }
 
-/* The smallest phones: three scene links and Sound still fit on one line. */
-@media (max-width: 380px) {
+/* Small phones: four scene links and Sound still fit on one line. */
+@media (max-width: 400px) {
   .topbar {
     padding: 0 var(--space);
   }
@@ -100,11 +100,22 @@
   }
 
   .nav {
-    gap: var(--space);
-    font-size: 0.85rem;
+    gap: 6px;
+    font-size: 0.82rem;
   }
 
   .sound {
     padding: 2px 6px;
+  }
+}
+
+/* The smallest phones: the wordmark makes way for the links. */
+@media (max-width: 369px) {
+  .brand {
+    display: none;
+  }
+
+  .topbar {
+    justify-content: flex-end;
   }
 }

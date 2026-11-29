@@ -46,6 +46,7 @@ export default function App() {
         <nav aria-label="Scenes">
           <ul className={styles.nav}>
             <li>{link('gearbox', '4-speed')}</li>
+            <li>{link('6speed', '6-speed')}</li>
             <li>{link('8speed', '8-speed')}</li>
             <li>{link('sandbox', 'Sandbox')}</li>
             {scene !== 'sandbox' && (

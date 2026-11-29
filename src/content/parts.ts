@@ -88,7 +88,7 @@ export const parts: Record<PartId, PartEntry> = {
       'Try it: cruise gently until it locks, then set Lock-up to Off and watch the rpm, the oil heating and the fuel go back up.',
     ],
     advanced: [
-      'Real lock-up clutches are applied by oil pressure and controlled by the engine computer through a solenoid, with springs to soak up engine pulses. In this model it’s simply on or off. The 4-speed locks in 3rd and 4th above about 55 km/h at light throttle; the 8-speed locks from 2nd gear at about 20 km/h, because ZF designed it to lock up very early. Both let go when you floor it or brake.',
+      'Real lock-up clutches are applied by oil pressure and controlled by the engine computer through a solenoid, with springs to soak up engine pulses. In this model it’s simply on or off. The 4-speed locks in 3rd and 4th above about 55 km/h at light throttle; the 8-speed locks from 2nd gear at about 20 km/h, because ZF designed it to lock up very early; the 6-speed from 2nd at about 30 km/h. Both let go when you floor it or brake.',
     ],
   },
   forward: {
@@ -176,7 +176,7 @@ export const parts: Record<PartId, PartEntry> = {
       'The input shaft comes from the converter’s turbine; the output shaft goes back to the propshaft and the wheels. Everything in between decides how fast, and which way, the output turns.',
     ],
     advanced: [
-      'In the 4-speed the output shaft carries the input set’s carrier and the reaction set’s ring, so both gearsets can drive the wheels. In the 8-speed the engine drives gearset 2’s carrier, and gearset 4’s carrier is the output.',
+      'In the 4-speed the output shaft carries the input set’s carrier and the reaction set’s ring, so both gearsets can drive the wheels. In the 8-speed the engine drives gearset 2’s carrier, and gearset 4’s carrier is the output. In the 6-speed the engine drives the front set’s ring and clutch E, and the Ravigneaux ring is the output.',
     ],
   },
   eightSpeed: {
@@ -231,12 +231,52 @@ export const parts: Record<PartId, PartEntry> = {
       'A kickdown can jump several gears at once: floor it from a 100 km/h cruise and it drops from 8th straight to 4th.',
     ],
   },
-  // Draft wording for the 6-speed; written up properly in step 7c.
-  sixSpeed: { title: 'The ZF 6-speed', simple: ['Six gears from three gearsets and five clutches and brakes, two in every gear.'] },
-  frontSet6: { title: 'The front gearset', simple: ['A simple gearset with its sun held by the case.'] },
-  ravigneaux: { title: 'The Ravigneaux set', simple: ['Two suns, long and short pinions, one carrier and one ring.'] },
-  clutches6: { title: 'Clutches A, B and E', simple: ['Clutches join two shafts so they turn together.'] },
-  brakes6: { title: 'Brakes C and D', simple: ['Brakes hold part of the gearbox still against the case.'] },
+  sixSpeed: {
+    title: 'The ZF 6-speed',
+    simple: [
+      'The ZF 6HP26, here in a 2005 BMW 545i with the 4.4 L V8. It gets six gears from just three gearsets and five clutches and brakes, with exactly two applied in every gear. Each one-gear shift swaps just one of them.',
+      'The trick is called a Lepelletier gear train: a simple front gearset feeds a slower speed into a Ravigneaux set, which does the rest. It has no one-way clutches at all, so every gear engine-brakes and every shift is one clutch handing over to another.',
+    ],
+    advanced: [
+      'Ratios run from 4.17 in 1st to 0.69 in 6th; reverse is 3.40. The real lock-up clutch slips under control from 2nd to 6th and only fully locks from 80 km/h; here it is simply on or off.',
+      'The 545i is a car, not a pickup: lighter and more slippery, so its fuel figure can’t be compared directly with the trucks’.',
+    ],
+  },
+  frontSet6: {
+    title: 'The front gearset',
+    simple: [
+      'A simple gearset whose sun is held still by the case. The input turns its ring, so its carrier always turns slower, at about two thirds of input speed, and that slower speed feeds clutches A and B.',
+      'In 6th neither A nor B is applied, so the whole front set does nothing: watch it fade.',
+    ],
+    advanced: ['Sun 37 teeth, ring 71: the carrier turns at 71 ÷ 108 = 0.657 of input speed in every gear.'],
+  },
+  ravigneaux: {
+    title: 'The Ravigneaux set',
+    simple: [
+      'Two suns, long and short pinions, one carrier and one ring, packed into one compact set. The large sun meshes the long pinions; the small sun meshes the short pinions, which mesh the long ones; the long pinions mesh the ring, which drives the wheels.',
+      'Clutch A drives the small sun, clutch B the large sun, and clutch E the carrier; brake C holds the large sun and brake D holds the carrier.',
+    ],
+    advanced: [
+      'In 3rd A and B drive both suns at the same speed, so the whole set turns as one block. The ratio is still 1.52, not 1:1, because both suns are fed from the slower front carrier.',
+      'Sun and ring tooth counts are real (ring 85, large sun 38, small sun 31). The real long pinions aren’t standard gears (they would need 23.5 teeth), so the pinion teeth are drawn approximately; every part turns at its exact speed.',
+    ],
+  },
+  clutches6: {
+    title: 'Clutches A, B and E',
+    simple: [
+      'A clutch joins two shafts so they turn together. A and B take the slower speed from the front set to the small and large suns; E drives the Ravigneaux carrier at full input speed.',
+      'Clutch A is applied in 1st to 4th, B in 3rd, 5th and reverse, and E in 4th to 6th.',
+    ],
+    advanced: ['Every shift is clutch-to-clutch: the gearbox computer lets one clutch slip off as it squeezes the next one on, with no one-way clutch to make it easy.'],
+  },
+  brakes6: {
+    title: 'Brakes C and D',
+    simple: [
+      'A brake holds part of the gearbox still against the case. Brake C holds the large sun (2nd and 6th); brake D holds the Ravigneaux carrier (1st and reverse).',
+      'They’re drawn as rings out at the edge, because that’s where they grip the case.',
+    ],
+    advanced: ['The 4-speed holds 1st with a one-way roller clutch; the 6HP26 uses brake D instead, which is why it engine-brakes even in 1st.'],
+  },
 }
 
 /** The parts each gearbox's panel lists (and so can explain from the keyboard). */
@@ -298,8 +338,16 @@ export const thingsToTry: string[] = [
   'Click any part to find out what it does.',
 ]
 
-/** "Things to try" on the 6-speed (draft; written up in step 7c). */
-export const sixSpeedThingsToTry: string[] = ['Click any part to find out what it does.']
+/** "Things to try" on the 6-speed. */
+export const sixSpeedThingsToTry: string[] = [
+  'Brake off and a gentle throttle (about 25%). Count the six gears and the two ink tags in every gear: each shift swaps just one.',
+  'Watch 3rd: clutches A and B drive both suns together, so the Ravigneaux turns as one block.',
+  'Watch 6th: the front set fades out, because it’s doing nothing and the Ravigneaux does it all.',
+  'Lift off in any gear: the revs stay up and it slows, because there are no one-way clutches to freewheel.',
+  'Keep the brake on and floor it for a stall test, then compare the stall speed with the other two.',
+  'Hold a steady 100 km/h: about 1,900 rpm in 6th and 22 US mpg. It’s a lighter car than the trucks, so it isn’t a fair fuel race.',
+  'Click any part to find out what it does.',
+]
 
 /** "Things to try" on the 8-speed. */
 export const eightSpeedThingsToTry: string[] = [

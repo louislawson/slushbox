@@ -169,7 +169,7 @@ The 3D scene fills the stage below a 60px top bar. On desktop, interface sits in
 
 Spacing is multiples of an 8px unit (8, 12, 16, 20, 24, 32). Overlays sit 24px from the stage edges.
 
-Under 860px everything stacks into one column: scene (46-50vh, min 280px), then controls right under it with the throttle full width, then the panel, then the readout card. Under 520px the top bar tightens.
+Under 860px everything stacks into one column: scene (46-50vh, min 280px), then controls right under it with the throttle full width, then the panel, then the readout card. Because the card is below the controls there, a small white pill top-left of the scene keeps gear, rpm and speed in view ("D · 3 · 1,620 rpm · 54 km/h"). Under 520px the top bar tightens. Each scene opens at the top of the page.
 
 ## Elevation & Depth
 
@@ -206,7 +206,10 @@ White, 22px, soft float, 16px by 20px padding. The readout card opens with a sma
 A 28px-tall pill track that fills tomato to the pressed amount over a 14% tomato tint, with a 44px tomato thumb ringed in white.
 
 ### Part tags
-Small pills pinned to 3D parts, the same in both gearboxes and the Sandbox. White with tag lift by default; solid ink when the part is applied; white with a 2px ink outline when selected. Kept on screen at the canvas edges. On phones the 8-speed's four gearsets share one tag.
+Small pills pinned to 3D parts, the same in both gearboxes and the Sandbox. White with tag lift by default; solid ink when the part is applied; white with a 2px ink outline when selected. Kept on screen at the canvas edges, and hidden until first placed. On phones the 8-speed's four gearsets share one tag, and clutches applied together in 3, 2 and 1 share one.
+
+### Camera
+Clicking a part (or picking it from the parts list) glides the camera to it over half a second, at a fixed 60% of the normal distance and the current angle; closing the panel or Reset view glides back. With reduced motion it jumps.
 
 ### Navigation
 Top bar on putty with a hairline bottom border. Links (4-speed, 8-speed, Sandbox) are ink, weight 600, never wrapping; the current page has a 3px ink underline. It tightens under 520px and again under 380px so it stays on one line.

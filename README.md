@@ -8,7 +8,7 @@ There are two to drive, 20 years apart: the 4-speed GM 4L60-E in a 1993 Chevrole
 
 **Try it:** [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk)
 
-**Status:** v1.3 released.
+**Status:** v1.4 released.
 
 ## What you can do
 
@@ -19,7 +19,7 @@ There are two to drive, 20 years apart: the 4-speed GM 4L60-E in a 1993 Chevrole
 - **Fuel:** a live fuel readout on both trucks. Hold 100 km/h in each and see why more gears use less fuel.
 - **Engine braking:** lift off and feel the difference. The 4-speed freewheels in D (its one-way clutches let the wheels run free), so its lever has 3, 2 and 1; the 8-speed engine-brakes in every gear.
 - **Break it:** wear out the converter's stator or kill the lock-up clutch from "Things to try", then diagnose it the way a mechanic would, with a stall test and a cruise.
-- **Click any part** for a plain-English explanation, with a "How does this really work?" expander for the maths. "Things to try" lists the best experiments.
+- **Click any part** and the camera glides in on it, with a plain-English explanation and a "How does this really work?" expander for the maths. "Things to try" lists the best experiments.
 - **Sandbox:** one planetary gearset. Drive, hold or free each part and see how the ratio changes, including reverse and overdrive.
 - Optional **engine sound**, muted until you turn it on.
 

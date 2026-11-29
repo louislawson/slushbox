@@ -148,9 +148,9 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **3. ZF 8HP → v1.1** ✅ | A 2013 truck (5.7 L Hemi, Ram 1500, ZF 8HP70) beside the 1993 one, a fuel readout on both, and a 4-speed / 8-speed switch in the top bar | Learning goal 5 can be met by playing. Release v1.1.0 |
 | **4. Break it → v1.2** ✅ | Two converter faults (stator freewheels, lock-up won't apply) chosen from Things to try, on both trucks | Both faults can be found by playing. Release v1.2.0 |
 | **5. Manual ranges → v1.3** ✅ | Engine braking through a coasting converter, one-way clutches that freewheel, and P R N D 3 2 1 on the 4-speed (the 8-speed always engine-brakes) | Engine braking and freewheeling can both be found by playing. Release v1.3.0 |
-| **6. Focus and phone polish → v1.4** | Click a part and the camera glides to it; a readout pill and four phone fixes found by playing at 375 px | Every part can be focused on both gearboxes, and the phone problems are gone. Release v1.4.0 |
+| **6. Focus and phone polish → v1.4** ✅ | Click a part and the camera glides to it; a readout pill and four phone fixes found by playing at 375 px | Every part can be focused on both gearboxes, and the phone problems are gone. Release v1.4.0 |
 
-v1 was released on 28 November 2026, and v1.1, v1.2 and v1.3 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
+v1 was released on 28 November 2026, and v1.1 to v1.4 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
 ### Phase 3: ZF 8HP → v1.1
 
@@ -291,6 +291,8 @@ v1 was released on 28 November 2026, and v1.1, v1.2 and v1.3 on 29 November 2026
 |---|---|---|
 | **6a. Click-to-focus** | Camera glide to the selected part, back on close or Reset view, a jump with reduced motion | Every part on both gearboxes centres and moves in, from a click or from the list; closing the panel returns |
 | **6b. Phone polish, release** | Readout pill, scroll to top on switch, no stray tags, tighter framing, docs | All four problems are gone at 375 px on both gearboxes. Release v1.4.0 |
+
+**Changed in build.** The focused part is centred in the whole 3D view, so with the panel open on desktop it sits a little left of the free space; it stays fully visible, so there's no offset. Focus is set from the click handlers rather than an effect. Phones got shared tags for clutches applied together in 3, 2 and 1 (done in Phase 5) and new phone camera framing for both gearboxes.
 
 ### Later (no order yet)
 Nothing queued. New ideas start here and are judged against "educational yet fun" before they get a phase.

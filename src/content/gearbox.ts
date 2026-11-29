@@ -30,8 +30,13 @@ export const groupLabels = {
 
 export const appliedSuffix = 'applied'
 
-export const representativeNote =
-  'Engine, vehicle, converter and fuel numbers are representative, not manufacturer data. Gear ratios and clutch use are the real 4L60-E.'
+/** The "representative numbers" note for each gearbox. */
+export const representativeNotes = {
+  fourSpeed:
+    'Engine, vehicle, converter and fuel numbers are representative, not manufacturer data. Gear ratios, clutch use and shift points are the real 4L60-E.',
+  eightSpeed:
+    'Engine curve, vehicle, converter, shift-point and fuel numbers are representative, not manufacturer data. Gear ratios and clutch use are the real ZF 8HP70.',
+}
 
 /** One line per converter state, shown under the state name in the gear card. */
 export const phaseLines: Record<string, string> = {
@@ -62,8 +67,8 @@ export const cardText = {
     engine: 'Engine power',
     fuelRate: 'Fuel burn',
   },
-  fuelNote:
-    'Fuel: the engine burns fuel for the power it sends to the gearbox, plus its own friction and pumping losses, which grow with rpm. The same power at lower revs wastes less, which is why lock-up and taller gears save fuel. Tuned so a steady 100 km/h is close to the real truck’s official highway figure of about 17 US mpg.',
+  fuelNote: (epaMpg: number) =>
+    `Fuel: the engine burns fuel for the power it sends to the gearbox, plus its own friction and pumping losses, which grow with rpm. The same power at lower revs wastes less, which is why lock-up and taller gears save fuel. Tuned so a steady 100 km/h is close to the real truck’s official highway figure of about ${epaMpg} US mpg.`,
 }
 
 export const controlText = {

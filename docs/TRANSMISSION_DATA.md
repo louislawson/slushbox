@@ -322,5 +322,6 @@ Because the 8HP70 is the most demanding config, the Phase 0 tests should still c
 - 2013 Ram 1500 weights: J.D. Power specifications, https://www.jdpower.com/cars/2013/ram/ram-1500-pickup-v8/crew-cab-slt-2wd/specs
 - EPA fuel economy: 1992 C1500 2WD 5.7 L automatic, https://www.fueleconomy.gov/FEG/noframes/9234.shtml · 2014 Ram 1500 2WD 5.7 L 8-speed, https://www.fueleconomy.gov/feg/bymake/Ram2014.shtml · 2013 Ram 1500 2WD (copy of EPA data), https://mpgbuddy.com/cars/ram/1500-2wd/2013
 - ZF lock-up ("can be applied very early on"): https://www.zf.com/products/en/cars/products_65854.html
+- ZF 8HP fuel saving at launch (about 6% against ZF's second-generation 6-speed): SEMA eNews, 2007, https://sema.org/news-media/enews/2007/20/8-speed-automatic-transmission-makes-its-debut
 - Willans-line fuel model: Ford, FISITA 2014 paper F2014-CET-140, https://go.fisita.com/store/papers/FISITA2014/F2014-CET-140
 - Verification: all **[V]** and **[D]** values were produced by a small linear solver applying the Willis equation to the data above (see PLAN.md, section 5).

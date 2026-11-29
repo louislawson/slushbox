@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { silenceEngineSound, updateEngineSound } from '../audio/engineSound'
-import { cardText, controlText, phaseLines, representativeNote } from '../content/gearbox'
+import { cardText, controlText, phaseLines } from '../content/gearbox'
 import { panelText } from '../content/parts'
 import type { PartId } from '../content/parts'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -102,12 +102,21 @@ export function Gearbox({ view }: { view: GearboxView }) {
               <button type="button" ref={openButtonRef} className={styles.openPanel} onClick={() => setPanelOpen(true)}>
                 {panelText.open}
               </button>
-              <p className={styles.note}>{representativeNote}</p>
+              <p className={styles.note}>{view.note}</p>
             </div>
           )}
         </div>
-        {panelOpen && <PartsPanel partIds={view.partIds} selected={selected} onSelect={setSelected} onClose={closePanel} />}
-        <GearCard readout={readout} inputs={inputs} onLockup={(lockup) => set({ lockup })} />
+        {panelOpen && (
+          <PartsPanel
+            partIds={view.partIds}
+            thingsToTry={view.thingsToTry}
+            note={view.note}
+            selected={selected}
+            onSelect={setSelected}
+            onClose={closePanel}
+          />
+        )}
+        <GearCard view={view} readout={readout} inputs={inputs} onLockup={(lockup) => set({ lockup })} />
       </section>
 
       <div className={styles.cluster}>
@@ -151,12 +160,15 @@ export function Gearbox({ view }: { view: GearboxView }) {
 }
 
 /** Top-left card: gear, engine speed, road speed, what the converter is doing, and the lock-up control. */
-function GearCard(props: { readout: DriveReadout; inputs: DriveInputs; onLockup: (mode: LockupMode) => void }) {
-  const { readout: r, inputs } = props
+function GearCard(props: { view: GearboxView; readout: DriveReadout; inputs: DriveInputs; onLockup: (mode: LockupMode) => void }) {
+  const { view, readout: r, inputs } = props
   const gear = r.gearLabel === 'P' || r.gearLabel === 'R' || r.gearLabel === 'N' ? r.gearLabel : `D · ${r.gearLabel}`
   const waiting = inputs.selector !== r.gearLabel && inputs.selector !== 'D'
   return (
     <div className={styles.card}>
+      <p className={styles.truck}>
+        {view.truck.name} · {view.truck.transmission.name}
+      </p>
       <p className={styles.gear} aria-live="polite">
         {gear}
       </p>
@@ -201,9 +213,9 @@ function GearCard(props: { readout: DriveReadout; inputs: DriveInputs; onLockup:
           <dt>{cardText.advanced.fuelRate}</dt>
           <dd>{r.fuelLph.toFixed(1)} L/h</dd>
         </dl>
-        <p className={styles.advancedNote}>{cardText.fuelNote}</p>
+        <p className={styles.advancedNote}>{cardText.fuelNote(view.epaHighwayMpg)}</p>
       </details>
-      <p className={styles.cardNote}>{representativeNote}</p>
+      <p className={styles.cardNote}>{view.note}</p>
     </div>
   )
 }

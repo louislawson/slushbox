@@ -41,7 +41,8 @@ export default function App() {
         <span className={styles.brand}>Slushbox</span>
         <nav aria-label="Scenes">
           <ul className={styles.nav}>
-            <li>{link('gearbox', 'Gearbox')}</li>
+            <li>{link('gearbox', '4-speed')}</li>
+            <li>{link('8speed', '8-speed')}</li>
             <li>{link('sandbox', 'Sandbox')}</li>
             {scene !== 'sandbox' && (
               <li>

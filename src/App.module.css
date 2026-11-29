@@ -28,6 +28,7 @@
 .current {
   color: var(--color-ink);
   text-decoration: none;
+  white-space: nowrap;
   border-bottom: 3px solid transparent;
 }
 
@@ -85,5 +86,25 @@
 
   .sound {
     padding: 2px 8px;
+  }
+}
+
+/* The smallest phones: three scene links and Sound still fit on one line. */
+@media (max-width: 380px) {
+  .topbar {
+    padding: 0 var(--space);
+  }
+
+  .brand {
+    font-size: 1rem;
+  }
+
+  .nav {
+    gap: var(--space);
+    font-size: 0.85rem;
+  }
+
+  .sound {
+    padding: 2px 6px;
   }
 }

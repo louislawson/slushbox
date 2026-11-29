@@ -81,7 +81,7 @@ export const parts: Record<PartId, PartEntry> = {
       'Try it: cruise gently until it locks, then set Lock-up to Off and watch the rpm, the oil heating and the fuel go back up.',
     ],
     advanced: [
-      'Real lock-up clutches are applied by oil pressure and controlled by the engine computer through a solenoid, with springs to soak up engine pulses. In this model it’s simply on or off: it locks in 3rd and 4th above about 55 km/h at light throttle, and lets go when you floor it or brake.',
+      'Real lock-up clutches are applied by oil pressure and controlled by the engine computer through a solenoid, with springs to soak up engine pulses. In this model it’s simply on or off. The 4-speed locks in 3rd and 4th above about 55 km/h at light throttle; the 8-speed locks from 2nd gear at about 20 km/h, because ZF designed it to lock up very early. Both let go when you floor it or brake.',
     ],
   },
   forward: {
@@ -158,29 +158,59 @@ export const parts: Record<PartId, PartEntry> = {
       'The input shaft comes from the converter’s turbine; the output shaft goes back to the propshaft and the wheels. Everything in between decides how fast, and which way, the output turns.',
     ],
     advanced: [
-      'The output shaft carries the input set’s carrier and the reaction set’s ring, so both gearsets can drive the wheels.',
+      'In the 4-speed the output shaft carries the input set’s carrier and the reaction set’s ring, so both gearsets can drive the wheels. In the 8-speed the engine drives gearset 2’s carrier, and gearset 4’s carrier is the output.',
     ],
   },
-  // Draft wording for the 8-speed; written up properly in step 3e.
   eightSpeed: {
     title: 'The ZF 8-speed',
-    simple: ['Eight forward gears from four simple gearsets and five clutches and brakes.'],
+    simple: [
+      'ZF started building the 8HP in 2008. This is the 8HP70 as fitted to the 2013 Ram 1500 with the 5.7 L Hemi: the same recipe as the 1993 truck, a big V8 pickup, 20 years on.',
+      'It gets eight gears from just four simple gearsets and five brakes and clutches. The gears sit closer together than the 4-speed’s, so the engine can stay nearer its best speed. Compare the rpm and fuel at a steady 100 km/h.',
+    ],
+    advanced: [
+      'Ratios run from 4.70 in 1st to 0.67 in 8th, a spread of 7.0 against the 4L60-E’s 4.4. 6th is direct (1.00), and 7th and 8th are overdrives.',
+      'ZF said the first 8HP used about 6% less fuel than its own 6-speed. Here the engine and weight differ too, so the gap you see is 20 years of progress, not gears alone.',
+    ],
   },
   gearsets8: {
     title: 'The four gearsets',
-    simple: ['Four simple planetary gearsets, linked to each other by shafts. Gearset 4 makes 1st gear on its own.'],
+    simple: [
+      'Four simple planetary gearsets in a row, each a sun, planets on a carrier and a ring, like the one in the Sandbox. Shafts join them for good in pairs, so turning one part turns parts of the others too.',
+      'Gearset 4 makes 1st gear on its own: its ring is held and its sun drives, giving 4.70 to 1. The other three fade back in 1st because they carry no load.',
+    ],
+    advanced: [
+      'The links: suns 1 and 2 share a shaft, and so do carrier 1 and ring 4, ring 2 and sun 3, and ring 3 and sun 4. The engine drives carrier 2, and carrier 4 is the output.',
+      'Sun and ring tooth counts are real (48/96, 48/96, 69/111 and 23/85); planet counts assume standard gears. The order along the shaft is chosen to be easy to read, not the real layout.',
+    ],
   },
   brakes8: {
     title: 'Brakes A and B',
-    simple: ['Brakes hold part of a gearset still against the case.'],
+    simple: [
+      'A brake holds part of the gearbox still against the case. Brake A holds the shared sun of gearsets 1 and 2; brake B holds the ring of gearset 1.',
+      'They’re drawn as rings out at the edge, because that’s where they grip the case. Ink means applied.',
+    ],
+    advanced: [
+      'Both are applied in 1st, 2nd and reverse. With its sun and ring held, gearset 1 can’t turn at all, and that holds the ring of gearset 4 still too.',
+    ],
   },
   clutches8: {
     title: 'Clutches C, D and E',
-    simple: ['Clutches join two shafts so they turn together.'],
+    simple: [
+      'A clutch joins two shafts so they turn together. C joins the input to the sun of gearset 4; D joins gearset 3’s carrier to the output; E joins gearset 3’s sun to its ring, locking that set solid.',
+      '6th gear uses all three and no brakes, so everything turns together at engine speed: a 1 to 1 direct drive.',
+    ],
+    advanced: ['They’re multi-plate clutches, squeezed together by oil pressure, like the 4-speed’s.'],
   },
   threeElements: {
     title: 'Three in every gear',
-    simple: ['In every gear exactly three of the five clutches and brakes are applied.'],
+    simple: [
+      'In every gear exactly three of the five brakes and clutches are applied. Count the ink tags.',
+      'Each one-gear shift swaps just one of them: one lets go as another applies. With so little changing at once, shifts can be quick and smooth.',
+    ],
+    advanced: [
+      'Going up: 1→2 swaps C for E, 2→3 A for C, 3→4 C for D, 4→5 E for C, 5→6 B for E, 6→7 E for A and 7→8 C for E.',
+      'A kickdown can jump several gears at once: floor it from a 100 km/h cruise and it drops from 8th straight to 4th.',
+    ],
   },
 }
 
@@ -215,6 +245,7 @@ export const eightSpeedParts: PartId[] = [
   'shafts',
 ]
 
+/** "Things to try" on the 4-speed. */
 export const thingsToTry: string[] = [
   'Keep the brake on and floor the throttle. That’s a stall test: watch the oil churn and the heat climb.',
   'Brake off and a gentle throttle (about 25%). Watch the clutches and band swap over at each shift.',
@@ -223,6 +254,17 @@ export const thingsToTry: string[] = [
   'Hold a steady 100 km/h and read the fuel: about 17 US mpg, close to the real truck. Then try 60 and 120 km/h.',
   'Floor it from a standstill. It holds each gear longer and never takes 4th at full throttle, just like the real 4L60-E.',
   'Stop, then pick R. The reverse input and lo/reverse clutches take over, and the reaction set does the work.',
+  'Click any part to find out what it does.',
+]
+
+/** "Things to try" on the 8-speed. */
+export const eightSpeedThingsToTry: string[] = [
+  'Brake off and a gentle throttle (about 25%). Count the shifts all the way up to 8th, and the three ink tags in every gear.',
+  'Watch the lock-up clutch apply at about 20 km/h, far earlier than the 4-speed’s 55.',
+  'Hold a steady 100 km/h: about 1,400 rpm in 8th and 21 US mpg. Then try the same on the 4-speed.',
+  'From that cruise, floor it. It kicks straight down from 8th to 4th.',
+  'Look at 1st gear: only gearset 4 is lit, because it makes 1st on its own.',
+  'Keep the brake on and floor it for a stall test, then compare the stall speed with the 4-speed.',
   'Click any part to find out what it does.',
 ]
 

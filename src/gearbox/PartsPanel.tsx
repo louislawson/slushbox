@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { representativeNote } from '../content/gearbox'
-import { panelText, parts, thingsToTry } from '../content/parts'
+import { panelText, parts } from '../content/parts'
 import type { PartId } from '../content/parts'
 import styles from './Gearbox.module.css'
 
@@ -12,11 +11,13 @@ import styles from './Gearbox.module.css'
  */
 export function PartsPanel(props: {
   partIds: readonly PartId[]
+  thingsToTry: readonly string[]
+  note: string
   selected: PartId | null
   onSelect: (id: PartId | null) => void
   onClose: () => void
 }) {
-  const { partIds, selected, onSelect, onClose } = props
+  const { partIds, thingsToTry, note, selected, onSelect, onClose } = props
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Move focus to the new heading so keyboard and screen-reader users land on the content.
@@ -84,7 +85,7 @@ export function PartsPanel(props: {
           </ul>
         </>
       )}
-      <p className={styles.panelNote}>{representativeNote}</p>
+      <p className={styles.panelNote}>{note}</p>
     </aside>
   )
 }

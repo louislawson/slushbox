@@ -151,6 +151,7 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **6. Focus and phone polish → v1.4** ✅ | Click a part and the camera glides to it; a readout pill and four phone fixes found by playing at 375 px | Every part can be focused on both gearboxes, and the phone problems are gone. Release v1.4.0 |
 | **7. ZF 6-speed → v1.5** ✅ | A third gearbox: the ZF 6HP26 in a 2005 BMW 545i, with its Lepelletier gear train and a real Ravigneaux in 3D | The Lepelletier idea can be found by playing. Release v1.5.0 |
 | **8. Units → v1.6** ✅ | A Metric · UK · US setting for the live readouts (speed, fuel, power), defaulting from the browser's language | Every live number follows the setting on all three gearboxes. Release v1.6.0 |
+| **9. TH350 → v1.7** | A fourth gearbox: the 3-speed TH350 in a 1973 Chevrolet C10, with its Simpson gearset and no lock-up clutch; a gearbox dropdown in the top bar | The Simpson idea can be found by playing; every gearbox reachable on a phone. Release v1.7.0 |
 
 v1 was released on 28 November 2026, and v1.1 to v1.6 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
@@ -376,6 +377,42 @@ v1 was released on 28 November 2026, and v1.1 to v1.6 on 29 November 2026, at [s
 
 **Changed in build.** The formatting lives in one small module (`src/units.ts`) with its own tests; the setting is held once at the top of the app, so it survives switching gearbox. Oil heating shows in hp too, rounded to whole numbers, so it reads "0 hp" when locked up.
 
+### Phase 9: The TH350 → v1.7
+
+**The idea.** The oldest gearbox, and the 1993 truck's grandfather: a 3-speed GM Turbo-Hydramatic 350 in a 1973 Chevrolet C10 with the 350 cubic-inch (5.7 L) V8. Its Simpson gearset is the classic automatic layout of the 1960s to 80s (TH350, TH400, TorqueFlite, Ford C4 and C6): two identical simple gearsets sharing one sun. No lock-up clutch and only three gears, so the trucks now run 1973 → 1993 → 2013 and you can watch what changed. Released on its own as v1.7.0.
+
+**What the sources say**
+
+| Fact | Value | Label |
+|---|---|---|
+| Ratios | 2.52 / 1.52 / 1.00 forward | [P] |
+| Reverse | Quoted as 1.93, 1.94 or 2.07; the tooth counts give 1.94, which we use | [D] |
+| Tooth counts | Suns 34, rings 66, in both sets; they reproduce every forward ratio | [V] |
+| Hardware | Forward, direct and intermediate clutches; intermediate one-way sprag; intermediate overrun band; low and reverse clutch; low roller clutch (confirmed from public sources in 9a) | [P] |
+| Engine braking | In D only 3rd: 1st freewheels on the low roller, 2nd on the intermediate sprag. 2 applies the overrun band; 1 applies the low and reverse clutch | [P] |
+| Truck | 1973 C10 with the 350 V8: rated output, weight and axle ratio sourced in 9a | [P] |
+
+**Decisions**
+
+| Area | Decision |
+|---|---|
+| Truck | 1973 Chevrolet C10, 350 V8, TH350. Drag the same as the other trucks; shift points hand-picked like the 8HP's [A] |
+| Fuel | No official EPA figure exists for 1973, so tuned to a representative period figure of about 12–13 US mpg at a steady 100 km/h [A]. The fuel note says there's no official rating |
+| Lock-up | None. For this truck the Lock-up control, the 3D lock-up plate and "Lock-up won't apply" in Break something simply don't appear; the text explains that the converter always slips |
+| Lever | P R N D 2 1, using the 4-speed's existing lever-position and freewheel machinery (data tables only) |
+| 3D | Existing parts only: two gearset copies (34/66 with 16-tooth planets fits exactly) with their suns on one drum; clutch packs for the forward, direct, intermediate and low/reverse clutches; the band part for the overrun band; single plates for the sprag and the low roller. One finish-review round |
+| Navigation | The three gearbox links become one native dropdown in the top bar, in the house dropdown style, listing "3-speed (1973)" to "8-speed (2013)" in date order, with a visually hidden "Gearbox" label, next to Sandbox and Sound. Addresses stay as they are, plus `#3speed`; the 4-speed stays the default |
+| Text | Five entries: the TH350 (the 1973 C10, the Simpson idea, three gears, no lock-up), the Simpson gearset, forward and direct clutches, the intermediate clutch with its sprag and the overrun band, the low and reverse clutch with the low roller. Converter entries reused, not the lock-up one. About six tips: count three shifts, 3rd locks the gearset at 1:1, lift off in D then try 2 and 1, 100 km/h against the 1993 truck, a stall test, click any part |
+| Not in Phase 9 | A new 3D part, a gearbox picker inside the scene, a made-up official fuel rating, a greyed-out lock-up control |
+
+**Steps** (commit approval in between)
+
+| Step | What | Done when |
+|---|---|---|
+| **9a. Data and truck** | TH350 transmission data; the 1973 C10's settings with sourced engine figures; no lock-up; ranges 2 and 1; data docs | Tests: the forward ratios and reverse 1.94; it shifts 1 to 3; it freewheels when lifting off in D 1st and engine-brakes in 1; it never locks up; 100 km/h fuel in the representative range |
+| **9b. 3-speed scene** | The Simpson gearset, clutches, band, sprag and roller, tags, focus; one finish-review round | All three gears and reverse show the right parts applied and turning; readable on a phone |
+| **9c. Dropdown, text, release** | The top-bar gearbox dropdown and `#3speed`, the five entries, tips, notes, docs | The Simpson idea can be found by playing and every gearbox is reachable from the dropdown on a phone. Release v1.7.0 |
+
 ### Later (no order yet)
 Nothing queued. New ideas start here and are judged against "educational yet fun" before they get a phase.
 
@@ -404,6 +441,7 @@ Parked: camera presets, clutch-to-clutch shift dynamics, particle fluid, lever d
 - Converter definitions (TR, K-factor, coupling point, efficiency): US patent 9879769, https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9879769 · SAE J643 Hydrodynamic Drive Test Code, https://saemobilus.sae.org/content/j643_201812 · EPA 40 CFR 1037.570 converter mapping, https://www.law.cornell.edu/cfr/text/40/1037.570
 - ZF 6HP26: gear train, clutch application, lock-up: Automatic Transmission Service Group (ATSG), *ZF6HP26 Technical Service Information* (© ATSG 2008). Only facts are used; no drawings or text are reproduced. Ratios and tooth counts: https://en.wikipedia.org/wiki/ZF_6HP_transmission · https://en.wikipedia.org/wiki/Lepelletier_gear_mechanism
 - 2005 BMW 545i: BMW Group press technical data, https://www.press.bmwgroup.com/africa-dom-easteurope/article/attachment/T0050535EN/74395 · BMW E60 driveline training, https://archive.org/download/BMWTechnicalTrainingDocuments/ST046%20E60%20Complete%20Vehicle/04_E60%20Driveline.pdf
+- GM TH350 and the Simpson gearset: https://en.wikipedia.org/wiki/Simpson_planetary_gearset · https://ateupwithmotor.com/terms-technology-definitions/simpson-gearset/view-all/ · https://www.dieselhub.com/transmission/th350.html · https://gearstar.com/blog/an-overview-of-the-gm-turbo-350-performance-transmission
 - Converter faults and the stall test: Chrysler TorqueFlite A727/A904 diagnosis guide, https://www.scribd.com/document/457579700/TORGUEFLIGHT-A727-A904-2-pdf · Ford stall-test troubleshooting, https://www.manualslib.com/manual/1187502/Ford-Corsar.html?page=526 · Toyota Camry stall test, https://www.manualslib.com/manual/1584684/Toyota-Camry.html?page=131
 - Converter components / lock-up: https://en.wikipedia.org/wiki/Torque_converter · Schaeffler symposium paper, https://www.schaeffler.com/remotemedien/media/_shared_media/08_media_library/01_publications/schaeffler_2/symposia_1/downloads_11/5_Torque_Converter_1.pdf · https://www.aa1car.com/library/torque_converters.htm
 - Lever analogy (parked): Benford & Leising, SAE 810102, https://saemobilus.sae.org/content/810102 · ASEE teaching paper, https://peer.asee.org/using-lever-analogy-diagrams-in-teaching-compound-planetary-gear-trains.pdf

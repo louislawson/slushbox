@@ -1,5 +1,5 @@
 import { converterState } from './converter'
-import type { ConverterState } from './converter'
+import type { ConverterParams, ConverterState } from './converter'
 import { solveSpeeds } from './solver'
 import { forwardGears, ratioOf } from './truck'
 import type { ShiftChart, Truck } from './truck'
@@ -20,6 +20,8 @@ export type Selector = 'P' | 'R' | 'N' | 'D'
 /** Forward gear number, 1 upwards. */
 export type Gear = number
 export type LockupMode = 'auto' | 'on' | 'off'
+/** A broken converter part to explore (docs/PLAN.md Phase 4). */
+export type ConverterFault = 'none' | 'statorFreewheel' | 'lockupDead'
 export type Phase = 'Idle' | 'Stall' | 'Pulling away' | 'Coupling' | 'Locked'
 
 export interface DriveInputs {
@@ -29,6 +31,8 @@ export interface DriveInputs {
   brake: number
   selector: Selector
   lockup: LockupMode
+  /** Defaults to 'none'. */
+  fault?: ConverterFault
 }
 
 export interface DriveState {
@@ -79,6 +83,20 @@ const FUEL_PER_DISTANCE_KMH = 5
 const G = 9.81
 const AIR = 1.2
 const SHIFT_DWELL = 0.8
+
+/**
+ * A freewheeling stator can't turn the oil round, so there's no torque
+ * multiplication, and the converter acts as a plain fluid coupling that
+ * grips harder at stall: real stall tests read about 350–500 rpm low.
+ * Scaling the K-factor gives that drop (representative).
+ */
+const FREEWHEEL_K_SCALE = 0.8
+
+/** The converter as it behaves with the given fault. */
+function converterFor(p: Truck, fault: ConverterFault = 'none'): ConverterParams {
+  if (fault !== 'statorFreewheel') return p.converter
+  return { ...p.converter, stallTorqueRatio: 1, kFactor: p.converter.kFactor * FREEWHEEL_K_SCALE }
+}
 
 /** Above this speed (m/s, about 5 km/h) the gearbox won't go into Reverse or Park. */
 const REVERSE_PARK_LIMIT = 1.5
@@ -168,7 +186,7 @@ function physicsStep(s: DriveState, inp: DriveInputs, dt: number, p: Truck): Dri
 
   if (s.selector === 'P' || s.selector === 'N') {
     // Gearbox input is free: the turbine just spins up with the engine.
-    const conv = converterState(engineRpm, turbineRpm, p.converter)
+    const conv = converterState(engineRpm, turbineRpm, converterFor(p, inp.fault))
     const we = engineRpm * RPM_TO_RAD + ((engineTorque(engineRpm, inp.throttle, p) - conv.pumpTorque) / p.engineInertia) * dt
     const wt = turbineRpm * RPM_TO_RAD + ((conv.turbineTorque - (0.5 + 0.002 * turbineRpm)) / p.turbineInertia) * dt
     engineRpm = Math.max(0, we / RPM_TO_RAD)
@@ -189,7 +207,7 @@ function physicsStep(s: DriveState, inp: DriveInputs, dt: number, p: Truck): Dri
 
   // Converter slipping: engine and car are linked only through the oil.
   turbineRpm = (speed / p.wheelRadiusM) * (gr / RPM_TO_RAD)
-  const conv = converterState(engineRpm, turbineRpm, p.converter)
+  const conv = converterState(engineRpm, turbineRpm, converterFor(p, inp.fault))
   const we = engineRpm * RPM_TO_RAD + ((engineTorque(engineRpm, inp.throttle, p) - conv.pumpTorque) / p.engineInertia) * dt
   engineRpm = Math.max(0, we / RPM_TO_RAD)
   const drive = clamp((conv.turbineTorque * gr * p.driveEfficiency) / p.wheelRadiusM, traction)
@@ -249,7 +267,7 @@ function lockupLogic(s: DriveState, inp: DriveInputs, p: Truck): DriveState {
   const driving = s.selector === 'D' || s.selector === 'R'
   const kmh = Math.abs(s.speed) * 3.6
   let want = s.lockupEngaged
-  if (!driving || inp.lockup === 'off') want = false
+  if (!driving || inp.lockup === 'off' || inp.fault === 'lockupDead') want = false
   else if (inp.lockup === 'on') want = true
   else if (!s.lockupEngaged) {
     const sr = s.engineRpm > 0 ? s.turbineRpm / s.engineRpm : 0
@@ -294,7 +312,9 @@ export function readout(s: DriveState, inp: DriveInputs, p: Truck = c1500): Driv
   const locked = s.lockupEngaged
   const conv: ConverterState = locked
     ? { speedRatio: 1, torqueRatio: 1, pumpTorque: 0, turbineTorque: 0, efficiency: 1, statorLocked: false }
-    : converterState(s.engineRpm, s.turbineRpm, p.converter)
+    : converterState(s.engineRpm, s.turbineRpm, converterFor(p, inp.fault))
+  // A freewheeling stator spins along with the oil instead of holding.
+  if (inp.fault === 'statorFreewheel') conv.statorLocked = false
   const heatKw = locked
     ? 0
     : Math.max(0, (conv.pumpTorque * s.engineRpm - conv.turbineTorque * Math.max(0, s.turbineRpm)) * RPM_TO_RAD) / 1000
@@ -303,7 +323,7 @@ export function readout(s: DriveState, inp: DriveInputs, p: Truck = c1500): Driv
   if (locked) phase = 'Locked'
   else if (inp.throttle < 0.05 && s.engineRpm < 900) phase = 'Idle'
   else if ((selector === 'D' || selector === 'R') && conv.speedRatio < 0.1) phase = 'Stall'
-  else if (conv.statorLocked) phase = 'Pulling away'
+  else if (conv.speedRatio < p.converter.couplingSpeedRatio) phase = 'Pulling away'
   else phase = 'Coupling'
 
   const box = p.transmission

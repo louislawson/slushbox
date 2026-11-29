@@ -266,3 +266,35 @@ describe('2013 Ram 1500 (Hemi, ZF 8HP70; shift chart and fuel representative)', 
     expect(state.lockupEngaged).toBe(true)
   })
 })
+
+describe('converter faults (Phase 4; representative)', () => {
+  /** Seconds from rest to 100 km/h at full throttle. */
+  function zeroToHundred(fault: DriveInputs['fault']) {
+    let s = initialState()
+    let t = 0
+    while (s.speed * 3.6 < 100 && t < 60) {
+      s = simulate(s, inputs({ throttle: 1, fault }), 1 / 60)
+      t += 1 / 60
+    }
+    return t
+  }
+
+  it('a freewheeling stator stalls 300–500 rpm low, gives no multiplication and pulls away slower', () => {
+    const healthy = inputs({ brake: 1, throttle: 1 })
+    const broken = inputs({ brake: 1, throttle: 1, fault: 'statorFreewheel' })
+    const good = run(4, healthy).final
+    const bad = run(4, broken).final
+    const drop = good.engineRpm - bad.engineRpm
+    expect(drop).toBeGreaterThan(300)
+    expect(drop).toBeLessThan(500)
+    const r = readout(bad, broken)
+    expect(r.converter.torqueRatio).toBeCloseTo(1, 6)
+    expect(r.converter.statorLocked).toBe(false) // the stator spins with the oil
+    expect(zeroToHundred('statorFreewheel')).toBeGreaterThan(zeroToHundred('none') + 0.5)
+  })
+
+  it('with lock-up broken it never locks, even with Lock-up set to On', () => {
+    const { history } = run(60, inputs({ throttle: 0.25, lockup: 'on', fault: 'lockupDead' }))
+    expect(history.some((s) => s.lockupEngaged)).toBe(false)
+  })
+})

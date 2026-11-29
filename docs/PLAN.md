@@ -147,6 +147,7 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **2. Gearbox → v1** ✅ | Full 4L60-E scene: converter with arrow flow, spread-out gearsets, P R N D, instant shifts, crude vehicle, lock-up, stall test, engine hum, readouts, "Things to try", ~15 explanations | All four learning goals can be met by playing. Public release |
 | **3. ZF 8HP → v1.1** ✅ | A 2013 truck (5.7 L Hemi, Ram 1500, ZF 8HP70) beside the 1993 one, a fuel readout on both, and a 4-speed / 8-speed switch in the top bar | Learning goal 5 can be met by playing. Release v1.1.0 |
 | **4. Break it → v1.2** ✅ | Two converter faults (stator freewheels, lock-up won't apply) chosen from Things to try, on both trucks | Both faults can be found by playing. Release v1.2.0 |
+| **5. Manual ranges → v1.3** | Engine braking through a coasting converter, one-way clutches that freewheel, and P R N D 3 2 1 on the 4-speed (the 8-speed always engine-brakes) | Engine braking and freewheeling can both be found by playing. Release v1.3.0 |
 
 v1 was released on 28 November 2026, and v1.1 and v1.2 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
@@ -219,8 +220,47 @@ v1 was released on 28 November 2026, and v1.1 and v1.2 on 29 November 2026, at [
 
 **Changed in build.** A freewheeling stator barely slows the 8-speed's pull-away: at full throttle the tyres limit it, and its short 1st gear and early lock-up hardly lean on the converter. So its fault text and tip point to the stall test (about 500 rpm low) rather than promising a sluggish launch, which turned into a lesson of its own. The stall converter line gets the honest wording too, not just pulling away.
 
+### Phase 5: Manual ranges and engine braking → v1.3
+
+**The idea.** Lift off the throttle and the wheels try to turn the engine, which slows the truck: engine braking. The 4L60-E only allows it in some gears, because its one-way clutches let the wheels run free, and that's why the lever has 3, 2 and 1. The 8-speed has no one-way clutches, so it engine-brakes in every gear. The contrast between the two trucks is the lesson. Released on its own as v1.3.0.
+
+**What the chart says (4L60-E, ATSG application chart, TRANSMISSION_DATA.md section 2) [P]**
+
+| Lever | Gears | Engine braking | Why |
+|---|---|---|---|
+| D | 1–4 | 4th only | In 1st–3rd the forward sprag overruns and the lo/roller freewheels, so the truck coasts |
+| 3 (the chart's D3) | 1–3 | 2nd and 3rd | The overrun clutch applies and bypasses the sprag; 1st still freewheels on the lo/roller |
+| 2 | 2 only | 2nd | Starts in 2nd (1st is blocked electronically): the classic "slippery road" setting |
+| 1 | 1 | 1st | The lo/rev clutch applies too, holding the reaction carrier both ways. The chart holds 2nd above about 50 km/h; here the existing over-rev guard does that job, holding 2nd until about 60 km/h [A] |
+
+**How it's modelled**
+1. **Coasting through the converter:** when the turbine runs faster than the engine, the converter passes torque backwards like a plain fluid coupling [A]. The engine's existing friction does the braking. With lock-up applied this already works.
+2. **Freewheeling:** each gearbox's settings list which gears engine-brake in each lever position (data, from the chart). Lifting off in a gear that can't engine-brake cuts the wheels off from the engine, and the truck just coasts.
+3. **Exact 3D speeds while freewheeling:** the solver gets a small option to take the output speed as well as the input speed, so with a one-way clutch overrunning the parts still turn at their true speeds (the engine drops to idle while the wheels roll on).
+
+**Decisions**
+
+| Area | Decision |
+|---|---|
+| 4-speed lever | P R N D 3 2 1: the segmented control with three more segments. "3" is the chart's D3. 3, 2 and 1 can be picked at any speed; the over-rev guard decides when the lower gear comes in (1 at 80 km/h holds 3rd, then 2nd, then 1st as you slow) |
+| 8-speed lever | Stays P R N D. It always engine-brakes, and its overview says why |
+| Overrun clutch | Drawn: one small plate pack beside the forward clutch, reusing the clutch-pack part, with its own click-to-explain entry |
+| Readout card | One new converter state, Coasting, with one of two lines: "The wheels are turning the engine: engine braking." or "A one-way clutch lets the wheels run free: no engine braking." |
+| 3D tags | No "freewheeling" tag: the forward sprag is merged into the forward clutch in the model, so a tag would sometimes point at the wrong part. The card line is exact |
+| Tips | One per gearbox. 4-speed: lift off at 30 km/h in D, then try it in 1. 8-speed: lift off at 30 km/h and it slows, because it has no one-way clutches |
+| Text | A new overrun-clutch entry; fix the lo/reverse entry (it says manual 1st "isn't in this version"); one freewheeling sentence each on the lo/roller and forward-clutch entries; one line in the 8-speed overview. Nothing else rewritten |
+| Hills | None. On flat ground the revs and how fast the truck slows show the difference clearly enough |
+| Not in Phase 5 | Manual gear buttons on the 8-speed, a separate 50 km/h rule for 1, a freewheeling tag, fuel cut-off when coasting, a downhill slope, letting the 8HP freewheel when coasting |
+
+**Steps** (commit approval in between)
+
+| Step | What | Done when |
+|---|---|---|
+| **5a. Coasting and freewheeling** | The converter working backwards, the engine-braking table per gearbox, lever positions 3 2 1 for the 4-speed, starting in 2nd in 2, the solver's known-output option | Tests: D 1st lift-off coasts with the engine near idle; manual 1 lift-off keeps the revs up and slows faster; D 4th and 3rd-in-3 engine-brake; 2 pulls away in 2nd; the 8-speed engine-brakes in 1st. Every existing test still passes |
+| **5b. Lever, 3D, text, release** | The 3 2 1 segments, the overrun clutch in 3D, the Coasting state on the card, the text and tips above, docs | Engine braking and freewheeling can both be found by playing. Release v1.3.0 |
+
 ### Later (no order yet)
-Manual ranges (3, 2, 1) with coasting and engine braking · camera presets and click-to-focus · phone polish.
+Camera presets and click-to-focus · phone polish.
 
 Parked: clutch-to-clutch shift dynamics, particle fluid, lever diagram (Advanced), guided tours, missions, cookieless analytics, slipping gearbox clutches, a seized-stator fault. Each costs a lot for what it would teach, or "Things to try" already covers it. Power-flow chevrons are parked too: the 8-speed scene doesn't draw the drums that carry power between its gearsets, so there's no honest path for them, and load dimming already does most of the teaching.
 

@@ -148,6 +148,7 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **3. ZF 8HP → v1.1** ✅ | A 2013 truck (5.7 L Hemi, Ram 1500, ZF 8HP70) beside the 1993 one, a fuel readout on both, and a 4-speed / 8-speed switch in the top bar | Learning goal 5 can be met by playing. Release v1.1.0 |
 | **4. Break it → v1.2** ✅ | Two converter faults (stator freewheels, lock-up won't apply) chosen from Things to try, on both trucks | Both faults can be found by playing. Release v1.2.0 |
 | **5. Manual ranges → v1.3** ✅ | Engine braking through a coasting converter, one-way clutches that freewheel, and P R N D 3 2 1 on the 4-speed (the 8-speed always engine-brakes) | Engine braking and freewheeling can both be found by playing. Release v1.3.0 |
+| **6. Focus and phone polish → v1.4** | Click a part and the camera glides to it; a readout pill and four phone fixes found by playing at 375 px | Every part can be focused on both gearboxes, and the phone problems are gone. Release v1.4.0 |
 
 v1 was released on 28 November 2026, and v1.1, v1.2 and v1.3 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
@@ -261,10 +262,40 @@ v1 was released on 28 November 2026, and v1.1, v1.2 and v1.3 on 29 November 2026
 
 **Changed in build.** Lifting off from a locked-up cruise in a freewheeling gear first made the lock-up clutch fight the freewheel, and an upshift while coasting tripped the solver; both are fixed and tested. While freewheeling in 2nd or 3rd the forward clutch shows as released, because the model merges it with its sprag (the card's Coasting line says what's really happening). In 3, 2 and 1 the gear card shows the lever position first, e.g. "1 · 2" while 1 holds 2nd at speed.
 
-### Later (no order yet)
-Camera presets and click-to-focus · phone polish.
+### Phase 6: Click-to-focus and phone polish → v1.4
 
-Parked: clutch-to-clutch shift dynamics, particle fluid, lever diagram (Advanced), guided tours, missions, cookieless analytics, slipping gearbox clutches, a seized-stator fault. Each costs a lot for what it would teach, or "Things to try" already covers it. Power-flow chevrons are parked too: the 8-speed scene doesn't draw the drums that carry power between its gearsets, so there's no honest path for them, and load dimming already does most of the teaching.
+**The idea.** Two small finishing touches. Clicking a part glides the camera to it, which helps most where parts are tiny (the 8-speed's clutches, anything on a phone). And four phone problems found by playing at 375 px get fixed. Released on its own as v1.4.0.
+
+**What the phone survey found (375 × 812)**
+1. On a phone the readout card sits below the controls, so with your thumb on the throttle the gear, rpm and speed are off-screen.
+2. Switching scene keeps the old scroll position: the next scene can open halfway down, with its 3D view off-screen.
+3. For a moment at load a tag sits in the top-left corner, before its first position is worked out.
+4. The gearbox fills only the lower middle of its stage, with empty space above.
+
+**Decisions**
+
+| Area | Decision |
+|---|---|
+| Click-to-focus | Both gearboxes, not the Sandbox. Clicking a part, or picking it from the parts list, glides the camera to it over about half a second: aimed at the part's existing tag point, moved in to about 60% of the distance, keeping the current angle. One zoom for every part; grouped entries aim at the middle of the group |
+| Coming back | Closing the panel or pressing Reset view glides back to the normal view. You can still orbit while zoomed in |
+| Reduced motion | The camera jumps instead of gliding |
+| Overview entries | Entries with no single part (the 8-speed overview, "Three in every gear") leave the camera where it is |
+| Phones and focus | Tapping a part still scrolls down to its text, as today; the glide happens and you see it when you scroll back up |
+| Readout pill | Phones only (up to 860 px): a small pill top-left of the 3D view with gear, rpm and speed, e.g. "D · 3 · 1,620 rpm · 54 km/h". Coasting, faults, oil heat and fuel stay in the full card below |
+| Small fixes | Each scene opens at the top of the page; tags stay hidden until placed; tighter phone camera framing on both gearboxes |
+| Not in Phase 6 | A camera-presets menu, focus on the Sandbox, per-part zoom levels, focus that follows moving parts, more in the pill, a phone layout redesign, swipe gestures |
+
+**Steps** (commit approval in between)
+
+| Step | What | Done when |
+|---|---|---|
+| **6a. Click-to-focus** | Camera glide to the selected part, back on close or Reset view, a jump with reduced motion | Every part on both gearboxes centres and moves in, from a click or from the list; closing the panel returns |
+| **6b. Phone polish, release** | Readout pill, scroll to top on switch, no stray tags, tighter framing, docs | All four problems are gone at 375 px on both gearboxes. Release v1.4.0 |
+
+### Later (no order yet)
+Nothing queued. New ideas start here and are judged against "educational yet fun" before they get a phase.
+
+Parked: camera presets, clutch-to-clutch shift dynamics, particle fluid, lever diagram (Advanced), guided tours, missions, cookieless analytics, slipping gearbox clutches, a seized-stator fault. Each costs a lot for what it would teach, or "Things to try" already covers it. Power-flow chevrons are parked too: the 8-speed scene doesn't draw the drums that carry power between its gearsets, so there's no honest path for them, and load dimming already does most of the teaching.
 
 ---
 

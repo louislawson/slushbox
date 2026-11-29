@@ -13,6 +13,8 @@ import type { OrbitControlsHandle } from '../three/orbitControls'
 import { Segmented } from '../ui/Segmented'
 import styles from './Gearbox.module.css'
 import { PartsPanel } from './PartsPanel'
+import { formatFuel, formatFuelRate, formatOfficialMpg, formatPower, formatSpeed } from '../units'
+import type { Units } from '../units'
 import { useDriveSim } from './useDriveSim'
 import type { GearboxView } from './views'
 
@@ -22,7 +24,7 @@ const rpm = (n: number) => Math.round(n).toLocaleString('en-GB')
 const PANEL_WIDTH_PX = 352
 
 /** A gearbox screen (4-speed or 8-speed): the 3D gearbox, the gear card and the control cluster. */
-export function Gearbox({ view }: { view: GearboxView }) {
+export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Units; onUnits: (units: Units) => void }) {
   const [inputs, setInputs] = useState<DriveInputs>({ throttle: 0, brake: 1, selector: 'D', lockup: 'auto', fault: 'none' })
   const { state, readout } = useDriveSim(inputs, view.truck)
   const { Scene } = view
@@ -122,7 +124,7 @@ export function Gearbox({ view }: { view: GearboxView }) {
           />
           {/* Phones only: the card sits below the controls there, so keep the key numbers in view. */}
           <p className={styles.miniReadout} aria-hidden="true">
-            {gearText(readout, inputs)} · {rpm(readout.engineRpm)} rpm · {Math.abs(readout.speedKmh).toFixed(0)} km/h
+            {gearText(readout, inputs)} · {rpm(readout.engineRpm)} rpm · {formatSpeed(readout.speedKmh, units)}
           </p>
           <button type="button" className={styles.resetView} onClick={resetView}>
             {controlText.resetView}
@@ -141,6 +143,8 @@ export function Gearbox({ view }: { view: GearboxView }) {
             partIds={view.partIds}
             thingsToTry={view.thingsToTry}
             note={view.note}
+            units={units}
+            onUnits={onUnits}
             fault={inputs.fault ?? 'none'}
             onFault={(fault) => set({ fault })}
             selected={selected}
@@ -148,7 +152,7 @@ export function Gearbox({ view }: { view: GearboxView }) {
             onClose={closePanel}
           />
         )}
-        <GearCard view={view} readout={readout} inputs={inputs} onLockup={(lockup) => set({ lockup })} onFix={() => set({ fault: 'none' })} />
+        <GearCard view={view} units={units} readout={readout} inputs={inputs} onLockup={(lockup) => set({ lockup })} onFix={() => set({ fault: 'none' })} />
       </section>
 
       <div className={styles.cluster}>
@@ -201,12 +205,13 @@ function gearText(r: DriveReadout, inputs: DriveInputs): string {
 
 function GearCard(props: {
   view: GearboxView
+  units: Units
   readout: DriveReadout
   inputs: DriveInputs
   onLockup: (mode: LockupMode) => void
   onFix: () => void
 }) {
-  const { view, readout: r, inputs } = props
+  const { view, units, readout: r, inputs } = props
   const fault: ConverterFault = inputs.fault ?? 'none'
   const freewheeling = fault === 'statorFreewheel' && (r.phase === 'Stall' || r.phase === 'Pulling away')
   const gear = gearText(r, inputs)
@@ -230,7 +235,7 @@ function GearCard(props: {
         </p>
       )}
       <p className={styles.figures}>
-        {rpm(r.engineRpm)} rpm · {Math.abs(r.speedKmh).toFixed(0)} km/h ({Math.abs(r.speedMph).toFixed(0)} mph)
+        {rpm(r.engineRpm)} rpm · {formatSpeed(r.speedKmh, units)}
       </p>
       <p className={styles.phase}>
         <span className={styles.phaseName}>
@@ -241,10 +246,10 @@ function GearCard(props: {
         </span>
       </p>
       <p>
-        {cardText.heat}: <strong>{r.heatKw.toFixed(1)} kW</strong>
+        {cardText.heat}: <strong>{formatPower(r.heatKw, units)}</strong>
       </p>
       <p className={styles.fuel}>
-        {cardText.fuel}: <strong>{cardText.fuelValue(r.fuelL100km, r.fuelMpgUs, r.fuelLph)}</strong>
+        {cardText.fuel}: <strong>{formatFuel(r.fuelL100km, r.fuelLph, units)}</strong>
       </p>
       <Segmented
         name="lockup"
@@ -267,11 +272,11 @@ function GearCard(props: {
           <dt>{cardText.advanced.output}</dt>
           <dd>{rpm(r.outputRpm)} rpm</dd>
           <dt>{cardText.advanced.engine}</dt>
-          <dd>{r.engineKw.toFixed(1)} kW</dd>
+          <dd>{formatPower(r.engineKw, units)}</dd>
           <dt>{cardText.advanced.fuelRate}</dt>
-          <dd>{r.fuelLph.toFixed(1)} L/h</dd>
+          <dd>{formatFuelRate(r.fuelLph, units)}</dd>
         </dl>
-        <p className={styles.advancedNote}>{cardText.fuelNote(view.epaHighwayMpg)}</p>
+        <p className={styles.advancedNote}>{cardText.fuelNote(formatOfficialMpg(view.epaHighwayMpg, units))}</p>
       </details>
       <p className={styles.cardNote}>{view.note}</p>
     </div>

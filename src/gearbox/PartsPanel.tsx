@@ -1,11 +1,14 @@
 import { useEffect, useRef } from 'react'
-import { faultText } from '../content/gearbox'
+import { faultText, unitsText } from '../content/gearbox'
 import { panelText, parts } from '../content/parts'
 import type { ConverterFault } from '../sim/drivetrain'
+import { Segmented } from '../ui/Segmented'
+import type { Units } from '../units'
 import type { PartId } from '../content/parts'
 import styles from './Gearbox.module.css'
 
 const FAULTS: ConverterFault[] = ['none', 'statorFreewheel', 'lockupDead']
+const UNITS: Units[] = ['metric', 'uk', 'us']
 
 /**
  * The right-hand panel. With a part selected it explains that part (plain
@@ -17,13 +20,15 @@ export function PartsPanel(props: {
   partIds: readonly PartId[]
   thingsToTry: readonly string[]
   note: string
+  units: Units
+  onUnits: (units: Units) => void
   fault: ConverterFault
   onFault: (fault: ConverterFault) => void
   selected: PartId | null
   onSelect: (id: PartId | null) => void
   onClose: () => void
 }) {
-  const { partIds, thingsToTry, note, fault, onFault, selected, onSelect, onClose } = props
+  const { partIds, thingsToTry, note, units, onUnits, fault, onFault, selected, onSelect, onClose } = props
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Move focus to the new heading so keyboard and screen-reader users land on the content.
@@ -74,6 +79,15 @@ export function PartsPanel(props: {
           <h2 className={styles.panelTitle} ref={headingRef} tabIndex={-1}>
             {panelText.tipsTitle}
           </h2>
+          <div className={styles.units}>
+            <Segmented
+              name="units"
+              label={unitsText.label}
+              options={UNITS.map((u) => ({ value: u, label: unitsText.options[u] }))}
+              value={units}
+              onChange={onUnits}
+            />
+          </div>
           <label className={styles.breakIt}>
             <span>{faultText.label}</span>
             <select value={fault} onChange={(e) => onFault(e.target.value as ConverterFault)}>

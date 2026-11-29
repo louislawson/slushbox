@@ -72,9 +72,6 @@ export const cardText = {
   converter: 'Converter',
   heat: 'Oil heating',
   fuel: 'Fuel',
-  /** Fuel per distance while moving, per hour when standing still. */
-  fuelValue: (l100km: number | null, mpgUs: number | null, lph: number) =>
-    l100km !== null && mpgUs !== null ? `${l100km.toFixed(1)} L/100 km (${mpgUs.toFixed(0)} US mpg)` : `${lph.toFixed(1)} L/h`,
   lockup: 'Lock-up clutch',
   lockupModes: { auto: 'Auto', on: 'On', off: 'Off' },
   waitingFor: (sel: string) => `Slow down to engage ${sel}`,
@@ -88,8 +85,15 @@ export const cardText = {
     engine: 'Engine power',
     fuelRate: 'Fuel burn',
   },
-  fuelNote: (epaMpg: number) =>
-    `Fuel: the engine burns fuel for the power it sends to the gearbox, plus its own friction and pumping losses, which grow with rpm. The same power at lower revs wastes less, which is why lock-up and taller gears save fuel. Tuned so a steady 100 km/h is close to the real truck’s official highway figure of about ${epaMpg} US mpg.`,
+  /** `official` is the vehicle's EPA highway figure, already in the visitor's units. */
+  fuelNote: (official: string) =>
+    `Fuel: the engine burns fuel for the power it sends to the gearbox, plus its own friction and pumping losses, which grow with rpm. The same power at lower revs wastes less, which is why lock-up and taller gears save fuel. Tuned so a steady 100 km/h is close to the real vehicle’s official highway figure of about ${official}.`,
+}
+
+/** The units setting for the live readouts (docs/PLAN.md Phase 8). */
+export const unitsText = {
+  label: 'Units',
+  options: { metric: 'Metric', uk: 'UK', us: 'US' },
 }
 
 /** "Break something": the converter faults you can try (docs/PLAN.md Phase 4). */

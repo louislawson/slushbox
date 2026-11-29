@@ -358,6 +358,11 @@
   background: var(--color-backdrop);
 }
 
+/* The units setting at the top of the panel. */
+.units {
+  margin-bottom: calc(var(--space) * 2);
+}
+
 /* "Break something": a native dropdown in the house style. */
 .breakIt {
   display: grid;

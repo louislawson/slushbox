@@ -4,6 +4,7 @@ import styles from './App.module.css'
 import { startEngineSound, stopEngineSound } from './audio/engineSound'
 import { Gearbox } from './gearbox/Gearbox'
 import { eightSpeed, fourSpeed, sixSpeed } from './gearbox/views'
+import { useUnits } from './hooks/useUnits'
 import { Sandbox } from './sandbox/Sandbox'
 
 type Scene = 'sandbox' | 'gearbox' | '6speed' | '8speed'
@@ -23,6 +24,8 @@ function useScene(): Scene {
 
 export default function App() {
   const scene = useScene()
+  // One units choice for all the gearboxes, so it survives switching between them.
+  const [units, setUnits] = useUnits()
   // A new scene starts at the top of the page, not wherever the last one was scrolled to.
   useEffect(() => {
     window.scrollTo(0, 0) // braces: newer browsers return a promise here, which React mustn't get
@@ -64,7 +67,12 @@ export default function App() {
           <Sandbox />
         ) : (
           // The key remounts the screen on a switch, so each truck starts fresh at idle.
-          <Gearbox key={scene} view={scene === '8speed' ? eightSpeed : scene === '6speed' ? sixSpeed : fourSpeed} />
+          <Gearbox
+            key={scene}
+            view={scene === '8speed' ? eightSpeed : scene === '6speed' ? sixSpeed : fourSpeed}
+            units={units}
+            onUnits={setUnits}
+          />
         )}
       </main>
     </>

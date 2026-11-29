@@ -9,8 +9,8 @@ import { ram1500 } from '../sim/trucks/ram1500'
 import type { LabelSpec } from '../three/labelTypes'
 import { EightSpeedScene } from './EightSpeedScene'
 import { GearboxScene } from './GearboxScene'
-import { gearboxLabels } from './layout'
-import { eightSpeedLabels } from './layout8'
+import { fourSpeedFocus, gearboxLabels } from './layout'
+import { eightSpeedFocus, eightSpeedLabels } from './layout8'
 import type { GearboxSceneProps } from './sceneParts'
 
 /** Everything that differs between the two gearbox screens. */
@@ -20,6 +20,8 @@ export interface GearboxView {
   /** `compact` is true on narrow screens. */
   labels: (engaged: readonly string[], lockupEngaged: boolean, selected: PartId | null, compact: boolean) => LabelSpec[]
   partIds: readonly PartId[]
+  /** Where the camera aims for a selected part, or null to leave it where it is. */
+  focus: (id: PartId) => [number, number, number] | null
   /** Lever positions, in order. */
   selectors: readonly Selector[]
   thingsToTry: readonly string[]
@@ -34,6 +36,7 @@ export const fourSpeed: GearboxView = {
   Scene: GearboxScene,
   labels: gearboxLabels,
   partIds: fourSpeedParts,
+  focus: fourSpeedFocus,
   selectors: ['P', 'R', 'N', 'D', '3', '2', '1'],
   thingsToTry,
   note: representativeNotes.fourSpeed,
@@ -44,6 +47,7 @@ export const eightSpeed: GearboxView = {
   Scene: EightSpeedScene,
   labels: eightSpeedLabels,
   partIds: eightSpeedParts,
+  focus: eightSpeedFocus,
   selectors: ['P', 'R', 'N', 'D'],
   thingsToTry: eightSpeedThingsToTry,
   note: representativeNotes.eightSpeed,

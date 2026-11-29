@@ -38,15 +38,44 @@ export function Gearbox({ view }: { view: GearboxView }) {
   const [selected, setSelected] = useState<PartId | null>(null)
   const openButtonRef = useRef<HTMLButtonElement>(null)
 
+  // Camera focus: glide to a selected part; back to the normal view when the panel
+  // closes; unchanged for whole-gearbox entries and "Back to things to try".
+  const [focus, setFocus] = useState<[number, number, number] | null>(null)
+  const [resetKey, setResetKey] = useState(0)
+  const focusOn = useCallback(
+    (id: PartId | null) => {
+      const point = id ? view.focus(id) : null
+      if (point) setFocus(point)
+    },
+    [view],
+  )
   /** A 3D part was clicked (or the background, which closes the panel). */
-  const selectFromScene = useCallback((id: PartId | null) => {
-    setSelected(id)
-    setPanelOpen(id !== null)
-  }, [])
+  const selectFromScene = useCallback(
+    (id: PartId | null) => {
+      setSelected(id)
+      setPanelOpen(id !== null)
+      if (id) focusOn(id)
+      else setFocus(null)
+    },
+    [focusOn],
+  )
+  /** A part picked from the panel's list (or null for "Back to things to try"). */
+  const selectFromPanel = useCallback(
+    (id: PartId | null) => {
+      setSelected(id)
+      focusOn(id)
+    },
+    [focusOn],
+  )
   const closePanel = useCallback(() => {
     setPanelOpen(false)
     setSelected(null)
+    setFocus(null)
   }, [])
+  const resetView = () => {
+    setFocus(null)
+    setResetKey((k) => k + 1)
+  }
   // After the panel closes, put focus back on the button that opens it (it only exists once the panel is gone).
   const wasOpen = useRef(false)
   useEffect(() => {
@@ -80,6 +109,8 @@ export function Gearbox({ view }: { view: GearboxView }) {
             labelRegistry={labelRegistry}
             onSelect={selectFromScene}
             labelInsetRight={panelOpen && wideLayout ? PANEL_WIDTH_PX : 0}
+            focus={focus}
+            resetKey={resetKey}
           />
           <LabelLayer
             labels={labels}
@@ -89,7 +120,7 @@ export function Gearbox({ view }: { view: GearboxView }) {
             strongClass={styles.tagApplied}
             selectedClass={styles.tagSelected}
           />
-          <button type="button" className={styles.resetView} onClick={() => controlsRef.current?.reset()}>
+          <button type="button" className={styles.resetView} onClick={resetView}>
             {controlText.resetView}
           </button>
           {!panelOpen && (
@@ -109,7 +140,7 @@ export function Gearbox({ view }: { view: GearboxView }) {
             fault={inputs.fault ?? 'none'}
             onFault={(fault) => set({ fault })}
             selected={selected}
-            onSelect={setSelected}
+            onSelect={selectFromPanel}
             onClose={closePanel}
           />
         )}

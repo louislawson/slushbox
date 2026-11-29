@@ -8,6 +8,7 @@ import type { PartId } from '../content/parts'
 import type { DriveReadout } from '../sim/drivetrain'
 import { colors } from '../theme'
 import { FlowArrows } from './FlowArrows'
+import { CameraFocus } from '../three/CameraFocus'
 import { FitCamera } from '../three/FitCamera'
 import { LabelProjector } from '../three/labels'
 import type { LabelRegistry, LabelSpec } from '../three/labelTypes'
@@ -32,6 +33,10 @@ export interface GearboxSceneProps {
   onSelect: (id: PartId | null) => void
   /** Pixels covered on the right (the open panel), so labels stay out from under it. */
   labelInsetRight?: number
+  /** Point the camera glides to (a selected part), or null for the normal view. */
+  focus: [number, number, number] | null
+  /** Changes when Reset view is pressed: glide back to the normal view. */
+  resetKey: number
 }
 
 /** The canvas, lights, floor, labels and camera; the gearbox itself goes in as children. */
@@ -69,6 +74,7 @@ export function SceneFrame(
         target={props.camera.target}
         narrow={{ direction: [-1.1, 0.65, 1], target: props.camera.narrow.target, radius: props.camera.narrow.radius }}
       />
+      <CameraFocus controlsRef={props.controlsRef} focus={props.focus} resetKey={props.resetKey} instant={props.reducedMotion} />
       <OrbitControls
         makeDefault
         ref={props.controlsRef}

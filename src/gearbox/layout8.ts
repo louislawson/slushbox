@@ -51,6 +51,15 @@ const ANCHORS: Partial<Record<PartId, [number, number, number]>> = {
  * "selected" label on the part being explained. On narrow screens (`compact`)
  * the four gearsets share one label so the tags don't pile up.
  */
+/** Entries about the whole gearbox: selecting them leaves the camera where it is. */
+const NO_FOCUS: PartId[] = ['eightSpeed', 'threeElements']
+
+/** Where the camera aims when a part is selected: on the shaft, under its tag (null for whole-gearbox entries). */
+export function eightSpeedFocus(id: PartId): [number, number, number] | null {
+  const anchor = ANCHORS[id]
+  return anchor && !NO_FOCUS.includes(id) ? [anchor[0], 0, 0] : null
+}
+
 export function eightSpeedLabels(
   engaged: readonly string[],
   lockupEngaged: boolean,

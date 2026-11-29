@@ -49,6 +49,12 @@ const ANCHORS: Partial<Record<PartId, [number, number, number]>> = {
  * lock-up; and a "selected" label on the part being explained. On narrow
  * screens (`compact`) clutches that apply together in 3, 2 and 1 share a tag.
  */
+/** Where the camera aims when a part is selected: on the shaft, under its tag. */
+export function fourSpeedFocus(id: PartId): [number, number, number] | null {
+  const anchor = ANCHORS[id]
+  return anchor ? [anchor[0], 0, 0] : null
+}
+
 export function gearboxLabels(
   engaged: readonly string[],
   lockupEngaged: boolean,

@@ -20,6 +20,15 @@ export const eightSpeedElementLabels: Record<string, string> = {
   E: 'Clutch E',
 }
 
+/** Short on-screen names for the ZF 6HP26's clutches and brakes. */
+export const sixSpeedElementLabels: Record<string, string> = {
+  A: 'Clutch A',
+  B: 'Clutch B',
+  E: 'Clutch E',
+  C: 'Brake C',
+  D: 'Brake D',
+}
+
 export const groupLabels = {
   converter: 'Torque converter',
   inputSet: 'Input set',
@@ -27,6 +36,8 @@ export const groupLabels = {
   lockup: 'Lock-up clutch',
   gearset: (n: number) => `Gearset ${n}`,
   allGearsets: 'Gearsets 1–4',
+  frontSet: 'Front set',
+  ravigneaux: 'Ravigneaux set',
 }
 
 export const appliedSuffix = 'applied'
@@ -37,6 +48,8 @@ export const representativeNotes = {
     'Engine, vehicle, converter and fuel numbers are representative, not manufacturer data. Gear ratios, clutch use and shift points are the real 4L60-E.',
   eightSpeed:
     'Engine curve, vehicle, converter, shift-point and fuel numbers are representative, not manufacturer data. Gear ratios and clutch use are the real ZF 8HP70.',
+  sixSpeed:
+    'Engine curve, car, converter, shift-point and fuel numbers are representative, not manufacturer data. Gear ratios and clutch use are the real ZF 6HP26.',
 }
 
 /** One line per converter state, shown under the state name in the gear card. */

@@ -1,15 +1,18 @@
 import type { ComponentType } from 'react'
 import { representativeNotes } from '../content/gearbox'
-import { eightSpeedParts, eightSpeedThingsToTry, fourSpeedParts, thingsToTry } from '../content/parts'
+import { eightSpeedParts, eightSpeedThingsToTry, fourSpeedParts, sixSpeedParts, sixSpeedThingsToTry, thingsToTry } from '../content/parts'
 import type { PartId } from '../content/parts'
 import type { Selector } from '../sim/drivetrain'
 import type { Truck } from '../sim/truck'
+import { bmw545i } from '../sim/trucks/bmw545i'
 import { c1500 } from '../sim/trucks/c1500'
 import { ram1500 } from '../sim/trucks/ram1500'
 import type { LabelSpec } from '../three/labelTypes'
 import { EightSpeedScene } from './EightSpeedScene'
 import { GearboxScene } from './GearboxScene'
+import { SixSpeedScene } from './SixSpeedScene'
 import { fourSpeedFocus, gearboxLabels } from './layout'
+import { sixSpeedFocus, sixSpeedLabels } from './layout6'
 import { eightSpeedFocus, eightSpeedLabels } from './layout8'
 import type { GearboxSceneProps } from './sceneParts'
 
@@ -41,6 +44,17 @@ export const fourSpeed: GearboxView = {
   thingsToTry,
   note: representativeNotes.fourSpeed,
   epaHighwayMpg: 17,
+}
+export const sixSpeed: GearboxView = {
+  truck: bmw545i,
+  Scene: SixSpeedScene,
+  labels: sixSpeedLabels,
+  partIds: sixSpeedParts,
+  focus: sixSpeedFocus,
+  selectors: ['P', 'R', 'N', 'D'],
+  thingsToTry: sixSpeedThingsToTry,
+  note: representativeNotes.sixSpeed,
+  epaHighwayMpg: 22,
 }
 export const eightSpeed: GearboxView = {
   truck: ram1500,

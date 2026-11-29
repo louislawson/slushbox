@@ -1,12 +1,12 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import { ExtrudeGeometry, Group } from 'three'
-import type { Shape } from 'three'
+import { Group } from 'three'
 import { colors } from '../theme'
 import { externalGearShape, meshAngles, ringGearShape } from './gearShapes'
 import { planetaryLayout } from './planetaryLayout'
+import { GEAR_DEPTH, useExtruded } from './useExtruded'
 
-export const GEAR_DEPTH = 0.45 // gear thickness in scene units
+export { GEAR_DEPTH } from './useExtruded'
 
 /** Visual angular speeds in radians per second (already slowed down for the screen). */
 export interface PlanetarySpeeds {
@@ -15,25 +15,6 @@ export interface PlanetarySpeeds {
   ring: number
   /** Planet spin relative to the carrier. */
   planetSpin: number
-}
-
-/** Extrude a flat gear outline into a solid with softly rounded edges. */
-function useExtruded(shape: Shape) {
-  const geometry = useMemo(() => {
-    const g = new ExtrudeGeometry(shape, {
-      depth: GEAR_DEPTH,
-      bevelEnabled: true,
-      bevelThickness: 0.04,
-      bevelSize: 0.02,
-      bevelOffset: -0.02,
-      bevelSegments: 2,
-      curveSegments: 32,
-    })
-    g.translate(0, 0, -GEAR_DEPTH / 2) // centre the thickness on z = 0
-    return g
-  }, [shape])
-  useEffect(() => () => geometry.dispose(), [geometry])
-  return geometry
 }
 
 export interface PlanetarySetProps {

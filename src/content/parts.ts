@@ -27,6 +27,12 @@ export type PartId =
   | 'brakes8'
   | 'clutches8'
   | 'threeElements'
+  // ZF 6HP26 (6-speed scene)
+  | 'sixSpeed'
+  | 'frontSet6'
+  | 'ravigneaux'
+  | 'clutches6'
+  | 'brakes6'
 
 export interface PartEntry {
   title: string
@@ -225,6 +231,12 @@ export const parts: Record<PartId, PartEntry> = {
       'A kickdown can jump several gears at once: floor it from a 100 km/h cruise and it drops from 8th straight to 4th.',
     ],
   },
+  // Draft wording for the 6-speed; written up properly in step 7c.
+  sixSpeed: { title: 'The ZF 6-speed', simple: ['Six gears from three gearsets and five clutches and brakes, two in every gear.'] },
+  frontSet6: { title: 'The front gearset', simple: ['A simple gearset with its sun held by the case.'] },
+  ravigneaux: { title: 'The Ravigneaux set', simple: ['Two suns, long and short pinions, one carrier and one ring.'] },
+  clutches6: { title: 'Clutches A, B and E', simple: ['Clutches join two shafts so they turn together.'] },
+  brakes6: { title: 'Brakes C and D', simple: ['Brakes hold part of the gearbox still against the case.'] },
 }
 
 /** The parts each gearbox's panel lists (and so can explain from the keyboard). */
@@ -243,6 +255,19 @@ export const fourSpeedParts: PartId[] = [
   'reactionSet',
   'loRoller',
   'loRev',
+  'shafts',
+]
+export const sixSpeedParts: PartId[] = [
+  'sixSpeed',
+  'converter',
+  'impeller',
+  'turbine',
+  'stator',
+  'lockup',
+  'frontSet6',
+  'clutches6',
+  'brakes6',
+  'ravigneaux',
   'shafts',
 ]
 export const eightSpeedParts: PartId[] = [
@@ -272,6 +297,9 @@ export const thingsToTry: string[] = [
   'Break the stator above, then do a stall test: the revs stall about 450 lower, and it pulls away as if it were in 2nd.',
   'Click any part to find out what it does.',
 ]
+
+/** "Things to try" on the 6-speed (draft; written up in step 7c). */
+export const sixSpeedThingsToTry: string[] = ['Click any part to find out what it does.']
 
 /** "Things to try" on the 8-speed. */
 export const eightSpeedThingsToTry: string[] = [

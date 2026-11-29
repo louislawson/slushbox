@@ -383,7 +383,7 @@
       "name": "Top Bar",
       "kind": "nav",
       "refersTo": "nav",
-      "description": "Putty top bar with wordmark, scene links and Sound toggle.",
+      "description": "Putty top bar with wordmark, scene links (4-speed, 8-speed, Sandbox) and Sound toggle.",
       "html": "<nav class=\"ds-nav\"><span class=\"ds-brand\">Slushbox</span><span class=\"ds-links\"><a class=\"ds-current\" href=\"#\">Gearbox</a><a href=\"#\">Sandbox</a><button class=\"ds-sound\">Sound</button></span></nav>",
       "css": ".ds-nav{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 24px;background:var(--color-backdrop,#eceae6);border-bottom:1px solid var(--color-line,#dedbd5);font-family:'Figtree Variable',system-ui,sans-serif;color:var(--color-ink,#22252a)}.ds-brand{font-weight:800;font-size:1.35rem;letter-spacing:-0.01em}.ds-links{display:flex;align-items:center;gap:20px;font-weight:600}.ds-links a{color:inherit;text-decoration:none;border-bottom:3px solid transparent}.ds-links a:hover{border-bottom-color:var(--color-line,#dedbd5)}.ds-links a.ds-current{border-bottom-color:var(--color-ink,#22252a)}.ds-links a:focus-visible,.ds-sound:focus-visible{outline:3px solid var(--color-cobalt,#2d6be0);outline-offset:3px}.ds-sound{font:inherit;font-weight:650;color:inherit;background:#fff;border:2px solid var(--color-line,#dedbd5);border-radius:999px;padding:2px 12px;cursor:pointer}"
     }
@@ -394,7 +394,7 @@
     "keyCharacteristics": [
       "Putty backdrop, white cards and pills, ink text and ink \"on\" states.",
       "Each part type keeps one colour in every view.",
-      "Ink in the 3D scene means \"applied\" (clutches and band); pale means released.",
+      "Ink in the 3D scene means \"applied\" (clutches, brakes and the band); pale means released.",
       "Chunky, rounded, touchable controls with an 8px spacing rhythm."
     ],
     "rules": [
@@ -405,7 +405,7 @@
       },
       {
         "name": "The Ink Means Applied Rule",
-        "body": "In 3D, ink is reserved for applied clutches and the applied band. Fixed hardware is metal, released elements are pale or a thin rim. Every applied state is also named in a tag, so colour is never the only signal.",
+        "body": "In 3D, ink is reserved for applied clutches, applied brakes and the applied band. Fixed hardware is metal, released elements are pale or a thin rim. Every applied state is also named in a tag, so colour is never the only signal.",
         "section": "colors"
       }
     ],

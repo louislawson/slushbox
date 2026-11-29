@@ -26,12 +26,12 @@ Slushbox is an educational yet fun web toy that lets you see inside a torque-con
 
 ## Positioning
 
-**You drive a real gearbox yourself instead of watching a video.** Throttle, brake and selector work a gearbox modelled on real, verified data (the GM 4L60-E, from the ATSG technical manual and published ratios), and every ratio and shaft speed on screen is exact.
+**You drive a real gearbox yourself instead of watching a video.** Throttle, brake and selector work a gearbox modelled on real, verified data (the GM 4L60-E, from the ATSG technical manual and published ratios, and the ZF 8HP70 from its published tooth counts), and every ratio and shaft speed on screen is exact.
 
 ## Operating Context
 
-- Free play in a sandbox. No accounts, missions, scores or saved progress in v1. A short static "Things to try" list per scene points to the best moments, such as the stall test.
-- Two scenes in v1: a single-gearset planetary sandbox, and the full 4L60-E gearbox driven by throttle, brake and a P R N D selector.
+- Free play in a sandbox. No accounts, missions, scores or saved progress. A short static "Things to try" list per scene points to the best moments, such as the stall test.
+- Three scenes: a single-gearset planetary sandbox, and two full gearboxes driven by throttle, brake and a P R N D selector: the 4-speed 4L60-E in a 1993 Chevrolet C1500 and the ZF 8-speed in a 2013 Ram 1500, each with a live fuel readout.
 - Visitors click parts to read short explanations, and open an expander for the deeper version.
 - Built and maintained by one person as a hobby project, with no deadline.
 
@@ -41,9 +41,9 @@ Slushbox is an educational yet fun web toy that lets you see inside a torque-con
 - Engine, vehicle and torque-converter curves are representative, not manufacturer data, and must be labelled that way in the UI.
 - Desktop/tablet first. Phones must be usable.
 - Metric units, with mph shown alongside speeds. English only, with all text kept in content files.
-- No analytics, cookies or backend in v1.
+- No analytics, cookies or backend.
 - **Keep it simple:** solo hobby project. No over-engineering. Prefer the simplest option that teaches the idea, and park richer ideas on the Later list (docs/PLAN.md section 8).
-- Next (v1.1): the ZF 8HP 8-speed in a 2013 Ram 1500 Hemi, with a fuel readout on both trucks. Later: manual ranges with engine braking, failure modes.
+- Later: manual ranges with engine braking, failure modes (docs/PLAN.md section 8).
 
 ## Brand Commitments
 

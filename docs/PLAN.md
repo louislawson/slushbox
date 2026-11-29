@@ -145,9 +145,9 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **0. Setup + solver** ✅ | Vite/React/R3F project, repo, gear solver and converter maths, test-first | Tests reproduce every published 4L60-E and 8HP70 ratio |
 | **1. Planetary sandbox** ✅ | 3D sandbox scene (also the three.js learning project), first Azure deploy to `slushbox.louislawson.co.uk` (portal + generated workflow) | Any Drive/Hold/Output combination gives the right ratio, with visibly turning gears |
 | **2. Gearbox → v1** ✅ | Full 4L60-E scene: converter with arrow flow, spread-out gearsets, P R N D, instant shifts, crude vehicle, lock-up, stall test, engine hum, readouts, "Things to try", ~15 explanations | All four learning goals can be met by playing. Public release |
-| **3. ZF 8HP → v1.1** | A 2013 truck (5.7 L Hemi, Ram 1500, ZF 8HP70) beside the 1993 one, a fuel readout on both, and a 4-speed / 8-speed switch in the top bar | Learning goal 5 can be met by playing. Release v1.1.0 |
+| **3. ZF 8HP → v1.1** ✅ | A 2013 truck (5.7 L Hemi, Ram 1500, ZF 8HP70) beside the 1993 one, a fuel readout on both, and a 4-speed / 8-speed switch in the top bar | Learning goal 5 can be met by playing. Release v1.1.0 |
 
-v1 was released on 28 November 2026 at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
+v1 was released on 28 November 2026 and v1.1 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
 ### Phase 3: ZF 8HP → v1.1
 
@@ -168,7 +168,7 @@ v1 was released on 28 November 2026 at [slushbox.louislawson.co.uk](https://slus
 | 8HP scene | Same detail and style as the 4L60-E, reusing the gearset, clutch and converter parts. Readable order: gearsets 1 to 4 left to right, each brake and clutch beside what it holds or joins. Same converter, no torsional damper |
 | Explanations | Five new entries: the 8-speed (with the 1993-vs-2013 story), the four gearsets (gearset 4 alone makes 1st), brakes A and B, clutches C, D and E, and "three elements in every gear". The converter and lock-up entries are reused |
 | Switching | The top bar reads **4-speed · 8-speed · Sandbox**; model names and years are in each scene. Addresses: `#gearbox` stays the 4-speed (so v1 links work), `#8speed` is the same screen with the 2013 truck, `#sandbox` unchanged. Switching starts the truck fresh at idle; the sound setting carries over |
-| Sandbox | An "8HP gearset 4 (1st gear)" preset (sun 23, planets 31, ring 85), only if the tooth sliders already reach those counts |
+| Sandbox | An "8HP gearset 4 (1st gear)" preset (sun 23, planets 31, ring 85), only if the tooth sliders already reach those counts. *(Dropped in build: the planet slider stops at 30.)* |
 | Not in Phase 3 | A side-by-side race view, a "what would the other truck do" line, fuel averages or trip meters, an efficiency gauge, fuel cut-off, engine braking, cylinder deactivation |
 
 **Steps** (each ends playable and goes live, with commit approval in between; the 8HP stays out of reach until 3e)
@@ -181,6 +181,8 @@ v1 was released on 28 November 2026 at [slushbox.louislawson.co.uk](https://slus
 | **3d. 8HP scene** | The 3D layout, labels, and power-flow dimming for any number of gearsets. One finish-review round against the existing direction contract | All eight gears and reverse show the right parts applied and turning; readable on a phone |
 | **3e. Switch and content** | Top bar and addresses, truck names in each scene, the five explanations, "Things to try" for the 8HP, the Sandbox preset if it fits | Learning goal 5 can be met by playing |
 | **3f. Release** | README, PLAN, DESIGN.md if the look changed, release notes | v1.1.0 tagged, released and live |
+
+**Changed in build.** The lock-up rule gained a per-truck speed-ratio threshold (0.8 for the 4L60-E as before, 0.5 for the 8HP), because the Hemi kept the converter slipping past the old fixed one and the 8HP wouldn't lock up early. Kickdowns can skip gears in both trucks. On phones the 8HP's four gearsets share one tag. One finish-review round spaced brakes A and B and clutches E and C further apart so each reads as its own part.
 
 **Risks.** 3D clarity is the big one: four gearsets and five elements is more than the 4L60-E, so the spread-out layout and power-flow dimming matter even more. The 8HP shift chart and both fuel models are representative, and the UI says so.
 

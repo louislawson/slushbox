@@ -118,7 +118,7 @@ Colour belongs to the parts, not the interface. The UI is ink on white, so the s
 **Key Characteristics:**
 - Putty backdrop, white cards and pills, ink text and ink "on" states.
 - Each part type keeps one colour in every view.
-- Ink in the 3D scene means "applied" (clutches and band); pale means released.
+- Ink in the 3D scene means "applied" (clutches, brakes and the band); pale means released.
 - Chunky, rounded, touchable controls with an 8px spacing rhythm.
 
 ## Colors
@@ -138,17 +138,17 @@ A light, warm-neutral stage with a toybox of saturated part colours on it.
 
 ### Neutral
 - **Putty Backdrop** (putty-backdrop): page, top bar, 3D background, quiet buttons, segmented track.
-- **Ink** (ink): all text, selected and "on" states, applied clutches and the applied band.
+- **Ink** (ink): all text, selected and "on" states, applied clutches and brakes, and the applied band.
 - **Ink Soft** (ink-soft): secondary lines, hints, small notes.
 - **Line** (line): hairline dividers and borders.
 - **Surface** (surface): cards, pills, panels, part tags.
-- **Released Pale** (released-pale): released clutch packs and the loose band, at 55-60% opacity. **Putty Rim** (putty-rim): the released lock-up clutch rim and the floor-bounce of the hemisphere light.
+- **Released Pale** (released-pale): released clutch and brake packs and the loose band, at 55-60% opacity. **Putty Rim** (putty-rim): the released lock-up clutch rim and the floor-bounce of the hemisphere light.
 - **Warning Text** (warning-text): tomato darkened for small text on white (4.5:1), e.g. "waiting" states.
 
 ### Named Rules
 **The Colour Is The Part Rule.** A part type's colour never changes between views, and part colours never decorate UI chrome. The Sandbox legend dots use the same sun, carrier and ring colours.
 
-**The Ink Means Applied Rule.** In 3D, ink is reserved for applied clutches and the applied band. Fixed hardware is metal, released elements are pale or a thin rim. Every applied state is also named in a tag, so colour is never the only signal.
+**The Ink Means Applied Rule.** In 3D, ink is reserved for applied clutches, applied brakes and the applied band. Fixed hardware is metal, released elements are pale or a thin rim. Every applied state is also named in a tag, so colour is never the only signal.
 
 ## Typography
 
@@ -183,7 +183,7 @@ Depth is soft and ambient. Floating cards and pills share one shadow; the 3D flo
 
 ## Shapes
 
-Everything is rounded and chunky. Cards are 22px, the control cluster 28px, buttons and tags are full pills, segmented controls are a 14px track holding 10px segments. Borders are 2px and mostly transparent, turning ink on hover. 3D parts are simple lathe and torus forms with plain teeth.
+Everything is rounded and chunky. Cards are 22px, the control cluster 28px, buttons and tags are full pills, segmented controls are a 14px track holding 10px segments. Borders are 2px and mostly transparent, turning ink on hover. 3D parts are simple lathe and torus forms with plain teeth. Clutch plates are washers round the shaft; brake plates (the 8-speed's A and B) are rings out at the edge, where they grip the case.
 
 ## Components
 
@@ -197,16 +197,16 @@ Everything is rounded and chunky. Cards are 22px, the control cluster 28px, butt
 Putty track, selected segment solid ink with white text. Used for P R N D (large: 1.15rem, 750) and lock-up Auto/On/Off.
 
 ### Cards / Containers
-White, 22px, soft float, 16px by 20px padding. Expanders inside use an ink CSS chevron and a hairline top border.
+White, 22px, soft float, 16px by 20px padding. The readout card opens with a small ink-soft line naming the truck and gearbox, and stops above the control cluster, scrolling if its expander is open. Expanders inside use an ink CSS chevron and a hairline top border.
 
 ### Throttle pedal
 A 28px-tall pill track that fills tomato to the pressed amount over a 14% tomato tint, with a 44px tomato thumb ringed in white.
 
 ### Part tags
-Small pills pinned to 3D parts, the same in the gearbox and the Sandbox. White with tag lift by default; solid ink when the part is applied; white with a 2px ink outline when selected. Kept on screen at the canvas edges.
+Small pills pinned to 3D parts, the same in both gearboxes and the Sandbox. White with tag lift by default; solid ink when the part is applied; white with a 2px ink outline when selected. Kept on screen at the canvas edges. On phones the 8-speed's four gearsets share one tag.
 
 ### Navigation
-Top bar on putty with a hairline bottom border. Links are ink, weight 600; the current page has a 3px ink underline.
+Top bar on putty with a hairline bottom border. Links (4-speed, 8-speed, Sandbox) are ink, weight 600, never wrapping; the current page has a 3px ink underline. It tightens under 520px and again under 380px so it stays on one line.
 
 ## Do's and Don'ts
 

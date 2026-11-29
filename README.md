@@ -4,22 +4,24 @@
 
 Slushbox is an educational yet fun web toy. You drive a real torque-converter automatic gearbox in 3D: press the throttle, watch the oil flow and the gears shift, and click any part to learn what it does. ("Slushbox" is affectionate car slang for an automatic.)
 
-The gearbox is modelled on real, verified data for the GM 4L60-E, and every ratio and shaft speed on screen is exact.
+There are two to drive, 20 years apart: the 4-speed GM 4L60-E in a 1993 Chevrolet C1500, and the ZF 8-speed in a 2013 Ram 1500. Both are modelled on real, verified gear data, and every ratio and shaft speed on screen is exact.
 
 **Try it:** [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk)
 
-**Status:** v1 released.
+**Status:** v1.1 released.
 
 ## What you can do
 
-- **Gearbox:** the whole 4L60-E laid out along one shaft. Take the brake off, press the throttle and watch it pull away, shift through the gears and lock up at a cruise.
+- **4-speed:** the whole 4L60-E laid out along one shaft. Take the brake off, press the throttle and watch it pull away, shift through the gears and lock up at a cruise.
   - Try a **stall test**: brake on, full throttle.
-  - Switch the **lock-up clutch** off at cruise and watch the revs and the oil heating climb.
+  - Switch the **lock-up clutch** off at cruise and watch the revs, the oil heating and the fuel climb.
+- **8-speed:** the ZF 8HP: four gearsets, two brakes and three clutches, with exactly three applied in every gear. It locks up from 20 km/h and kicks down from 8th to 4th in one go.
+- **Fuel:** a live fuel readout on both trucks. Hold 100 km/h in each and see why more gears use less fuel.
 - **Click any part** for a plain-English explanation, with a "How does this really work?" expander for the maths. "Things to try" lists the best experiments.
 - **Sandbox:** one planetary gearset. Drive, hold or free each part and see how the ratio changes, including reverse and overdrive.
 - Optional **engine sound**, muted until you turn it on.
 
-Gear ratios and clutch use are the real 4L60-E's. Engine, vehicle and converter numbers are representative, not manufacturer data.
+Gear ratios and clutch use are the real 4L60-E's and ZF 8HP70's. Engine, vehicle, converter and fuel numbers are representative, not manufacturer data; each truck's fuel is tuned to its official highway figure.
 
 ## Getting started
 
@@ -37,7 +39,7 @@ npm run build    # typecheck and production build
 - [PRODUCT.md](PRODUCT.md): who it's for and why
 - [DESIGN.md](DESIGN.md): the visual system as built
 - [docs/PLAN.md](docs/PLAN.md): decisions, scope and roadmap
-- [docs/TRANSMISSION_DATA.md](docs/TRANSMISSION_DATA.md): verified gearbox reference data with sources
+- [docs/TRANSMISSION_DATA.md](docs/TRANSMISSION_DATA.md): verified gearbox and truck reference data with sources
 - [docs/GEARBOX_SCENE_BRIEF.md](docs/GEARBOX_SCENE_BRIEF.md): visual direction for the main scene
 
 ## Stack

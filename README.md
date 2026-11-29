@@ -4,17 +4,18 @@
 
 Slushbox is an educational yet fun web toy. You drive a real torque-converter automatic gearbox in 3D: press the throttle, watch the oil flow and the gears shift, and click any part to learn what it does. ("Slushbox" is affectionate car slang for an automatic.)
 
-There are two to drive, 20 years apart: the 4-speed GM 4L60-E in a 1993 Chevrolet C1500, and the ZF 8-speed in a 2013 Ram 1500. Both are modelled on real, verified gear data, and every ratio and shaft speed on screen is exact.
+There are three to drive: the 4-speed GM 4L60-E in a 1993 Chevrolet C1500, the ZF 6-speed in a 2005 BMW 545i, and the ZF 8-speed in a 2013 Ram 1500. All are modelled on real, verified gear data, and every ratio and shaft speed on screen is exact.
 
 **Try it:** [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk)
 
-**Status:** v1.4 released.
+**Status:** v1.5 released.
 
 ## What you can do
 
 - **4-speed:** the whole 4L60-E laid out along one shaft. Take the brake off, press the throttle and watch it pull away, shift through the gears and lock up at a cruise.
   - Try a **stall test**: brake on, full throttle.
   - Switch the **lock-up clutch** off at cruise and watch the revs, the oil heating and the fuel climb.
+- **6-speed:** the ZF 6HP26's Lepelletier gear train: one simple gearset feeding a Ravigneaux (two suns, long and short pinions, one ring), with two clutches or brakes applied in every gear and no one-way clutches.
 - **8-speed:** the ZF 8HP: four gearsets, two brakes and three clutches, with exactly three applied in every gear. It locks up from 20 km/h and kicks down from 8th to 4th in one go.
 - **Fuel:** a live fuel readout on both trucks. Hold 100 km/h in each and see why more gears use less fuel.
 - **Engine braking:** lift off and feel the difference. The 4-speed freewheels in D (its one-way clutches let the wheels run free), so its lever has 3, 2 and 1; the 8-speed engine-brakes in every gear.
@@ -23,7 +24,7 @@ There are two to drive, 20 years apart: the 4-speed GM 4L60-E in a 1993 Chevrole
 - **Sandbox:** one planetary gearset. Drive, hold or free each part and see how the ratio changes, including reverse and overdrive.
 - Optional **engine sound**, muted until you turn it on.
 
-Gear ratios and clutch use are the real 4L60-E's and ZF 8HP70's. Engine, vehicle, converter and fuel numbers are representative, not manufacturer data; each truck's fuel is tuned to its official highway figure.
+Gear ratios and clutch use are the real 4L60-E's, ZF 6HP26's and ZF 8HP70's. Engine, vehicle, converter and fuel numbers are representative, not manufacturer data; each truck's fuel is tuned to its official highway figure.
 
 ## Getting started
 

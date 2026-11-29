@@ -183,7 +183,7 @@ Depth is soft and ambient. Floating cards and pills share one shadow; the 3D flo
 
 ## Shapes
 
-Everything is rounded and chunky. Cards are 22px, the control cluster 28px, buttons and tags are full pills, segmented controls are a 14px track holding 10px segments. Borders are 2px and mostly transparent, turning ink on hover. 3D parts are simple lathe and torus forms with plain teeth. Clutch plates are washers round the shaft; brake plates (the 8-speed's A and B) are rings out at the edge, where they grip the case.
+Everything is rounded and chunky. Cards are 22px, the control cluster 28px, buttons and tags are full pills, segmented controls are a 14px track holding 10px segments. Borders are 2px and mostly transparent, turning ink on hover. 3D parts are simple lathe and torus forms with plain teeth. Clutch plates are washers round the shaft; brake plates (the 8-speed's A and B, the 6-speed's C and D) are rings out at the edge, where they grip the case. The 6-speed's Ravigneaux shows its large sun and long pinions towards the camera, with the carrier plate on the far side.
 
 ## Components
 
@@ -212,7 +212,7 @@ Small pills pinned to 3D parts, the same in both gearboxes and the Sandbox. Whit
 Clicking a part (or picking it from the parts list) glides the camera to it over half a second, at a fixed 60% of the normal distance and the current angle; closing the panel or Reset view glides back. With reduced motion it jumps.
 
 ### Navigation
-Top bar on putty with a hairline bottom border. Links (4-speed, 8-speed, Sandbox) are ink, weight 600, never wrapping; the current page has a 3px ink underline. It tightens under 520px and again under 380px so it stays on one line.
+Top bar on putty with a hairline bottom border. Links (4-speed, 6-speed, 8-speed, Sandbox) are ink, weight 600, never wrapping; the current page has a 3px ink underline. It tightens under 520px and again under 400px, and below 370px the wordmark makes way so it stays on one line.
 
 ## Do's and Don'ts
 

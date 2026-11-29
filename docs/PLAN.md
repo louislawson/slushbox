@@ -149,9 +149,9 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **4. Break it → v1.2** ✅ | Two converter faults (stator freewheels, lock-up won't apply) chosen from Things to try, on both trucks | Both faults can be found by playing. Release v1.2.0 |
 | **5. Manual ranges → v1.3** ✅ | Engine braking through a coasting converter, one-way clutches that freewheel, and P R N D 3 2 1 on the 4-speed (the 8-speed always engine-brakes) | Engine braking and freewheeling can both be found by playing. Release v1.3.0 |
 | **6. Focus and phone polish → v1.4** ✅ | Click a part and the camera glides to it; a readout pill and four phone fixes found by playing at 375 px | Every part can be focused on both gearboxes, and the phone problems are gone. Release v1.4.0 |
-| **7. ZF 6-speed → v1.5** | A third gearbox: the ZF 6HP26 in a 2005 BMW 545i, with its Lepelletier gear train and a real Ravigneaux in 3D | The Lepelletier idea can be found by playing. Release v1.5.0 |
+| **7. ZF 6-speed → v1.5** ✅ | A third gearbox: the ZF 6HP26 in a 2005 BMW 545i, with its Lepelletier gear train and a real Ravigneaux in 3D | The Lepelletier idea can be found by playing. Release v1.5.0 |
 
-v1 was released on 28 November 2026, and v1.1 to v1.4 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
+v1 was released on 28 November 2026, and v1.1 to v1.5 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
 ### Phase 3: ZF 8HP → v1.1
 
@@ -322,7 +322,7 @@ v1 was released on 28 November 2026, and v1.1 to v1.4 on 29 November 2026, at [s
 | Solver | Supports the double-pinion half of the Ravigneaux (one equation with a sign change), tested against all seven ratios |
 | 3D | The front set with the existing gearset part (37/71 with 17-tooth planets fits exactly). A real Ravigneaux part: two suns, long and short pinions on one carrier, one ring. Pinion teeth are approximate (the real long pinion isn't a standard gear: it would need 23.5 teeth), speeds are exact, and an Advanced note says so. Readable layout order, as with the 8HP |
 | Tags | "Front set" and "Ravigneaux set", plus two "· applied" tags in every gear; the usual phone sharing |
-| Navigation | Top bar 4-speed · 6-speed · 8-speed · Sandbox (date order), `#6speed`. If it doesn't fit at 320 px: tighten first, then hide the wordmark below 360 px |
+| Navigation | Top bar 4-speed · 6-speed · 8-speed · Sandbox (date order), `#6speed`. If it doesn't fit at 320 px: tighten first, then hide the wordmark below 370 px |
 | Text | Five entries: the ZF 6-speed (545i story, the Lepelletier idea, two in every gear), the front gearset, the Ravigneaux, clutches A, B and E, brakes C and D. Converter, lock-up and shafts entries reused. About six tips: count the shifts and tags, 3rd turns the Ravigneaux as one block, 6th idles the front set, lift-off engine braking, a stall test, 100 km/h compared with the others |
 | Docs | A 6HP26 section and a 545i entry in TRANSMISSION_DATA.md. The ATSG guide is cited by title only, facts only |
 | Not in Phase 7 | Standby control (releasing A at a stop), Steptronic manual mode, a slipping lock-up, a Ravigneaux preset in the Sandbox, a "fair" BMW with the trucks' numbers |
@@ -334,6 +334,8 @@ v1 was released on 28 November 2026, and v1.1 to v1.4 on 29 November 2026, at [s
 | **7a. Solver and car** | Double-pinion gearsets in the solver; the 6HP26 transmission data; the 545i settings (engine, weight, drag, shift chart, lock-up, fuel); data docs | Tests: all seven ratios; it shifts 1 to 6 at light throttle; 100 km/h rpm and fuel near the EPA figure; it engine-brakes in 1st |
 | **7b. 6-speed scene** | Front set, the Ravigneaux part, clutches A, B, E and brakes C, D, labels, load dimming; one finish-review round | All six gears and reverse show the right parts applied and turning; readable on a phone |
 | **7c. Switch, text, release** | Top bar and `#6speed`, the five entries, tips, notes, docs | The Lepelletier idea can be found by playing. Release v1.5.0 |
+
+**Changed in build.** The solver gained double-pinion gearsets and permanently held brakes (for the front sun). The Ravigneaux's carrier plate went on the far, output side so the suns and pinions stay visible, and the finish review widened the gap between its two planes so both suns and the short pinions read clearly; it also spread clutches A, B, E and brake C apart. Brake D's tag sits under the brake on phones. With three gearboxes the top bar tightens under 400 px and hides the wordmark below 370 px (not 360: a 360 px phone was 1 px short).
 
 **Risks.** The Ravigneaux is the most complicated 3D part so far; the readable layout and approximate teeth keep it manageable.
 

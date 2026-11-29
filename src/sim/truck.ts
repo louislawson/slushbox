@@ -14,6 +14,17 @@ export interface ShiftChart {
   down: Record<number, number>
 }
 
+/** A lever position below D (the 4L60-E's 3, 2 and 1). */
+export type ManualRange = '3' | '2' | '1'
+
+/** The gears a lever position allows, and the extra elements it applies (ATSG application chart). */
+export interface RangeRule {
+  lowest: number
+  highest: number
+  /** Elements applied on top of the gear's own, by gear (e.g. the overrun clutch). Shown, not solved: they act alongside elements already engaged. */
+  extra: Record<number, string[]>
+}
+
 /** When the lock-up clutch applies by itself (lock-up set to Auto). */
 export interface LockupRule {
   /** Lowest gear it applies in. */
@@ -43,6 +54,12 @@ export interface Truck {
   /** Elements applied in Park. */
   parkElements: string[]
   shiftChart: ShiftChart
+  /** Lever positions below D, if the truck has them. */
+  ranges?: Partial<Record<ManualRange, RangeRule>>
+  /** Gears that engine-brake when you lift off, for each lever position the truck has. */
+  engineBraking: Partial<Record<'D' | ManualRange, number[]>>
+  /** The one-way clutch that freewheels in each gear that can't engine-brake (to draw true speeds while coasting). */
+  freewheelElement?: Record<number, string>
   lockup: LockupRule
   converter: ConverterParams
   idleRpm: number

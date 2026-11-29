@@ -26,6 +26,24 @@ export const c1500: Truck = {
     },
     down: { 4: 1122, 3: 762, 2: 381 },
   },
+  /**
+   * ATSG application chart: 3 (D3) and 2 apply the overrun clutch, which
+   * bypasses the forward sprag; 1 also applies the lo/rev clutch. In 2, 1st is
+   * blocked electronically. The chart's "2nd above about 50 km/h in 1" is left
+   * to the over-rev guard (about 60 km/h).
+   */
+  ranges: {
+    '3': { lowest: 1, highest: 3, extra: { 1: ['overrun'], 2: ['overrun'], 3: ['overrun'] } },
+    '2': { lowest: 2, highest: 2, extra: { 2: ['overrun'], 3: ['overrun'] } },
+    '1': { lowest: 1, highest: 1, extra: { 1: ['overrun', 'loRev'], 2: ['overrun'], 3: ['overrun'] } },
+  },
+  /**
+   * In D only 4th engine-brakes: in 1st–3rd the forward sprag overruns and the
+   * lo/roller freewheels. The overrun clutch adds 2nd and 3rd; the lo/rev clutch
+   * adds 1st. (Higher gears appear only briefly while a downshift waits.)
+   */
+  engineBraking: { D: [4], '3': [2, 3, 4], '2': [2, 3, 4], '1': [1, 2, 3, 4] },
+  freewheelElement: { 1: 'loRoller', 2: 'forward', 3: 'forward' },
   lockup: { minGear: 3, onKmh: 55, onMaxThrottle: 0.35, offKmh: 45, offThrottle: 0.55, minSpeedRatio: 0.8 },
   converter: REPRESENTATIVE_CONVERTER,
   idleRpm: 650,

@@ -2,7 +2,7 @@ import { converterState } from './converter'
 import type { ConverterParams, ConverterState } from './converter'
 import { solveSpeeds } from './solver'
 import { forwardGears, ratioOf } from './truck'
-import type { ShiftChart, Truck } from './truck'
+import type { ManualRange, ShiftChart, Truck } from './truck'
 import { c1500 } from './trucks/c1500'
 
 /**
@@ -16,7 +16,8 @@ import { c1500 } from './trucks/c1500'
  * manufacturer data, and the UI must say so.
  */
 
-export type Selector = 'P' | 'R' | 'N' | 'D'
+/** Lever positions. 3, 2 and 1 exist only on trucks with `ranges` (the 4L60-E). */
+export type Selector = 'P' | 'R' | 'N' | 'D' | ManualRange
 /** Forward gear number, 1 upwards. */
 export type Gear = number
 export type LockupMode = 'auto' | 'on' | 'off'
@@ -46,6 +47,24 @@ export interface DriveState {
   /** Seconds before another shift is allowed (stops gear hunting). */
   shiftTimer: number
   selector: Selector
+  /** A one-way clutch is overrunning: the wheels coast, cut off from the engine. */
+  freewheeling: boolean
+}
+
+/** D, 3, 2 and 1 all drive forwards. */
+export const isForward = (sel: Selector) => sel === 'D' || sel === '3' || sel === '2' || sel === '1'
+
+/** Lowest and highest gear a lever position allows. */
+function gearRange(sel: Selector, p: Truck): { lowest: number; highest: number } {
+  const rule = sel === '3' || sel === '2' || sel === '1' ? p.ranges?.[sel] : undefined
+  return rule ?? { lowest: 1, highest: forwardGears(p.transmission) }
+}
+
+/** Can this gear engine-brake in this lever position? */
+function engineBrakes(sel: Selector, gear: Gear, p: Truck): boolean {
+  if (!isForward(sel)) return true
+  const key = sel as 'D' | ManualRange
+  return (p.engineBraking[key] ?? p.engineBraking.D ?? []).includes(gear)
 }
 
 /** Output rpm above which the gearbox shifts up out of `gear`. */
@@ -113,7 +132,7 @@ export function effectiveSelector(requested: Selector, speed: number): Selector 
 }
 
 export function initialState(p: Truck = c1500): DriveState {
-  return { engineRpm: p.idleRpm, turbineRpm: 0, speed: 0, gear: 1, lockupEngaged: false, shiftTimer: 0, selector: 'D' }
+  return { engineRpm: p.idleRpm, turbineRpm: 0, speed: 0, gear: 1, lockupEngaged: false, shiftTimer: 0, selector: 'D', freewheeling: false }
 }
 
 function interpolate(curve: Array<[number, number]>, x: number): number {
@@ -142,7 +161,7 @@ const outputRpmOf = (speed: number, p: Truck) => (Math.abs(speed) / p.wheelRadiu
 
 /** Overall ratio engine-side ÷ wheels for the current selector and gear (0 when not driving). */
 function overallRatio(selector: Selector, gear: Gear, p: Truck): number {
-  if (selector === 'D') return ratioOf(p.transmission, String(gear)) * p.axleRatio
+  if (isForward(selector)) return ratioOf(p.transmission, String(gear)) * p.axleRatio
   if (selector === 'R') return ratioOf(p.transmission, 'R') * p.axleRatio // negative: wheels turn backwards
   return 0
 }
@@ -154,10 +173,14 @@ function overallRatio(selector: Selector, gear: Gear, p: Truck): number {
 export function simulate(state: DriveState, inp: DriveInputs, dt: number, p: Truck = c1500): DriveState {
   let s = { ...state }
 
-  // Selector change: pick a sensible gear when going into Drive.
+  // Selector change: pick a sensible gear when going into a forward range from P, R or N.
+  // Moving between D, 3, 2 and 1 keeps the gear; the shift logic steps down when it's safe.
   const selector = effectiveSelector(inp.selector, s.speed)
   if (selector !== s.selector) {
-    if (selector === 'D') s.gear = gearForSpeed(outputRpmOf(s.speed, p), inp.throttle * 100, p)
+    if (isForward(selector) && !isForward(s.selector)) {
+      const { lowest, highest } = gearRange(selector, p)
+      s.gear = Math.min(highest, Math.max(lowest, gearForSpeed(outputRpmOf(s.speed, p), inp.throttle * 100, p)))
+    }
     s.lockupEngaged = false
     s.selector = selector
   }
@@ -192,7 +215,21 @@ function physicsStep(s: DriveState, inp: DriveInputs, dt: number, p: Truck): Dri
     engineRpm = Math.max(0, we / RPM_TO_RAD)
     turbineRpm = Math.max(0, wt / RPM_TO_RAD)
     speed = s.selector === 'P' ? 0 : coast(speed, 0, brakeForce, resist, m, dt)
-    return { ...s, engineRpm, turbineRpm, speed }
+    return { ...s, engineRpm, turbineRpm, speed, freewheeling: false }
+  }
+
+  // Lifting off in a gear that can't engine-brake: a one-way clutch overruns, so
+  // the wheels coast on their own and the engine and turbine spin down as in Neutral.
+  const gearTurbine = (speed / p.wheelRadiusM) * (gr / RPM_TO_RAD)
+  const wouldPullEngine = s.lockupEngaged ? engineTorque(engineRpm, inp.throttle, p) < 0 : gearTurbine > engineRpm
+  if (isForward(s.selector) && speed > 0 && wouldPullEngine && !engineBrakes(s.selector, s.gear, p)) {
+    const conv = converterState(engineRpm, turbineRpm, converterFor(p, inp.fault))
+    const we = engineRpm * RPM_TO_RAD + ((engineTorque(engineRpm, inp.throttle, p) - conv.pumpTorque) / p.engineInertia) * dt
+    const wt = turbineRpm * RPM_TO_RAD + ((conv.turbineTorque - (0.5 + 0.002 * turbineRpm)) / p.turbineInertia) * dt
+    engineRpm = Math.max(0, we / RPM_TO_RAD)
+    turbineRpm = Math.min(gearTurbine, Math.max(0, wt / RPM_TO_RAD)) // can't outrun the gear it's freewheeling from
+    speed = coast(speed, 0, brakeForce, resist, m, dt)
+    return { ...s, engineRpm, turbineRpm, speed, lockupEngaged: false, freewheeling: true }
   }
 
   if (s.lockupEngaged) {
@@ -202,7 +239,7 @@ function physicsStep(s: DriveState, inp: DriveInputs, dt: number, p: Truck): Dri
     const mEq = m + p.engineInertia * (gr / p.wheelRadiusM) ** 2
     speed = coast(speed, drive, brakeForce, resist, mEq, dt)
     turbineRpm = (speed / p.wheelRadiusM) * (gr / RPM_TO_RAD)
-    return { ...s, speed, turbineRpm, engineRpm: turbineRpm }
+    return { ...s, speed, turbineRpm, engineRpm: turbineRpm, freewheeling: false }
   }
 
   // Converter slipping: engine and car are linked only through the oil.
@@ -213,7 +250,7 @@ function physicsStep(s: DriveState, inp: DriveInputs, dt: number, p: Truck): Dri
   const drive = clamp((conv.turbineTorque * gr * p.driveEfficiency) / p.wheelRadiusM, traction)
   speed = coast(speed, drive, brakeForce, resist, m, dt)
   turbineRpm = (speed / p.wheelRadiusM) * (gr / RPM_TO_RAD)
-  return { ...s, engineRpm, turbineRpm, speed }
+  return { ...s, engineRpm, turbineRpm, speed, freewheeling: false }
 }
 
 const clamp = (f: number, limit: number) => Math.max(-limit, Math.min(limit, f))
@@ -245,29 +282,38 @@ function coast(
 
 function shiftLogic(s: DriveState, inp: DriveInputs, dt: number, p: Truck): DriveState {
   const next = { ...s, shiftTimer: Math.max(0, s.shiftTimer - dt) }
-  if (s.selector !== 'D' || next.shiftTimer > 0) return next
+  if (!isForward(s.selector) || next.shiftTimer > 0) return next
   const tps = inp.throttle * 100
   const out = outputRpmOf(s.speed, p)
   const turbineIn = (g: Gear) => out * ratioOf(p.transmission, String(g))
+  const safe = (g: Gear) => turbineIn(g) < p.revLimitRpm - 400
   const shift = (gear: Gear) => ({ ...next, gear, shiftTimer: SHIFT_DWELL, lockupEngaged: false })
+  const { lowest, highest } = gearRange(s.selector, p)
 
-  if (s.gear < forwardGears(p.transmission)) {
-    const overRev = turbineIn(s.gear) > p.revLimitRpm - 200
-    if (out > upshiftSpeed(s.gear, tps, p.shiftChart) || overRev) return shift(s.gear + 1)
+  // A lower lever position: below the range's lowest gear go up to it; above its
+  // highest step down one gear at a time, as soon as that won't over-rev.
+  if (s.gear < lowest) return shift(lowest)
+  if (s.gear > highest) return safe(s.gear - 1) ? shift(s.gear - 1) : next
+
+  const overRev = turbineIn(s.gear) > p.revLimitRpm - 200
+  // At the range's top gear only the over-rev guard can shift up (the chart: 2nd above about 50 km/h in 1).
+  if (s.gear < forwardGears(p.transmission) && (overRev || (s.gear < highest && out > upshiftSpeed(s.gear, tps, p.shiftChart)))) {
+    return shift(s.gear + 1)
   }
   // Shift down as many gears as the chart asks for at once (a kickdown can skip gears), never over-revving.
   let lower = s.gear
-  while (lower > 1 && out < downshiftSpeed(lower, tps, p.shiftChart) && turbineIn(lower - 1) < p.revLimitRpm - 400) lower--
+  while (lower > lowest && out < downshiftSpeed(lower, tps, p.shiftChart) && safe(lower - 1)) lower--
   if (lower < s.gear) return shift(lower)
   return next
 }
 
 function lockupLogic(s: DriveState, inp: DriveInputs, p: Truck): DriveState {
   const rule = p.lockup
-  const driving = s.selector === 'D' || s.selector === 'R'
+  const driving = isForward(s.selector) || s.selector === 'R'
   const kmh = Math.abs(s.speed) * 3.6
   let want = s.lockupEngaged
-  if (!driving || inp.lockup === 'off' || inp.fault === 'lockupDead') want = false
+  // A freewheeling gearbox has nothing to lock up to.
+  if (!driving || inp.lockup === 'off' || inp.fault === 'lockupDead' || s.freewheeling) want = false
   else if (inp.lockup === 'on') want = true
   else if (!s.lockupEngaged) {
     const sr = s.engineRpm > 0 ? s.turbineRpm / s.engineRpm : 0
@@ -300,6 +346,8 @@ export interface DriveReadout {
   /** Fuel use per distance while moving; null below walking pace. */
   fuelL100km: number | null
   fuelMpgUs: number | null
+  /** With the throttle closed and moving: is the engine braking, or is a one-way clutch letting the wheels run free? */
+  coasting: 'engineBraking' | 'freewheeling' | null
   /** The gearbox's engaged elements right now. */
   engaged: string[]
   /** Every gearbox shaft's speed in rpm (input = turbine). */
@@ -322,21 +370,35 @@ export function readout(s: DriveState, inp: DriveInputs, p: Truck = c1500): Driv
   let phase: Phase
   if (locked) phase = 'Locked'
   else if (inp.throttle < 0.05 && s.engineRpm < 900) phase = 'Idle'
-  else if ((selector === 'D' || selector === 'R') && conv.speedRatio < 0.1) phase = 'Stall'
+  else if ((isForward(selector) || selector === 'R') && conv.speedRatio < 0.1) phase = 'Stall'
   else if (conv.speedRatio < p.converter.couplingSpeedRatio) phase = 'Pulling away'
   else phase = 'Coupling'
 
   const box = p.transmission
-  const engaged = selector === 'D' ? box.gears[String(s.gear)] : selector === 'R' ? box.gears.R : selector === 'P' ? p.parkElements : []
+  const forward = isForward(selector)
+  const gearElements = forward ? box.gears[String(s.gear)] : selector === 'R' ? box.gears.R : selector === 'P' ? p.parkElements : []
+  // While freewheeling the one-way clutch isn't holding, so it isn't shown or solved as engaged.
+  const freeEl = s.freewheeling ? p.freewheelElement?.[s.gear] : undefined
+  const solveWith = freeEl ? gearElements.filter((e) => e !== freeEl) : gearElements
+  const range = selector === '3' || selector === '2' || selector === '1' ? p.ranges?.[selector] : undefined
+  const engaged = [...solveWith, ...(range?.extra[s.gear] ?? [])]
 
-  const driving = selector === 'D' || selector === 'R'
-  const solved = driving ? solveSpeeds(box, engaged, s.turbineRpm) : null
+  const driving = forward || selector === 'R'
+  const solved = driving ? solveSpeeds(box, solveWith, s.turbineRpm, freeEl ? outputRpmOf(s.speed, p) : undefined) : null
   const shafts =
     solved && solved.determined
       ? solved.shafts
       : Object.fromEntries(Object.keys(box.shafts).map((k) => [k, k === box.input ? s.turbineRpm : 0]))
 
   const kmh = s.speed * 3.6
+  const coasting =
+    !forward || inp.throttle > 0.02 || Math.abs(kmh) < 3
+      ? null
+      : s.freewheeling
+        ? 'freewheeling'
+        : (locked ? engineTorque(s.engineRpm, inp.throttle, p) < 0 : s.turbineRpm > s.engineRpm)
+          ? 'engineBraking'
+          : null
   // Willans line: fuel power = (flywheel power + friction and pumping) ÷ efficiency.
   const w = s.engineRpm * RPM_TO_RAD
   const flywheelW = Math.max(0, engineTorque(s.engineRpm, inp.throttle, p)) * w
@@ -345,7 +407,7 @@ export function readout(s: DriveState, inp: DriveInputs, p: Truck = c1500): Driv
   const moving = Math.abs(kmh) >= FUEL_PER_DISTANCE_KMH
   const fuelL100km = moving ? (fuelLph / Math.abs(kmh)) * 100 : null
   return {
-    gearLabel: selector === 'D' ? String(s.gear) : selector,
+    gearLabel: forward ? String(s.gear) : selector,
     engineRpm: s.engineRpm,
     turbineRpm: s.turbineRpm,
     outputRpm: outputRpmOf(s.speed, p),
@@ -358,6 +420,7 @@ export function readout(s: DriveState, inp: DriveInputs, p: Truck = c1500): Driv
     fuelLph,
     fuelL100km,
     fuelMpgUs: fuelL100km ? 235.215 / fuelL100km : null,
+    coasting,
     engaged,
     shafts,
   }

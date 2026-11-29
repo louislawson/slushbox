@@ -298,3 +298,81 @@ describe('converter faults (Phase 4; representative)', () => {
     expect(history.some((s) => s.lockupEngaged)).toBe(false)
   })
 })
+
+describe('manual ranges and engine braking (ATSG application chart)', () => {
+  /** Accelerate at full throttle in `selector` until `kmh`, then lift off for `seconds`. */
+  function liftOff(selector: DriveInputs['selector'], kmh: number, seconds: number, truck: Truck = c1500) {
+    let s = initialState(truck)
+    while (s.speed * 3.6 < kmh) s = simulate(s, inputs({ throttle: 1, selector }), 1 / 60, truck)
+    for (let t = 0; t < seconds; t += 1 / 60) s = simulate(s, inputs({ selector }), 1 / 60, truck)
+    return { state: s, readout: readout(s, inputs({ selector }), truck) }
+  }
+
+  it('in D, lifting off in 1st freewheels: the engine drops to idle and the truck rolls on', () => {
+    const { state, readout: r } = liftOff('D', 15, 2)
+    expect(state.gear).toBe(1)
+    expect(r.coasting).toBe('freewheeling')
+    expect(state.engineRpm).toBeLessThan(800)
+    expect(r.engaged).not.toContain('loRoller') // it's overrunning, not holding
+  })
+
+  it('in 1, lifting off engine-brakes: the revs stay up and the truck slows faster', () => {
+    const d = liftOff('D', 15, 2)
+    const one = liftOff('1', 15, 2)
+    expect(one.readout.coasting).toBe('engineBraking')
+    expect(one.state.engineRpm).toBeGreaterThan(900) // held well above the 650 idle
+    expect(one.state.speed).toBeLessThan(d.state.speed - 0.3)
+    expect(one.readout.engaged).toEqual(expect.arrayContaining(['overrun', 'loRev']))
+  })
+
+  it('engine-brakes in D 4th and in 3rd with the lever in 3', () => {
+    let s = initialState()
+    for (let t = 0; t < 60; t += 1 / 60) s = simulate(s, inputs({ throttle: 0.25 }), 1 / 60)
+    expect(s.gear).toBe(4)
+    s = simulate(s, inputs(), 1 / 60)
+    expect(readout(s, inputs()).coasting).toBe('engineBraking')
+
+    let three = initialState()
+    for (let t = 0; t < 30; t += 1 / 60) three = simulate(three, inputs({ throttle: 0.3, selector: '3' }), 1 / 60)
+    expect(three.gear).toBe(3)
+    for (let t = 0; t < 1; t += 1 / 60) three = simulate(three, inputs({ selector: '3' }), 1 / 60)
+    expect(readout(three, inputs({ selector: '3' })).coasting).toBe('engineBraking')
+  })
+
+  it('in 2 it pulls away in 2nd (1st is blocked)', () => {
+    const { history } = run(5, inputs({ throttle: 0.4, selector: '2' }))
+    expect(history.every((s) => s.gear === 2)).toBe(true)
+  })
+
+  it('the 8-speed has no one-way clutches, so it engine-brakes even in 1st', () => {
+    const { state, readout: r } = liftOff('D', 9, 0.5, ram1500)
+    expect(state.gear).toBe(1)
+    expect(r.coasting).toBe('engineBraking')
+    expect(state.freewheeling).toBe(false)
+  })
+})
+
+describe('coasting from a locked-up cruise in D', () => {
+  it('lifting off in a freewheeling gear releases lock-up, even with Lock-up forced On', () => {
+    let s = initialState()
+    while (s.speed * 3.6 < 40) s = simulate(s, inputs({ throttle: 0.3, lockup: 'on' }), 1 / 60)
+    for (let t = 0; t < 2; t += 1 / 60) {
+      s = simulate(s, inputs({ lockup: 'on' }), 1 / 60)
+      expect(() => readout(s, inputs({ lockup: 'on' }))).not.toThrow()
+    }
+    expect(s.gear).toBeLessThan(4)
+    expect(s.lockupEngaged).toBe(false)
+    expect(readout(s, inputs({ lockup: 'on' })).coasting).toBe('freewheeling')
+  })
+
+  it('upshifting into 4th while coasting is fine, and 4th then engine-brakes', () => {
+    let s = initialState()
+    for (let t = 0; t < 40; t += 1 / 60) s = simulate(s, inputs({ throttle: 0.4, lockup: 'on' }), 1 / 60)
+    for (let t = 0; t < 2; t += 1 / 60) {
+      s = simulate(s, inputs(), 1 / 60)
+      expect(() => readout(s, inputs())).not.toThrow()
+    }
+    expect(s.gear).toBe(4)
+    expect(readout(s, inputs()).coasting).toBe('engineBraking')
+  })
+})

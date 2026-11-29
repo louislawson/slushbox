@@ -32,6 +32,8 @@ export const ram1500: Truck = {
     },
     down: { 2: 256, 3: 380, 4: 480, 5: 623, 6: 800, 7: 954, 8: 1199 },
   },
+  // No one-way clutches, so it engine-brakes in every gear.
+  engineBraking: { D: [1, 2, 3, 4, 5, 6, 7, 8] },
   // ZF: the lock-up clutch "can be applied very early on". The exact numbers are ours.
   lockup: { minGear: 2, onKmh: 20, onMaxThrottle: 0.35, offKmh: 15, offThrottle: 0.55, minSpeedRatio: 0.5 },
   // The same representative converter gives a plausible stall speed (about 2,300 rpm) with the Hemi.

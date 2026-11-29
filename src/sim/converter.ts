@@ -42,9 +42,25 @@ export const REPRESENTATIVE_CONVERTER: ConverterParams = {
 
 /**
  * Converter state for a pump (engine) speed and turbine (gearbox input) speed in rpm.
- * v1 has no coasting, so a turbine running at or above pump speed transmits no torque.
+ * When the turbine runs faster than the pump (coasting), the oil flows the
+ * other way and it acts as a plain fluid coupling driven from the turbine
+ * side (representative): the pump torque is negative, so the wheels turn the
+ * engine and its friction does the engine braking.
  */
 export function converterState(pumpRpm: number, turbineRpm: number, p: ConverterParams): ConverterState {
+  if (turbineRpm > pumpRpm && turbineRpm > 0) {
+    const back = Math.max(pumpRpm, 0) / turbineRpm // the speed ratio seen from the turbine side
+    const capacity = back <= p.capacityFlatUntil ? 1 : Math.max(0, (1 - back) / (1 - p.capacityFlatUntil))
+    const torque = (turbineRpm / p.kFactor) ** 2 * capacity
+    return {
+      speedRatio: pumpRpm > 0 ? turbineRpm / pumpRpm : Infinity,
+      torqueRatio: 1,
+      pumpTorque: -torque,
+      turbineTorque: -torque,
+      efficiency: 0,
+      statorLocked: false,
+    }
+  }
   if (pumpRpm <= 0) {
     return { speedRatio: 0, torqueRatio: p.stallTorqueRatio, pumpTorque: 0, turbineTorque: 0, efficiency: 0, statorLocked: true }
   }

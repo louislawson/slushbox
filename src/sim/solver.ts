@@ -9,11 +9,16 @@ const EPS = 1e-9
  * s·ωS + r·ωR = (s + r)·ωC. The input shaft speed is fixed, each brake holds a
  * shaft at zero, and each clutch makes two shafts equal. The resulting small
  * linear system is solved by Gaussian elimination.
+ *
+ * `outputSpeed` fixes the output shaft too. That's for a one-way clutch
+ * freewheeling: with it left out of `engaged`, input and output turn
+ * independently and both speeds are known.
  */
 export function solveSpeeds(
   config: TransmissionConfig,
   engaged: readonly string[],
   inputSpeed = 1,
+  outputSpeed?: number,
 ): SpeedResult {
   const memberShaft = validate(config, engaged)
   const shaftIds = Object.keys(config.shafts)
@@ -37,6 +42,7 @@ export function solveSpeeds(
     ])
   }
   row([[config.input, 1]], inputSpeed)
+  if (outputSpeed !== undefined) row([[config.output, 1]], outputSpeed)
   for (const id of engaged) {
     const el = config.elements[id]
     if (el.kind === 'brake') row([[el.shaft, 1]])

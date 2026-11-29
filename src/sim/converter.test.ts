@@ -51,10 +51,16 @@ describe('torque converter (representative curves)', () => {
     expect(s.efficiency).toBeCloseTo(s.speedRatio * s.torqueRatio, 9)
   })
 
-  it('handles a stopped engine and a turbine outrunning the pump (no coasting in v1)', () => {
+  it('handles a stopped engine', () => {
     expect(converterState(0, 0, params).pumpTorque).toBe(0)
+  })
+
+  it('when coasting (turbine outrunning the pump) the wheels drive the engine through the oil', () => {
     const overrun = converterState(1000, 1200, params)
-    expect(overrun.speedRatio).toBe(1)
-    expect(overrun.turbineTorque).toBe(0)
+    expect(overrun.pumpTorque).toBeLessThan(0) // the engine is being turned, not turning
+    expect(overrun.turbineTorque).toBeLessThan(0) // the gearbox is being held back: engine braking
+    expect(overrun.torqueRatio).toBe(1)
+    // The closer the two speeds, the less torque passes, as in any fluid coupling.
+    expect(Math.abs(converterState(1150, 1200, params).pumpTorque)).toBeLessThan(Math.abs(overrun.pumpTorque))
   })
 })

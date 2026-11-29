@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { silenceEngineSound, updateEngineSound } from '../audio/engineSound'
-import { cardText, controlText, phaseLines } from '../content/gearbox'
+import { cardText, controlText, faultText, phaseLines } from '../content/gearbox'
 import { panelText } from '../content/parts'
 import type { PartId } from '../content/parts'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import type { DriveInputs, DriveReadout, LockupMode, Selector } from '../sim/drivetrain'
+import type { ConverterFault, DriveInputs, DriveReadout, LockupMode, Selector } from '../sim/drivetrain'
 import { solveTorques } from '../sim/solver'
 import { useLabelRegistry } from '../three/labelTypes'
 import { LabelLayer } from '../three/labels'
@@ -29,7 +29,7 @@ const PANEL_WIDTH_PX = 352
 
 /** A gearbox screen (4-speed or 8-speed): the 3D gearbox, the gear card and the control cluster. */
 export function Gearbox({ view }: { view: GearboxView }) {
-  const [inputs, setInputs] = useState<DriveInputs>({ throttle: 0, brake: 1, selector: 'D', lockup: 'auto' })
+  const [inputs, setInputs] = useState<DriveInputs>({ throttle: 0, brake: 1, selector: 'D', lockup: 'auto', fault: 'none' })
   const { state, readout } = useDriveSim(inputs, view.truck)
   const { Scene } = view
   // Engine hum follows rpm and throttle (silent unless the visitor turned sound on).
@@ -111,12 +111,14 @@ export function Gearbox({ view }: { view: GearboxView }) {
             partIds={view.partIds}
             thingsToTry={view.thingsToTry}
             note={view.note}
+            fault={inputs.fault ?? 'none'}
+            onFault={(fault) => set({ fault })}
             selected={selected}
             onSelect={setSelected}
             onClose={closePanel}
           />
         )}
-        <GearCard view={view} readout={readout} inputs={inputs} onLockup={(lockup) => set({ lockup })} />
+        <GearCard view={view} readout={readout} inputs={inputs} onLockup={(lockup) => set({ lockup })} onFix={() => set({ fault: 'none' })} />
       </section>
 
       <div className={styles.cluster}>
@@ -160,8 +162,16 @@ export function Gearbox({ view }: { view: GearboxView }) {
 }
 
 /** Top-left card: gear, engine speed, road speed, what the converter is doing, and the lock-up control. */
-function GearCard(props: { view: GearboxView; readout: DriveReadout; inputs: DriveInputs; onLockup: (mode: LockupMode) => void }) {
+function GearCard(props: {
+  view: GearboxView
+  readout: DriveReadout
+  inputs: DriveInputs
+  onLockup: (mode: LockupMode) => void
+  onFix: () => void
+}) {
   const { view, readout: r, inputs } = props
+  const fault: ConverterFault = inputs.fault ?? 'none'
+  const freewheeling = fault === 'statorFreewheel' && (r.phase === 'Stall' || r.phase === 'Pulling away')
   const gear = r.gearLabel === 'P' || r.gearLabel === 'R' || r.gearLabel === 'N' ? r.gearLabel : `D · ${r.gearLabel}`
   const waiting = inputs.selector !== r.gearLabel && inputs.selector !== 'D'
   return (
@@ -173,6 +183,14 @@ function GearCard(props: { view: GearboxView; readout: DriveReadout; inputs: Dri
         {gear}
       </p>
       {waiting && <p className={styles.waiting}>{cardText.waitingFor(inputs.selector)}</p>}
+      {fault !== 'none' && (
+        <p className={styles.broken}>
+          <span>{faultText.broken[fault]}</span>
+          <button type="button" className={styles.fix} onClick={props.onFix}>
+            {faultText.fix}
+          </button>
+        </p>
+      )}
       <p className={styles.figures}>
         {rpm(r.engineRpm)} rpm · {Math.abs(r.speedKmh).toFixed(0)} km/h ({Math.abs(r.speedMph).toFixed(0)} mph)
       </p>
@@ -180,7 +198,7 @@ function GearCard(props: { view: GearboxView; readout: DriveReadout; inputs: Dri
         <span className={styles.phaseName}>
           {cardText.converter}: {r.phase}
         </span>
-        <span className={styles.phaseLine}>{phaseLines[r.phase]}</span>
+        <span className={styles.phaseLine}>{freewheeling ? faultText.freewheelPhaseLine : phaseLines[r.phase]}</span>
       </p>
       <p>
         {cardText.heat}: <strong>{r.heatKw.toFixed(1)} kW</strong>

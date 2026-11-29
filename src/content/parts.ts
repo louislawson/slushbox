@@ -254,6 +254,7 @@ export const thingsToTry: string[] = [
   'Hold a steady 100 km/h and read the fuel: about 17 US mpg, close to the real truck. Then try 60 and 120 km/h.',
   'Floor it from a standstill. It holds each gear longer and never takes 4th at full throttle, just like the real 4L60-E.',
   'Stop, then pick R. The reverse input and lo/reverse clutches take over, and the reaction set does the work.',
+  'Break the stator above, then do a stall test: the revs stall about 450 lower, and it pulls away as if it were in 2nd.',
   'Click any part to find out what it does.',
 ]
 
@@ -265,6 +266,7 @@ export const eightSpeedThingsToTry: string[] = [
   'From that cruise, floor it. It kicks straight down from 8th to 4th.',
   'Look at 1st gear: only gearset 4 is lit, because it makes 1st on its own.',
   'Keep the brake on and floor it for a stall test, then compare the stall speed with the 4-speed.',
+  'Break the stator above, then do a stall test: the revs stall about 500 lower. Pulling away it hardly notices, because its short 1st gear and early lock-up barely need the converter.',
   'Click any part to find out what it does.',
 ]
 

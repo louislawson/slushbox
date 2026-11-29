@@ -54,6 +54,38 @@
   color: var(--color-warning-text);
 }
 
+/* "Broken: …" line while a converter fault is on, with a small Fix button. */
+.broken {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+  margin-top: 4px !important;
+  font-weight: 650;
+  color: var(--color-warning-text);
+}
+
+.fix {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  background: var(--color-backdrop);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  padding: 2px 12px;
+  cursor: pointer;
+}
+
+.fix:hover {
+  border-color: var(--color-ink);
+}
+
+.fix:focus-visible {
+  outline: 3px solid var(--color-cobalt);
+  outline-offset: 2px;
+}
+
 .figures {
   margin-top: 2px !important;
   font-weight: 600;
@@ -319,6 +351,43 @@
   margin-top: calc(var(--space) * 2);
   box-shadow: none;
   background: var(--color-backdrop);
+}
+
+/* "Break something": a native dropdown in the house style. */
+.breakIt {
+  display: grid;
+  gap: 4px;
+  margin-bottom: calc(var(--space) * 2);
+  font-weight: 700;
+}
+
+.breakIt select {
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 2px solid var(--color-line);
+  border-radius: 12px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.breakIt select:hover {
+  border-color: var(--color-ink);
+}
+
+.breakIt select:focus-visible {
+  outline: 3px solid var(--color-cobalt);
+  outline-offset: 2px;
+}
+
+.faultAbout {
+  margin: calc(var(--space) * -1) 0 calc(var(--space) * 2);
+  font-size: 0.92rem;
+}
+
+.faultAbout p {
+  margin: 0 0 var(--space);
 }
 
 .tips {

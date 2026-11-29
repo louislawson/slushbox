@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { faultText } from '../content/gearbox'
 import { panelText, parts } from '../content/parts'
+import type { ConverterFault } from '../sim/drivetrain'
 import type { PartId } from '../content/parts'
 import styles from './Gearbox.module.css'
+
+const FAULTS: ConverterFault[] = ['none', 'statorFreewheel', 'lockupDead']
 
 /**
  * The right-hand panel. With a part selected it explains that part (plain
@@ -13,11 +17,13 @@ export function PartsPanel(props: {
   partIds: readonly PartId[]
   thingsToTry: readonly string[]
   note: string
+  fault: ConverterFault
+  onFault: (fault: ConverterFault) => void
   selected: PartId | null
   onSelect: (id: PartId | null) => void
   onClose: () => void
 }) {
-  const { partIds, thingsToTry, note, selected, onSelect, onClose } = props
+  const { partIds, thingsToTry, note, fault, onFault, selected, onSelect, onClose } = props
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Move focus to the new heading so keyboard and screen-reader users land on the content.
@@ -68,6 +74,23 @@ export function PartsPanel(props: {
           <h2 className={styles.panelTitle} ref={headingRef} tabIndex={-1}>
             {panelText.tipsTitle}
           </h2>
+          <label className={styles.breakIt}>
+            <span>{faultText.label}</span>
+            <select value={fault} onChange={(e) => onFault(e.target.value as ConverterFault)}>
+              {FAULTS.map((f) => (
+                <option key={f} value={f}>
+                  {faultText.options[f]}
+                </option>
+              ))}
+            </select>
+          </label>
+          {fault !== 'none' && (
+            <div className={styles.faultAbout}>
+              {faultText.about[fault].map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          )}
           <ul className={styles.tips}>
             {thingsToTry.map((t) => (
               <li key={t}>{t}</li>

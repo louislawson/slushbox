@@ -71,6 +71,37 @@ export const cardText = {
     `Fuel: the engine burns fuel for the power it sends to the gearbox, plus its own friction and pumping losses, which grow with rpm. The same power at lower revs wastes less, which is why lock-up and taller gears save fuel. Tuned so a steady 100 km/h is close to the real truck’s official highway figure of about ${epaMpg} US mpg.`,
 }
 
+/** "Break something": the converter faults you can try (docs/PLAN.md Phase 4). */
+export const faultText = {
+  label: 'Break something',
+  options: {
+    none: 'Nothing',
+    statorFreewheel: 'Stator freewheels',
+    lockupDead: 'Lock-up won’t apply',
+  },
+  /** Shown on the readout card while a fault is on. */
+  broken: {
+    statorFreewheel: 'Broken: stator freewheeling',
+    lockupDead: 'Broken: lock-up won’t apply',
+  },
+  fix: 'Fix',
+  /** Under the dropdown: what broke, what to try, what a mechanic would notice. */
+  about: {
+    statorFreewheel: [
+      'The stator’s one-way clutch has worn out, so the stator spins freely both ways. It can’t turn the oil round any more, so nothing multiplies the torque: watch it spin all the time.',
+      'Try a stall test: the revs stall about 450 lower on the 4-speed and 500 lower on the 8-speed. The 4-speed also pulls away as if it were in 2nd. The 8-speed hardly notices, because its short 1st gear and early lock-up barely lean on the converter.',
+      'A mechanic spots this from a stall speed a few hundred rpm low with normal driving at cruise. The fix is a new converter.',
+    ],
+    lockupDead: [
+      'The lock-up clutch won’t apply, as if its solenoid had failed. Setting Lock-up to On makes no difference.',
+      'Try a steady cruise: the revs, oil heating and fuel never come down, because the converter keeps slipping.',
+      'A mechanic would check the lock-up solenoid and its wiring before blaming the converter.',
+    ],
+  },
+  /** Replaces the converter line while the stator freewheels (stall and pulling away). */
+  freewheelPhaseLine: 'The stator is spinning free, so nothing multiplies the torque.',
+}
+
 export const controlText = {
   throttle: 'Throttle',
   brakeOn: 'Brake on',

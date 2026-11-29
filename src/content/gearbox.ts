@@ -29,6 +29,16 @@ export const sixSpeedElementLabels: Record<string, string> = {
   D: 'Brake D',
 }
 
+/** Short on-screen names for the TH350's clutches, band and one-way clutches. */
+export const threeSpeedElementLabels: Record<string, string> = {
+  forward: 'Forward clutch',
+  direct: 'Direct clutch',
+  intermediate: 'Intermediate clutch + sprag',
+  overrunBand: 'Overrun band',
+  lowRoller: 'Low roller',
+  lowRev: 'Low/reverse clutch',
+}
+
 export const groupLabels = {
   converter: 'Torque converter',
   inputSet: 'Input set',
@@ -37,6 +47,7 @@ export const groupLabels = {
   gearset: (n: number) => `Gearset ${n}`,
   allGearsets: 'Gearsets 1–4',
   frontSet: 'Front set',
+  rearSet: 'Rear set',
   ravigneaux: 'Ravigneaux set',
 }
 
@@ -50,6 +61,8 @@ export const representativeNotes = {
     'Engine curve, vehicle, converter, shift-point and fuel numbers are representative, not manufacturer data. Gear ratios and clutch use are the real ZF 8HP70.',
   sixSpeed:
     'Engine curve, car, converter, shift-point and fuel numbers are representative, not manufacturer data. Gear ratios and clutch use are the real ZF 6HP26.',
+  threeSpeed:
+    'Engine curve, truck, converter, shift-point and fuel numbers are representative, not manufacturer data. Gear ratios and clutch use are the real TH350.',
 }
 
 /** One line per converter state, shown under the state name in the gear card. */
@@ -68,6 +81,9 @@ export const coastingText = {
   freewheeling: 'A one-way clutch lets the wheels run free: no engine braking.',
 }
 
+const FUEL_MODEL =
+  'Fuel: the engine burns fuel for the power it sends to the gearbox, plus its own friction and pumping losses, which grow with rpm. The same power at lower revs wastes less, which is why lock-up and taller gears save fuel.'
+
 export const cardText = {
   converter: 'Converter',
   heat: 'Oil heating',
@@ -85,9 +101,13 @@ export const cardText = {
     engine: 'Engine power',
     fuelRate: 'Fuel burn',
   },
-  /** `official` is the vehicle's EPA highway figure, already in the visitor's units. */
-  fuelNote: (official: string) =>
-    `Fuel: the engine burns fuel for the power it sends to the gearbox, plus its own friction and pumping losses, which grow with rpm. The same power at lower revs wastes less, which is why lock-up and taller gears save fuel. Tuned so a steady 100 km/h is close to the real vehicle’s official highway figure of about ${official}.`,
+  /** `figure` is already in the visitor's units; `official` says whether it's the vehicle's EPA highway figure. */
+  fuelNote: (figure: string, official: boolean) =>
+    `${FUEL_MODEL} ${
+      official
+        ? `Tuned so a steady 100 km/h is close to the real vehicle’s official highway figure of about ${figure}.`
+        : `There’s no official figure for it, so it’s tuned so a steady 100 km/h gives about ${figure}, typical of the period.`
+    }`,
 }
 
 /** The units setting for the live readouts (docs/PLAN.md Phase 8). */

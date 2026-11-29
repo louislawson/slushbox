@@ -1,22 +1,34 @@
 import type { ComponentType } from 'react'
 import { representativeNotes } from '../content/gearbox'
-import { eightSpeedParts, eightSpeedThingsToTry, fourSpeedParts, sixSpeedParts, sixSpeedThingsToTry, thingsToTry } from '../content/parts'
+import {
+  eightSpeedParts,
+  eightSpeedThingsToTry,
+  fourSpeedParts,
+  sixSpeedParts,
+  sixSpeedThingsToTry,
+  thingsToTry,
+  threeSpeedParts,
+  threeSpeedThingsToTry,
+} from '../content/parts'
 import type { PartId } from '../content/parts'
 import type { Selector } from '../sim/drivetrain'
 import type { Truck } from '../sim/truck'
 import { bmw545i } from '../sim/trucks/bmw545i'
+import { c10 } from '../sim/trucks/c10'
 import { c1500 } from '../sim/trucks/c1500'
 import { ram1500 } from '../sim/trucks/ram1500'
 import type { LabelSpec } from '../three/labelTypes'
 import { EightSpeedScene } from './EightSpeedScene'
 import { GearboxScene } from './GearboxScene'
 import { SixSpeedScene } from './SixSpeedScene'
+import { ThreeSpeedScene } from './ThreeSpeedScene'
 import { fourSpeedFocus, gearboxLabels } from './layout'
+import { threeSpeedFocus, threeSpeedLabels } from './layout3'
 import { sixSpeedFocus, sixSpeedLabels } from './layout6'
 import { eightSpeedFocus, eightSpeedLabels } from './layout8'
 import type { GearboxSceneProps } from './sceneParts'
 
-/** Everything that differs between the two gearbox screens. */
+/** Everything that differs between the gearbox screens. */
 export interface GearboxView {
   truck: Truck
   Scene: ComponentType<GearboxSceneProps>
@@ -30,8 +42,20 @@ export interface GearboxView {
   thingsToTry: readonly string[]
   /** The "representative numbers" note. */
   note: string
-  /** The truck's EPA highway figure the fuel model is tuned to, in US mpg. */
-  epaHighwayMpg: number
+  /** The fuel figure at a steady 100 km/h the fuel model is tuned to, in US mpg: the EPA highway figure, or a representative one when there's none. */
+  fuelTarget: { usMpg: number; official: boolean }
+}
+
+export const threeSpeed: GearboxView = {
+  truck: c10,
+  Scene: ThreeSpeedScene,
+  labels: threeSpeedLabels,
+  partIds: threeSpeedParts,
+  focus: threeSpeedFocus,
+  selectors: ['P', 'R', 'N', 'D', '2', '1'],
+  thingsToTry: threeSpeedThingsToTry,
+  note: representativeNotes.threeSpeed,
+  fuelTarget: { usMpg: 12.5, official: false },
 }
 
 export const fourSpeed: GearboxView = {
@@ -43,7 +67,7 @@ export const fourSpeed: GearboxView = {
   selectors: ['P', 'R', 'N', 'D', '3', '2', '1'],
   thingsToTry,
   note: representativeNotes.fourSpeed,
-  epaHighwayMpg: 17,
+  fuelTarget: { usMpg: 17, official: true },
 }
 export const sixSpeed: GearboxView = {
   truck: bmw545i,
@@ -54,7 +78,7 @@ export const sixSpeed: GearboxView = {
   selectors: ['P', 'R', 'N', 'D'],
   thingsToTry: sixSpeedThingsToTry,
   note: representativeNotes.sixSpeed,
-  epaHighwayMpg: 22,
+  fuelTarget: { usMpg: 22, official: true },
 }
 export const eightSpeed: GearboxView = {
   truck: ram1500,
@@ -65,5 +89,5 @@ export const eightSpeed: GearboxView = {
   selectors: ['P', 'R', 'N', 'D'],
   thingsToTry: eightSpeedThingsToTry,
   note: representativeNotes.eightSpeed,
-  epaHighwayMpg: 21,
+  fuelTarget: { usMpg: 21, official: true },
 }

@@ -22,13 +22,15 @@ export function PartsPanel(props: {
   note: string
   units: Units
   onUnits: (units: Units) => void
+  /** False for a gearbox without a lock-up clutch: "Lock-up won't apply" isn't offered. */
+  hasLockup: boolean
   fault: ConverterFault
   onFault: (fault: ConverterFault) => void
   selected: PartId | null
   onSelect: (id: PartId | null) => void
   onClose: () => void
 }) {
-  const { partIds, thingsToTry, note, units, onUnits, fault, onFault, selected, onSelect, onClose } = props
+  const { partIds, thingsToTry, note, units, onUnits, hasLockup, fault, onFault, selected, onSelect, onClose } = props
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Move focus to the new heading so keyboard and screen-reader users land on the content.
@@ -91,7 +93,7 @@ export function PartsPanel(props: {
           <label className={styles.breakIt}>
             <span>{faultText.label}</span>
             <select value={fault} onChange={(e) => onFault(e.target.value as ConverterFault)}>
-              {FAULTS.map((f) => (
+              {FAULTS.filter((f) => hasLockup || f !== 'lockupDead').map((f) => (
                 <option key={f} value={f}>
                   {faultText.options[f]}
                 </option>

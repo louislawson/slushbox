@@ -3,11 +3,11 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import styles from './App.module.css'
 import { startEngineSound, stopEngineSound } from './audio/engineSound'
 import { Gearbox } from './gearbox/Gearbox'
-import { eightSpeed, fourSpeed, sixSpeed } from './gearbox/views'
+import { eightSpeed, fourSpeed, sixSpeed, threeSpeed } from './gearbox/views'
 import { useUnits } from './hooks/useUnits'
 import { Sandbox } from './sandbox/Sandbox'
 
-type Scene = 'sandbox' | 'gearbox' | '6speed' | '8speed'
+type Scene = 'sandbox' | 'gearbox' | '3speed' | '6speed' | '8speed'
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange)
@@ -18,7 +18,7 @@ function subscribe(onChange: () => void) {
 function useScene(): Scene {
   return useSyncExternalStore(subscribe, () => {
     const hash = window.location.hash
-    return hash === '#sandbox' ? 'sandbox' : hash === '#8speed' ? '8speed' : hash === '#6speed' ? '6speed' : 'gearbox'
+    return hash === '#sandbox' ? 'sandbox' : hash === '#8speed' ? '8speed' : hash === '#6speed' ? '6speed' : hash === '#3speed' ? '3speed' : 'gearbox'
   })
 }
 
@@ -69,7 +69,7 @@ export default function App() {
           // The key remounts the screen on a switch, so each truck starts fresh at idle.
           <Gearbox
             key={scene}
-            view={scene === '8speed' ? eightSpeed : scene === '6speed' ? sixSpeed : fourSpeed}
+            view={scene === '8speed' ? eightSpeed : scene === '6speed' ? sixSpeed : scene === '3speed' ? threeSpeed : fourSpeed}
             units={units}
             onUnits={setUnits}
           />

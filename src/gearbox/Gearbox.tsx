@@ -23,7 +23,7 @@ const rpm = (n: number) => Math.round(n).toLocaleString('en-GB')
 /** The panel's width on wide screens (22rem in Gearbox.module.css). */
 const PANEL_WIDTH_PX = 352
 
-/** A gearbox screen (4-speed or 8-speed): the 3D gearbox, the gear card and the control cluster. */
+/** A gearbox screen: the 3D gearbox, the gear card and the control cluster. */
 export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Units; onUnits: (units: Units) => void }) {
   const [inputs, setInputs] = useState<DriveInputs>({ throttle: 0, brake: 1, selector: 'D', lockup: 'auto', fault: 'none' })
   const { state, readout } = useDriveSim(inputs, view.truck)
@@ -145,6 +145,7 @@ export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Un
             note={view.note}
             units={units}
             onUnits={onUnits}
+            hasLockup={view.truck.lockup !== undefined}
             fault={inputs.fault ?? 'none'}
             onFault={(fault) => set({ fault })}
             selected={selected}
@@ -251,13 +252,16 @@ function GearCard(props: {
       <p className={styles.fuel}>
         {cardText.fuel}: <strong>{formatFuel(r.fuelL100km, r.fuelLph, units)}</strong>
       </p>
-      <Segmented
-        name="lockup"
-        label={cardText.lockup}
-        options={LOCKUP_MODES.map((m) => ({ value: m, label: cardText.lockupModes[m] }))}
-        value={inputs.lockup}
-        onChange={props.onLockup}
-      />
+      {/* No control for a gearbox without a lock-up clutch (the 1973 TH350). */}
+      {view.truck.lockup && (
+        <Segmented
+          name="lockup"
+          label={cardText.lockup}
+          options={LOCKUP_MODES.map((m) => ({ value: m, label: cardText.lockupModes[m] }))}
+          value={inputs.lockup}
+          onChange={props.onLockup}
+        />
+      )}
       <details className={styles.details}>
         <summary>{cardText.advancedSummary}</summary>
         <dl className={styles.advanced}>
@@ -276,7 +280,7 @@ function GearCard(props: {
           <dt>{cardText.advanced.fuelRate}</dt>
           <dd>{formatFuelRate(r.fuelLph, units)}</dd>
         </dl>
-        <p className={styles.advancedNote}>{cardText.fuelNote(formatOfficialMpg(view.epaHighwayMpg, units))}</p>
+        <p className={styles.advancedNote}>{cardText.fuelNote(formatOfficialMpg(view.fuelTarget.usMpg, units), view.fuelTarget.official)}</p>
       </details>
       <p className={styles.cardNote}>{view.note}</p>
     </div>

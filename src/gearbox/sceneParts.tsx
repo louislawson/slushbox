@@ -135,14 +135,15 @@ export function Shaft({ from, to, radius }: { from: number; to: number; radius: 
 }
 
 /**
- * The torque converter, cut open, with its lock-up clutch in front: a fixed
+ * The torque converter, cut open, with its lock-up clutch in front (left out
+ * when `lockupX` is, for a converter without one): a fixed
  * shell, the engine-driven impeller vanes, the turbine vanes that drive the
  * gearbox, and the stator in between on its one-way clutch, with the oil
  * shown as flow arrows. Speeds come from the readout.
  */
 export function ConverterWithLockup(props: {
   x: number
-  lockupX: number
+  lockupX?: number
   readout: DriveReadout
   lockupEngaged: boolean
   k: number
@@ -162,9 +163,11 @@ export function ConverterWithLockup(props: {
         rotary={(engineVis + Math.max(0, turbineVis)) / 2}
         onSelect={onSelect}
       />
-      <Pick id="lockup" onSelect={onSelect}>
-        <ClutchPack x={props.lockupX} inner={0.35} outer={1.35} plates={1} engaged={lockupEngaged} releasedAsRim />
-      </Pick>
+      {props.lockupX !== undefined && (
+        <Pick id="lockup" onSelect={onSelect}>
+          <ClutchPack x={props.lockupX} inner={0.35} outer={1.35} plates={1} engaged={lockupEngaged} releasedAsRim />
+        </Pick>
+      )}
     </>
   )
 }

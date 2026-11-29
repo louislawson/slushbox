@@ -19,7 +19,7 @@ import type { TransmissionConfig } from '../types'
  */
 export const th350: TransmissionConfig = {
   id: 'gm-th350',
-  name: 'GM Turbo-Hydramatic 350',
+  name: 'GM TH350',
   gearsets: [
     { id: 'front', sun: 34, ring: 66 },
     { id: 'rear', sun: 34, ring: 66 },

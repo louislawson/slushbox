@@ -33,6 +33,12 @@ export type PartId =
   | 'ravigneaux'
   | 'clutches6'
   | 'brakes6'
+  // GM TH350 (3-speed scene)
+  | 'threeSpeed'
+  | 'simpson'
+  | 'clutches3'
+  | 'intermediate3'
+  | 'lowRev3'
 
 export interface PartEntry {
   title: string
@@ -277,9 +283,68 @@ export const parts: Record<PartId, PartEntry> = {
     ],
     advanced: ['The 4-speed holds 1st with a one-way roller clutch; the 6HP26 uses brake D instead, which is why it engine-brakes even in 1st.'],
   },
+  threeSpeed: {
+    title: 'The GM 3-speed',
+    simple: [
+      'The Turbo-Hydramatic 350, here in a 1973 Chevrolet C10 with the 350 V8. It gets three gears from a Simpson gearset: two identical gearsets sharing one sun. Most automatics of the 1960s to 80s worked this way, from GM, Chrysler and Ford alike.',
+      'There’s no lock-up clutch, so the converter always slips a little, even at a steady cruise. That slip is heat, and fuel, that later gearboxes learnt to save.',
+    ],
+    advanced: [
+      'Ratios are 2.52, 1.52 and 1.00, with reverse quoted between 1.93 and 2.07; the tooth counts used here give 1.94. It arrived for 1969, and GM added a lock-up clutch only around 1980 (the TH350-C).',
+      'Each upshift applies just one more element, and a one-way clutch lets go by itself, so there’s no handover to time. The price is that 1st and 2nd freewheel when you lift off in D.',
+    ],
+  },
+  simpson: {
+    title: 'Simpson gearset',
+    simple: [
+      'Two identical gearsets on one long sun. The forward clutch drives the front ring; the front carrier and the rear ring both turn the output.',
+      'In 1st the rear carrier is held and both sets share the work. In 2nd the sun is held and the front set does it alone: watch the rear set fade out. In 3rd ring and sun turn together, so the whole thing locks at 1:1.',
+    ],
+    advanced: [
+      'With 34-tooth suns and 66-tooth rings: 1st is (34 + 66 + 66) ÷ 66 = 2.52, 2nd is (34 + 66) ÷ 66 = 1.52. Reverse drives the sun with the rear carrier held, so the rear ring turns backwards at 66 ÷ 34 = 1.94.',
+      'It’s named after Howard Simpson, the engineer who patented it. One shared sun and two equal sets made it cheap to build and easy to shift.',
+    ],
+  },
+  clutches3: {
+    title: 'Forward and direct clutches',
+    simple: [
+      'The forward clutch joins the engine to the front ring. It’s applied in every forward gear and released in Reverse and Neutral.',
+      'The direct clutch drives the sun. With the forward clutch it makes 3rd, ring and sun turning together; on its own, with the rear carrier held, it makes Reverse.',
+    ],
+    advanced: ['The 2-3 shift is just the direct clutch applying. As the sun speeds up, the sprag that was holding it simply overruns.'],
+  },
+  intermediate3: {
+    title: 'Intermediate clutch, sprag and overrun band',
+    simple: [
+      '2nd needs the sun held still. In D the intermediate clutch locks a sprag (a one-way clutch) to the case, and the sprag stops the sun turning backwards.',
+      'A sprag only holds one way, so lift off in D 2nd and it lets go: no engine braking. Put the lever in 2 and the overrun band wraps the sun’s drum and holds it both ways.',
+    ],
+    advanced: [
+      'The service chart shows the intermediate clutch still applied in 3rd, but ineffective: the sprag just overruns. In the real gearbox the band wraps the direct clutch’s drum, which turns with the sun; here it’s drawn on the sun’s shell.',
+    ],
+  },
+  lowRev3: {
+    title: 'Low roller and low and reverse clutch',
+    simple: [
+      'Both hold the rear carrier. In D 1st the low roller (a one-way clutch) holds it, and when 2nd comes in it simply overruns, so the 1-2 shift is just one clutch applying.',
+      'It also lets go when you lift off in 1st. In 1 and in Reverse the low and reverse clutch holds the carrier both ways, so 1st engine-brakes.',
+    ],
+  },
 }
 
 /** The parts each gearbox's panel lists (and so can explain from the keyboard). */
+export const threeSpeedParts: PartId[] = [
+  'threeSpeed',
+  'converter',
+  'impeller',
+  'turbine',
+  'stator',
+  'clutches3',
+  'intermediate3',
+  'simpson',
+  'lowRev3',
+  'shafts',
+]
 export const fourSpeedParts: PartId[] = [
   'converter',
   'impeller',
@@ -335,6 +400,16 @@ export const thingsToTry: string[] = [
   'Stop, then pick R. The reverse input and lo/reverse clutches take over, and the reaction set does the work.',
   'Get to 30 km/h in D and lift off: the revs drop to idle and it rolls on. Now try it in 1.',
   'Break the stator above, then do a stall test: the revs stall about 450 lower, and it pulls away as if it were in 2nd.',
+  'Click any part to find out what it does.',
+]
+
+/** "Things to try" on the 3-speed. */
+export const threeSpeedThingsToTry: string[] = [
+  'Brake off and a gentle throttle (about 25%). Count the shifts: just two, and each one applies a single clutch.',
+  'Watch the gearsets: in 1st both work, in 2nd the rear set fades out, and in 3rd everything turns as one block at 1:1.',
+  'Get to 40 km/h in D and lift off: the revs drop and it rolls on. Try again in 2, then at 20 km/h in 1: now the revs stay up and it slows.',
+  'Hold a steady 100 km/h: about 2,500 rpm, the converter never locks, and about 12 US mpg. Then try the same on the 4-speed.',
+  'Keep the brake on and floor it for a stall test, then compare the stall speed with the others.',
   'Click any part to find out what it does.',
 ]
 

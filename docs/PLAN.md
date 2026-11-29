@@ -40,7 +40,7 @@ After about 10 minutes, a visitor should be able to explain:
 | Play style | Pure sandbox, plus a static "Things to try" list per scene. No missions in v1 |
 | Opening | The gearbox fills the screen, idling, with one big throttle |
 | Devices | Desktop/tablet first. Phones usable |
-| Units | Metric, with mph alongside speeds, e.g. "80 km/h (50 mph)". No toggle |
+| Units | Metric, with mph alongside speeds, e.g. "80 km/h (50 mph)". No toggle in v1; a Metric · UK · US setting for the live readouts comes in Phase 8 |
 | Sound | A simple engine hum that follows rpm, muted by default |
 | Hosting | Azure Static Web Apps (Free plan), created in the Azure portal from the public GitHub repo, deploying through the workflow Azure generates. Public URL: `slushbox.louislawson.co.uk` (a CNAME added at the DNS provider) |
 | Publishing | Public repo from day one. Documented as a project on louislawson.co.uk. Code under MIT, docs and written content under CC BY 4.0 |
@@ -150,6 +150,7 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **5. Manual ranges → v1.3** ✅ | Engine braking through a coasting converter, one-way clutches that freewheel, and P R N D 3 2 1 on the 4-speed (the 8-speed always engine-brakes) | Engine braking and freewheeling can both be found by playing. Release v1.3.0 |
 | **6. Focus and phone polish → v1.4** ✅ | Click a part and the camera glides to it; a readout pill and four phone fixes found by playing at 375 px | Every part can be focused on both gearboxes, and the phone problems are gone. Release v1.4.0 |
 | **7. ZF 6-speed → v1.5** ✅ | A third gearbox: the ZF 6HP26 in a 2005 BMW 545i, with its Lepelletier gear train and a real Ravigneaux in 3D | The Lepelletier idea can be found by playing. Release v1.5.0 |
+| **8. Units → v1.6** | A Metric · UK · US setting for the live readouts (speed, fuel, power), defaulting from the browser's language | Every live number follows the setting on all three gearboxes. Release v1.6.0 |
 
 v1 was released on 28 November 2026, and v1.1 to v1.5 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
@@ -338,6 +339,40 @@ v1 was released on 28 November 2026, and v1.1 to v1.5 on 29 November 2026, at [s
 **Changed in build.** The solver gained double-pinion gearsets and permanently held brakes (for the front sun). The Ravigneaux's carrier plate went on the far, output side so the suns and pinions stay visible, and the finish review widened the gap between its two planes so both suns and the short pinions read clearly; it also spread clutches A, B, E and brake C apart. Brake D's tag sits under the brake on phones. With three gearboxes the top bar tightens under 400 px and hides the wordmark below 370 px (not 360: a 360 px phone was 1 px short).
 
 **Risks.** The Ravigneaux is the most complicated 3D part so far; the readable layout and approximate teeth keep it manageable.
+
+### Phase 8: Units → v1.6
+
+**The idea.** A **Metric · UK · US** setting changes the live numbers to the units you think in. The explanations and tips keep their round metric figures. Three presets rather than "Imperial", because the UK and US gallons differ: 17 US mpg is about 20 UK mpg. Released on its own as v1.6.0.
+
+**What each setting shows**
+
+| | Metric | UK | US |
+|---|---|---|---|
+| Speed (card and phone pill) | km/h | mph | mph |
+| Fuel while moving | L/100 km | UK mpg | US mpg |
+| Fuel when stopped | L/h | L/h (UK fuel is sold in litres) | US gal/h |
+| Power (oil heating, engine power) | kW | hp | hp |
+| rpm, tooth counts, published specs, explanations and tips | unchanged | unchanged | unchanged |
+
+**Decisions**
+
+| Area | Decision |
+|---|---|
+| Setting | One choice shared by all three gearboxes; it stays when you switch gearbox |
+| Default | From the browser's language: US English → US, UK English → UK, anything else → Metric (Canada and Australia are metric on the road). Remembered in that browser; if storage is blocked, it falls back to the default |
+| Control | The existing segmented control, labelled "Units", at the top of the Things to try panel above "Break something". Not the top bar (no room on phones), not the readout card (already long), not tap-to-cycle (hard to find, awkward from the keyboard) |
+| Card speed line | The chosen unit only ("54 km/h" or "34 mph"), not today's "54 km/h (34 mph)" |
+| Fuel note | Each vehicle's official figure in the chosen unit, e.g. "about 17 US mpg" becomes "about 20 UK mpg" or "about 13.8 L/100 km" |
+| Advanced figures | The "How does this really work?" engine power and fuel burn follow the setting |
+| Power | "hp" for UK and US (1 hp = 0.7457 kW), not "bhp" or "PS" |
+| Conversions | 1 mph = 1.609344 km/h; US mpg = 235.215 ÷ L/100 km; UK mpg = 282.481 ÷ L/100 km; 1 hp = 0.7457 kW; 1 US gallon = 3.785 L. All tested |
+| Not in Phase 8 | Converting the explanations and tips, units in the Sandbox, a units choice in the top bar, mix-and-match settings per quantity |
+
+**Step** (commit approval before release)
+
+| Step | What | Done when |
+|---|---|---|
+| **8a. Units, release** | The setting and its default, the number formatting, the panel control, docs | Switching units changes every live number on all three gearboxes; the default follows the browser's language; the conversions are tested. Release v1.6.0 |
 
 ### Later (no order yet)
 Nothing queued. New ideas start here and are judged against "educational yet fun" before they get a phase.

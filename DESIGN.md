@@ -196,6 +196,9 @@ Everything is rounded and chunky. Cards are 22px, the control cluster 28px, butt
 ### Segmented control
 Putty track, selected segment solid ink with white text. Used for the gear lever (large: 1.15rem, 750; P R N D, plus 3 2 1 on the 4-speed) and lock-up Auto/On/Off.
 
+### Units
+A normal segmented control (Metric · UK · US) at the top of the Things to try panel. It changes only the live numbers; text keeps its metric figures.
+
 ### Dropdown
 The browser's own select, lightly styled: Figtree 600, white, 2px line border turning ink on hover, 12px corners, cobalt focus ring. Used once, for "Break something" in the Things to try panel, where long option labels wouldn't fit a segmented control.
 

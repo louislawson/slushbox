@@ -8,7 +8,7 @@ There are three to drive: the 4-speed GM 4L60-E in a 1993 Chevrolet C1500, the Z
 
 **Try it:** [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk)
 
-**Status:** v1.5 released.
+**Status:** v1.6 released.
 
 ## What you can do
 
@@ -17,7 +17,8 @@ There are three to drive: the 4-speed GM 4L60-E in a 1993 Chevrolet C1500, the Z
   - Switch the **lock-up clutch** off at cruise and watch the revs, the oil heating and the fuel climb.
 - **6-speed:** the ZF 6HP26's Lepelletier gear train: one simple gearset feeding a Ravigneaux (two suns, long and short pinions, one ring), with two clutches or brakes applied in every gear and no one-way clutches.
 - **8-speed:** the ZF 8HP: four gearsets, two brakes and three clutches, with exactly three applied in every gear. It locks up from 20 km/h and kicks down from 8th to 4th in one go.
-- **Fuel:** a live fuel readout on both trucks. Hold 100 km/h in each and see why more gears use less fuel.
+- **Fuel:** a live fuel readout on every gearbox. Hold 100 km/h in each and see why more gears use less fuel.
+- **Units:** Metric, UK or US for the live numbers (km/h or mph, L/100 km or UK or US mpg, kW or hp), picked from your browser's language and changeable in "Things to try".
 - **Engine braking:** lift off and feel the difference. The 4-speed freewheels in D (its one-way clutches let the wheels run free), so its lever has 3, 2 and 1; the 8-speed engine-brakes in every gear.
 - **Break it:** wear out the converter's stator or kill the lock-up clutch from "Things to try", then diagnose it the way a mechanic would, with a stall test and a cruise.
 - **Click any part** and the camera glides in on it, with a plain-English explanation and a "How does this really work?" expander for the maths. "Things to try" lists the best experiments.

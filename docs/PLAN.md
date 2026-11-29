@@ -150,9 +150,9 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **5. Manual ranges → v1.3** ✅ | Engine braking through a coasting converter, one-way clutches that freewheel, and P R N D 3 2 1 on the 4-speed (the 8-speed always engine-brakes) | Engine braking and freewheeling can both be found by playing. Release v1.3.0 |
 | **6. Focus and phone polish → v1.4** ✅ | Click a part and the camera glides to it; a readout pill and four phone fixes found by playing at 375 px | Every part can be focused on both gearboxes, and the phone problems are gone. Release v1.4.0 |
 | **7. ZF 6-speed → v1.5** ✅ | A third gearbox: the ZF 6HP26 in a 2005 BMW 545i, with its Lepelletier gear train and a real Ravigneaux in 3D | The Lepelletier idea can be found by playing. Release v1.5.0 |
-| **8. Units → v1.6** | A Metric · UK · US setting for the live readouts (speed, fuel, power), defaulting from the browser's language | Every live number follows the setting on all three gearboxes. Release v1.6.0 |
+| **8. Units → v1.6** ✅ | A Metric · UK · US setting for the live readouts (speed, fuel, power), defaulting from the browser's language | Every live number follows the setting on all three gearboxes. Release v1.6.0 |
 
-v1 was released on 28 November 2026, and v1.1 to v1.5 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
+v1 was released on 28 November 2026, and v1.1 to v1.6 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
 ### Phase 3: ZF 8HP → v1.1
 
@@ -373,6 +373,8 @@ v1 was released on 28 November 2026, and v1.1 to v1.5 on 29 November 2026, at [s
 | Step | What | Done when |
 |---|---|---|
 | **8a. Units, release** | The setting and its default, the number formatting, the panel control, docs | Switching units changes every live number on all three gearboxes; the default follows the browser's language; the conversions are tested. Release v1.6.0 |
+
+**Changed in build.** The formatting lives in one small module (`src/units.ts`) with its own tests; the setting is held once at the top of the app, so it survives switching gearbox. Oil heating shows in hp too, rounded to whole numbers, so it reads "0 hp" when locked up.
 
 ### Later (no order yet)
 Nothing queued. New ideas start here and are judged against "educational yet fun" before they get a phase.

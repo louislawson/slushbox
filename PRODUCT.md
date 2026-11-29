@@ -31,7 +31,7 @@ Slushbox is an educational yet fun web toy that lets you see inside a torque-con
 ## Operating Context
 
 - Free play in a sandbox. No accounts, missions, scores or saved progress. A short static "Things to try" list per scene points to the best moments, such as the stall test.
-- Three scenes: a single-gearset planetary sandbox, and two full gearboxes driven by throttle, brake and a P R N D selector: the 4-speed 4L60-E in a 1993 Chevrolet C1500 and the ZF 8-speed in a 2013 Ram 1500, each with a live fuel readout.
+- Three scenes: a single-gearset planetary sandbox, and two full gearboxes driven by throttle, brake and a P R N D selector (plus 3, 2 and 1 on the 4-speed): the 4-speed 4L60-E in a 1993 Chevrolet C1500 and the ZF 8-speed in a 2013 Ram 1500, each with a live fuel readout.
 - Visitors click parts to read short explanations, and open an expander for the deeper version.
 - Built and maintained by one person as a hobby project, with no deadline.
 
@@ -43,7 +43,7 @@ Slushbox is an educational yet fun web toy that lets you see inside a torque-con
 - Metric units, with mph shown alongside speeds. English only, with all text kept in content files.
 - No analytics, cookies or backend.
 - **Keep it simple:** solo hobby project. No over-engineering. Prefer the simplest option that teaches the idea, and park richer ideas on the Later list (docs/PLAN.md section 8).
-- Two converter faults to break and diagnose from "Things to try". Next (v1.3): manual ranges and engine braking (docs/PLAN.md section 8).
+- Two converter faults to break and diagnose from "Things to try". Manual ranges and engine braking. Later ideas are in docs/PLAN.md section 8.
 
 ## Brand Commitments
 

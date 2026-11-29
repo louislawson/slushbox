@@ -193,6 +193,18 @@ The sun/ring counts are **[V]**: they are the commonly cited figures and reprodu
 \*\* Manual 2nd: 1st gear is electronically prevented under normal conditions.
 \*\*\* Manual 1st: 2nd is only available above roughly 48–56 km/h (30–35 mph).
 
+### Engine braking by lever position **[D]**
+Read from the application chart above: engine braking needs a drive path with no one-way clutch in it.
+
+| Lever | Engine-braking gears | Freewheels |
+|---|---|---|
+| D | 4th | 1st (lo/roller), 2nd and 3rd (forward sprag) |
+| 3 | 2nd, 3rd (overrun clutch bypasses the sprag) | 1st (lo/roller) |
+| 2 | 2nd (starts in 2nd) | — |
+| 1 | 1st (lo/rev holds the carrier both ways) | — |
+
+The ZF 8HP has no one-way clutches, so it engine-brakes in every gear.
+
 ### Ratios
 
 | Gear | Effective elements | Ratio | Step |

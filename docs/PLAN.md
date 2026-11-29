@@ -147,9 +147,9 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **2. Gearbox → v1** ✅ | Full 4L60-E scene: converter with arrow flow, spread-out gearsets, P R N D, instant shifts, crude vehicle, lock-up, stall test, engine hum, readouts, "Things to try", ~15 explanations | All four learning goals can be met by playing. Public release |
 | **3. ZF 8HP → v1.1** ✅ | A 2013 truck (5.7 L Hemi, Ram 1500, ZF 8HP70) beside the 1993 one, a fuel readout on both, and a 4-speed / 8-speed switch in the top bar | Learning goal 5 can be met by playing. Release v1.1.0 |
 | **4. Break it → v1.2** ✅ | Two converter faults (stator freewheels, lock-up won't apply) chosen from Things to try, on both trucks | Both faults can be found by playing. Release v1.2.0 |
-| **5. Manual ranges → v1.3** | Engine braking through a coasting converter, one-way clutches that freewheel, and P R N D 3 2 1 on the 4-speed (the 8-speed always engine-brakes) | Engine braking and freewheeling can both be found by playing. Release v1.3.0 |
+| **5. Manual ranges → v1.3** ✅ | Engine braking through a coasting converter, one-way clutches that freewheel, and P R N D 3 2 1 on the 4-speed (the 8-speed always engine-brakes) | Engine braking and freewheeling can both be found by playing. Release v1.3.0 |
 
-v1 was released on 28 November 2026, and v1.1 and v1.2 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
+v1 was released on 28 November 2026, and v1.1, v1.2 and v1.3 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
 ### Phase 3: ZF 8HP → v1.1
 
@@ -258,6 +258,8 @@ v1 was released on 28 November 2026, and v1.1 and v1.2 on 29 November 2026, at [
 |---|---|---|
 | **5a. Coasting and freewheeling** | The converter working backwards, the engine-braking table per gearbox, lever positions 3 2 1 for the 4-speed, starting in 2nd in 2, the solver's known-output option | Tests: D 1st lift-off coasts with the engine near idle; manual 1 lift-off keeps the revs up and slows faster; D 4th and 3rd-in-3 engine-brake; 2 pulls away in 2nd; the 8-speed engine-brakes in 1st. Every existing test still passes |
 | **5b. Lever, 3D, text, release** | The 3 2 1 segments, the overrun clutch in 3D, the Coasting state on the card, the text and tips above, docs | Engine braking and freewheeling can both be found by playing. Release v1.3.0 |
+
+**Changed in build.** Lifting off from a locked-up cruise in a freewheeling gear first made the lock-up clutch fight the freewheel, and an upshift while coasting tripped the solver; both are fixed and tested. While freewheeling in 2nd or 3rd the forward clutch shows as released, because the model merges it with its sprag (the card's Coasting line says what's really happening). In 3, 2 and 1 the gear card shows the lever position first, e.g. "1 · 2" while 1 holds 2nd at speed.
 
 ### Later (no order yet)
 Camera presets and click-to-focus · phone polish.

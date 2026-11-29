@@ -194,7 +194,7 @@ Everything is rounded and chunky. Cards are 22px, the control cluster 28px, butt
 - **Focus:** every control gets a 3px cobalt outline, offset 2-3px.
 
 ### Segmented control
-Putty track, selected segment solid ink with white text. Used for P R N D (large: 1.15rem, 750) and lock-up Auto/On/Off.
+Putty track, selected segment solid ink with white text. Used for the gear lever (large: 1.15rem, 750; P R N D, plus 3 2 1 on the 4-speed) and lock-up Auto/On/Off.
 
 ### Dropdown
 The browser's own select, lightly styled: Figtree 600, white, 2px line border turning ink on hover, 12px corners, cobalt focus ring. Used once, for "Break something" in the Things to try panel, where long option labels wouldn't fit a segmented control.

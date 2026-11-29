@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { silenceEngineSound, updateEngineSound } from '../audio/engineSound'
-import { cardText, controlText, faultText, phaseLines } from '../content/gearbox'
+import { cardText, coastingText, controlText, faultText, phaseLines } from '../content/gearbox'
 import { panelText } from '../content/parts'
 import type { PartId } from '../content/parts'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import type { ConverterFault, DriveInputs, DriveReadout, LockupMode, Selector } from '../sim/drivetrain'
+import type { ConverterFault, DriveInputs, DriveReadout, LockupMode } from '../sim/drivetrain'
 import { solveTorques } from '../sim/solver'
 import { useLabelRegistry } from '../three/labelTypes'
 import { LabelLayer } from '../three/labels'
@@ -16,12 +16,6 @@ import { PartsPanel } from './PartsPanel'
 import { useDriveSim } from './useDriveSim'
 import type { GearboxView } from './views'
 
-const SELECTORS: ReadonlyArray<{ value: Selector; label: string }> = [
-  { value: 'P', label: 'P' },
-  { value: 'R', label: 'R' },
-  { value: 'N', label: 'N' },
-  { value: 'D', label: 'D' },
-]
 const LOCKUP_MODES: LockupMode[] = ['auto', 'on', 'off']
 const rpm = (n: number) => Math.round(n).toLocaleString('en-GB')
 /** The panel's width on wide screens (22rem in Gearbox.module.css). */
@@ -61,11 +55,12 @@ export function Gearbox({ view }: { view: GearboxView }) {
   }, [panelOpen])
 
   const engagedKey = readout.engaged.join(',')
+  const loadKey = readout.loadPath.join(',')
   const box = view.truck.transmission
   const loaded = useMemo(() => {
-    const t = solveTorques(box, engagedKey ? engagedKey.split(',') : [])
+    const t = solveTorques(box, loadKey ? loadKey.split(',') : [])
     return Object.fromEntries(box.gearsets.map((g) => [g.id, t.determined && Math.abs(t.gearsetLoad[g.id] ?? 0) > 1e-9]))
-  }, [box, engagedKey])
+  }, [box, loadKey])
   const labels = useMemo(
     () => view.labels(engagedKey ? engagedKey.split(',') : [], state.lockupEngaged, panelOpen ? selected : null, !wideLayout),
     [view, engagedKey, state.lockupEngaged, panelOpen, selected, wideLayout],
@@ -151,7 +146,7 @@ export function Gearbox({ view }: { view: GearboxView }) {
           label={controlText.selector}
           hideLabel
           size="large"
-          options={SELECTORS}
+          options={view.selectors.map((s) => ({ value: s, label: s }))}
           value={inputs.selector}
           onChange={(selector) => set({ selector })}
         />
@@ -172,8 +167,11 @@ function GearCard(props: {
   const { view, readout: r, inputs } = props
   const fault: ConverterFault = inputs.fault ?? 'none'
   const freewheeling = fault === 'statorFreewheel' && (r.phase === 'Stall' || r.phase === 'Pulling away')
-  const gear = r.gearLabel === 'P' || r.gearLabel === 'R' || r.gearLabel === 'N' ? r.gearLabel : `D · ${r.gearLabel}`
-  const waiting = inputs.selector !== r.gearLabel && inputs.selector !== 'D'
+  const parked = r.gearLabel === 'P' || r.gearLabel === 'R' || r.gearLabel === 'N'
+  // In 3, 2 or 1 the lever position comes first, then the gear it's actually in (1 at speed holds 2nd).
+  const gear = parked ? r.gearLabel : `${inputs.selector === 'P' || inputs.selector === 'R' || inputs.selector === 'N' ? 'D' : inputs.selector} · ${r.gearLabel}`
+  // Only R and P wait for the truck to slow down; 3, 2 and 1 take effect at once.
+  const waiting = (inputs.selector === 'R' || inputs.selector === 'P') && inputs.selector !== r.gearLabel
   return (
     <div className={styles.card}>
       <p className={styles.truck}>
@@ -196,9 +194,11 @@ function GearCard(props: {
       </p>
       <p className={styles.phase}>
         <span className={styles.phaseName}>
-          {cardText.converter}: {r.phase}
+          {cardText.converter}: {r.coasting ? coastingText.name : r.phase}
         </span>
-        <span className={styles.phaseLine}>{freewheeling ? faultText.freewheelPhaseLine : phaseLines[r.phase]}</span>
+        <span className={styles.phaseLine}>
+          {r.coasting ? coastingText[r.coasting] : freewheeling ? faultText.freewheelPhaseLine : phaseLines[r.phase]}
+        </span>
       </p>
       <p>
         {cardText.heat}: <strong>{r.heatKw.toFixed(1)} kW</strong>

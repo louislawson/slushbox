@@ -348,8 +348,10 @@ export interface DriveReadout {
   fuelMpgUs: number | null
   /** With the throttle closed and moving: is the engine braking, or is a one-way clutch letting the wheels run free? */
   coasting: 'engineBraking' | 'freewheeling' | null
-  /** The gearbox's engaged elements right now. */
+  /** The gearbox's engaged elements right now (including any a lever position adds). */
   engaged: string[]
+  /** The elements actually carrying the drive: `engaged` without the extras that only back them up. */
+  loadPath: string[]
   /** Every gearbox shaft's speed in rpm (input = turbine). */
   shafts: Record<string, number>
 }
@@ -422,6 +424,7 @@ export function readout(s: DriveState, inp: DriveInputs, p: Truck = c1500): Driv
     fuelMpgUs: fuelL100km ? 235.215 / fuelL100km : null,
     coasting,
     engaged,
+    loadPath: solveWith,
     shafts,
   }
 }

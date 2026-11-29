@@ -55,6 +55,7 @@ function Gearbox({ readout, lockupEngaged, loaded, reducedMotion, onSelect }: Ge
 
       <ConverterWithLockup x={X.converter} lockupX={X.lockup} readout={readout} lockupEngaged={lockupEngaged} k={k} onSelect={onSelect} />
 
+      {pick('overrun', <ClutchPack x={X.overrun} inner={0.3} outer={0.6} plates={2} engaged={engaged.has('overrun')} />)}
       {pick('forward', <ClutchPack x={X.forward} inner={0.3} outer={0.75} engaged={engaged.has('forward')} />)}
       {pick('clutch34', <ClutchPack x={X.clutch34} inner={0.3} outer={0.95} engaged={engaged.has('clutch34')} />)}
       {pick('reverseInput', <ClutchPack x={X.reverseInput} inner={0.3} outer={1.15} engaged={engaged.has('reverseInput')} />)}

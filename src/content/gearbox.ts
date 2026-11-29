@@ -3,6 +3,7 @@
 /** Short on-screen names for the 4L60-E's clutches and brakes. */
 export const elementLabels: Record<string, string> = {
   forward: 'Forward clutch',
+  overrun: 'Overrun clutch',
   clutch34: '3-4 clutch',
   reverseInput: 'Reverse input clutch',
   band24: '2-4 band',
@@ -45,6 +46,13 @@ export const phaseLines: Record<string, string> = {
   'Pulling away': 'The stator is turning the oil round to multiply torque.',
   Coupling: 'The turbine has nearly caught up: now it’s a plain fluid coupling.',
   Locked: 'The lock-up clutch joins engine and gearbox: no slip, no wasted heat.',
+}
+
+/** The converter line with the throttle closed and the truck moving. */
+export const coastingText = {
+  name: 'Coasting',
+  engineBraking: 'The wheels are turning the engine: engine braking.',
+  freewheeling: 'A one-way clutch lets the wheels run free: no engine braking.',
 }
 
 export const cardText = {

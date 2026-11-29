@@ -12,6 +12,7 @@ export type PartId =
   | 'stator'
   | 'lockup'
   | 'forward'
+  | 'overrun'
   | 'clutch34'
   | 'reverseInput'
   | 'band24'
@@ -91,7 +92,17 @@ export const parts: Record<PartId, PartEntry> = {
     ],
     advanced: [
       'It drives the sun through the forward sprag, a one-way clutch. In 4th the ATSG chart still shows the forward clutch applied, but the sun runs faster than the input shaft (about 2.3 times in this model), so the sprag freewheels and the input set carries no load.',
-      'A separate overrun clutch can bypass the sprag for engine braking in the manual ranges (3, 2 and 1), which aren’t in this version.',
+      'Lift off in D and the sprag freewheels, so in 2nd and 3rd the wheels run free with no engine braking. In 3, 2 and 1 the overrun clutch bypasses it.',
+    ],
+  },
+  overrun: {
+    title: 'Overrun clutch',
+    simple: [
+      'A clutch beside the forward clutch that joins the input shaft to the input sun directly, bypassing the one-way forward sprag. With it applied, the wheels can turn the engine when you lift off: engine braking.',
+      'It’s applied when the lever is in 3, 2 or 1. Try lifting off at 30 km/h in D, then in 3, and watch the revs.',
+    ],
+    advanced: [
+      'In D the gearbox lets the sprag freewheel instead, so it coasts more smoothly and saves a little fuel. 4th needs neither, because it drives through the 3-4 clutch and band.',
     ],
   },
   clutch34: {
@@ -145,12 +156,13 @@ export const parts: Record<PartId, PartEntry> = {
     ],
     advanced: [
       'Because it only holds one way, it needs no control at all: when the band applies for 2nd, the carrier starts turning forwards and the rollers just freewheel.',
+      'It freewheels when you lift off in 1st, too, so the truck coasts with no engine braking. Put the lever in 1 and the lo/reverse clutch holds instead.',
     ],
   },
   loRev: {
     title: 'Lo/reverse clutch',
     simple: ['A multi-plate clutch that holds the reaction carrier still in both directions. Applied in reverse and Park.'],
-    advanced: ['It’s also applied in manual 1st for engine braking, which isn’t in this version.'],
+    advanced: ['With the lever in 1 it’s applied as well, holding the carrier both ways, so 1st engine-brakes instead of freewheeling on the lo/roller clutch.'],
   },
   shafts: {
     title: 'Input and output shafts',
@@ -170,6 +182,7 @@ export const parts: Record<PartId, PartEntry> = {
     advanced: [
       'Ratios run from 4.70 in 1st to 0.67 in 8th, a spread of 7.0 against the 4L60-E’s 4.4. 6th is direct (1.00), and 7th and 8th are overdrives.',
       'ZF said the first 8HP used about 6% less fuel than its own 6-speed. Here the engine and weight differ too, so the gap you see is 20 years of progress, not gears alone.',
+      'It has no one-way clutches, so every gear engine-brakes when you lift off. That’s why its lever needs no 3, 2 and 1.',
     ],
   },
   gearsets8: {
@@ -222,6 +235,7 @@ export const fourSpeedParts: PartId[] = [
   'stator',
   'lockup',
   'forward',
+  'overrun',
   'clutch34',
   'reverseInput',
   'band24',
@@ -254,6 +268,7 @@ export const thingsToTry: string[] = [
   'Hold a steady 100 km/h and read the fuel: about 17 US mpg, close to the real truck. Then try 60 and 120 km/h.',
   'Floor it from a standstill. It holds each gear longer and never takes 4th at full throttle, just like the real 4L60-E.',
   'Stop, then pick R. The reverse input and lo/reverse clutches take over, and the reaction set does the work.',
+  'Get to 30 km/h in D and lift off: the revs drop to idle and it rolls on. Now try it in 1.',
   'Break the stator above, then do a stall test: the revs stall about 450 lower, and it pulls away as if it were in 2nd.',
   'Click any part to find out what it does.',
 ]
@@ -266,6 +281,7 @@ export const eightSpeedThingsToTry: string[] = [
   'From that cruise, floor it. It kicks straight down from 8th to 4th.',
   'Look at 1st gear: only gearset 4 is lit, because it makes 1st on its own.',
   'Keep the brake on and floor it for a stall test, then compare the stall speed with the 4-speed.',
+  'Lift off at 30 km/h: the revs stay up and it slows, because the 8-speed has no one-way clutches to freewheel.',
   'Break the stator above, then do a stall test: the revs stall about 500 lower. Pulling away it hardly notices, because its short 1st gear and early lock-up barely need the converter.',
   'Click any part to find out what it does.',
 ]

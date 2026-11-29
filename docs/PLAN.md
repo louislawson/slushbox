@@ -149,6 +149,7 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **4. Break it → v1.2** ✅ | Two converter faults (stator freewheels, lock-up won't apply) chosen from Things to try, on both trucks | Both faults can be found by playing. Release v1.2.0 |
 | **5. Manual ranges → v1.3** ✅ | Engine braking through a coasting converter, one-way clutches that freewheel, and P R N D 3 2 1 on the 4-speed (the 8-speed always engine-brakes) | Engine braking and freewheeling can both be found by playing. Release v1.3.0 |
 | **6. Focus and phone polish → v1.4** ✅ | Click a part and the camera glides to it; a readout pill and four phone fixes found by playing at 375 px | Every part can be focused on both gearboxes, and the phone problems are gone. Release v1.4.0 |
+| **7. ZF 6-speed → v1.5** | A third gearbox: the ZF 6HP26 in a 2005 BMW 545i, with its Lepelletier gear train and a real Ravigneaux in 3D | The Lepelletier idea can be found by playing. Release v1.5.0 |
 
 v1 was released on 28 November 2026, and v1.1 to v1.4 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
@@ -294,6 +295,48 @@ v1 was released on 28 November 2026, and v1.1 to v1.4 on 29 November 2026, at [s
 
 **Changed in build.** The focused part is centred in the whole 3D view, so with the panel open on desktop it sits a little left of the free space; it stays fully visible, so there's no offset. Focus is set from the click handlers rather than an effect. Phones got shared tags for clutches applied together in 3, 2 and 1 (done in Phase 5) and new phone camera framing for both gearboxes.
 
+### Phase 7: The ZF 6-speed → v1.5
+
+**The idea.** A third gearbox, between the other two in time: the ZF 6HP26 in a 2005 BMW 545i. Its Lepelletier layout gets six gears from just three gearsets and five shift elements, two in every gear, with no one-way clutches at all: one simple gearset feeding a Ravigneaux (two suns, long and short pinions sharing one carrier and one ring). It sits neatly between the 4L60-E (one-way clutches and a band) and the 8HP (four simple gearsets). Released on its own as v1.5.0.
+
+**What the sources say**
+
+| Fact | Value | Label |
+|---|---|---|
+| Hardware | Torque converter with lock-up; driving clutches A, B, E; brakes C, D; Lepelletier gear train; no freewheel devices, every shift clutch-to-clutch | [P] ATSG |
+| Front set | Sun held; input drives the ring; carrier turns slower and drives the A and B clutch drums | [P] ATSG |
+| Ravigneaux | A drives the small rear sun (short pinions); B drives the large sun (long pinions), C holds it; E drives the carrier at turbine speed, D holds it; the ring is the output | [P] ATSG |
+| Gears | 1st A+D 4.171 · 2nd A+C 2.340 · 3rd A+B 1.521 · 4th A+E 1.143 · 5th B+E 0.867 · 6th C+E 0.691 · R B+D −3.403 | [P] ATSG |
+| Tooth counts | Front set sun 37, ring 71; Ravigneaux small sun 31, large sun 38, ring 85. They reproduce all seven ratios exactly | [V] |
+| Lock-up | Slip-controlled from 2nd to 6th; fully applied in any gear from 80 km/h; released below 20 km/h or at full load | [P] ATSG |
+| Car | 2005 BMW 545i, 4.4 L N62 V8, about 1,700 kg, automatic final drive 3.38 (engine peaks and EPA figure to confirm in 7a) | [P] BMW |
+
+**Decisions**
+
+| Area | Decision |
+|---|---|
+| Car | A real 545i: its own weight and a car-like drag area, not the pickups' numbers. Its fuel is tuned to its own EPA highway figure, and the text says it can't be compared directly with the trucks' |
+| Shift points | Written by hand the same way as the 8HP's (a target gearbox-input rpm at each throttle opening) [A] |
+| Lock-up | On/off: from 2nd gear above about 30 km/h at light throttle; released below 20 km/h or at full throttle [A]. The text explains the real slip control |
+| Engine braking | Every gear (no one-way clutches), so the lever is P R N D only. No Steptronic manual mode |
+| Solver | Supports the double-pinion half of the Ravigneaux (one equation with a sign change), tested against all seven ratios |
+| 3D | The front set with the existing gearset part (37/71 with 17-tooth planets fits exactly). A real Ravigneaux part: two suns, long and short pinions on one carrier, one ring. Pinion teeth are approximate (the real long pinion isn't a standard gear: it would need 23.5 teeth), speeds are exact, and an Advanced note says so. Readable layout order, as with the 8HP |
+| Tags | "Front set" and "Ravigneaux set", plus two "· applied" tags in every gear; the usual phone sharing |
+| Navigation | Top bar 4-speed · 6-speed · 8-speed · Sandbox (date order), `#6speed`. If it doesn't fit at 320 px: tighten first, then hide the wordmark below 360 px |
+| Text | Five entries: the ZF 6-speed (545i story, the Lepelletier idea, two in every gear), the front gearset, the Ravigneaux, clutches A, B and E, brakes C and D. Converter, lock-up and shafts entries reused. About six tips: count the shifts and tags, 3rd turns the Ravigneaux as one block, 6th idles the front set, lift-off engine braking, a stall test, 100 km/h compared with the others |
+| Docs | A 6HP26 section and a 545i entry in TRANSMISSION_DATA.md. The ATSG guide is cited by title only, facts only |
+| Not in Phase 7 | Standby control (releasing A at a stop), Steptronic manual mode, a slipping lock-up, a Ravigneaux preset in the Sandbox, a "fair" BMW with the trucks' numbers |
+
+**Steps** (commit approval in between)
+
+| Step | What | Done when |
+|---|---|---|
+| **7a. Solver and car** | Double-pinion gearsets in the solver; the 6HP26 transmission data; the 545i settings (engine, weight, drag, shift chart, lock-up, fuel); data docs | Tests: all seven ratios; it shifts 1 to 6 at light throttle; 100 km/h rpm and fuel near the EPA figure; it engine-brakes in 1st |
+| **7b. 6-speed scene** | Front set, the Ravigneaux part, clutches A, B, E and brakes C, D, labels, load dimming; one finish-review round | All six gears and reverse show the right parts applied and turning; readable on a phone |
+| **7c. Switch, text, release** | Top bar and `#6speed`, the five entries, tips, notes, docs | The Lepelletier idea can be found by playing. Release v1.5.0 |
+
+**Risks.** The Ravigneaux is the most complicated 3D part so far; the readable layout and approximate teeth keep it manageable.
+
 ### Later (no order yet)
 Nothing queued. New ideas start here and are judged against "educational yet fun" before they get a phase.
 
@@ -320,6 +363,8 @@ Parked: camera presets, clutch-to-clutch shift dynamics, particle fluid, lever d
 - GM 4L60-E: ratios, solenoid pattern: https://en.wikipedia.org/wiki/GM_4L60-E_transmission · https://www.dieselhub.com/trans/4l60e.html
 - GM 4L60-E: application chart, planetary layout, shift speed chart: Automatic Transmission Service Group (ATSG), *THM 4L60-E* technical service manual (© ATSG 1999), pp. 3, 8, 50–51. Only facts are used; no drawings or text are reproduced.
 - Converter definitions (TR, K-factor, coupling point, efficiency): US patent 9879769, https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9879769 · SAE J643 Hydrodynamic Drive Test Code, https://saemobilus.sae.org/content/j643_201812 · EPA 40 CFR 1037.570 converter mapping, https://www.law.cornell.edu/cfr/text/40/1037.570
+- ZF 6HP26: gear train, clutch application, lock-up: Automatic Transmission Service Group (ATSG), *ZF6HP26 Technical Service Information* (© ATSG 2008). Only facts are used; no drawings or text are reproduced. Ratios and tooth counts: https://en.wikipedia.org/wiki/ZF_6HP_transmission · https://en.wikipedia.org/wiki/Lepelletier_gear_mechanism
+- 2005 BMW 545i: BMW Group press technical data, https://www.press.bmwgroup.com/africa-dom-easteurope/article/attachment/T0050535EN/74395 · BMW E60 driveline training, https://archive.org/download/BMWTechnicalTrainingDocuments/ST046%20E60%20Complete%20Vehicle/04_E60%20Driveline.pdf
 - Converter faults and the stall test: Chrysler TorqueFlite A727/A904 diagnosis guide, https://www.scribd.com/document/457579700/TORGUEFLIGHT-A727-A904-2-pdf · Ford stall-test troubleshooting, https://www.manualslib.com/manual/1187502/Ford-Corsar.html?page=526 · Toyota Camry stall test, https://www.manualslib.com/manual/1584684/Toyota-Camry.html?page=131
 - Converter components / lock-up: https://en.wikipedia.org/wiki/Torque_converter · Schaeffler symposium paper, https://www.schaeffler.com/remotemedien/media/_shared_media/08_media_library/01_publications/schaeffler_2/symposia_1/downloads_11/5_Torque_Converter_1.pdf · https://www.aa1car.com/library/torque_converters.htm
 - Lever analogy (parked): Benford & Leising, SAE 810102, https://saemobilus.sae.org/content/810102 · ASEE teaching paper, https://peer.asee.org/using-lever-analogy-diagrams-in-teaching-compound-planetary-gear-trains.pdf

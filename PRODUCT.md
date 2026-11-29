@@ -43,7 +43,7 @@ Slushbox is an educational yet fun web toy that lets you see inside a torque-con
 - Metric units, with mph shown alongside speeds. English only, with all text kept in content files.
 - No analytics, cookies or backend.
 - **Keep it simple:** solo hobby project. No over-engineering. Prefer the simplest option that teaches the idea, and park richer ideas on the Later list (docs/PLAN.md section 8).
-- Two converter faults to break and diagnose from "Things to try". Manual ranges and engine braking. Click-to-focus and a phone readout pill. A third gearbox, the ZF 6HP26. A Metric · UK · US units setting for the live readouts. Next (v1.7): a fourth gearbox, the 3-speed TH350 in a 1973 Chevrolet C10 (docs/PLAN.md section 8).
+- Two converter faults to break and diagnose from "Things to try". Manual ranges and engine braking. Click-to-focus and a phone readout pill. A third gearbox, the ZF 6HP26. A Metric · UK · US units setting for the live readouts. A fourth gearbox, the 3-speed TH350 in a 1973 Chevrolet C10, and a gearbox dropdown in the top bar.
 
 ## Brand Commitments
 

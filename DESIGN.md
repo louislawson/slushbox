@@ -215,7 +215,7 @@ Small pills pinned to 3D parts, the same in both gearboxes and the Sandbox. Whit
 Clicking a part (or picking it from the parts list) glides the camera to it over half a second, at a fixed 60% of the normal distance and the current angle; closing the panel or Reset view glides back. With reduced motion it jumps.
 
 ### Navigation
-Top bar on putty with a hairline bottom border. Links (4-speed, 6-speed, 8-speed, Sandbox) are ink, weight 600, never wrapping; the current page has a 3px ink underline. It tightens under 520px and again under 400px, and below 370px the wordmark makes way so it stays on one line.
+Top bar on putty with a hairline bottom border. A native gearbox dropdown in the house dropdown style (white, 2px hairline border, 12px radius, ink border on hover) lists the gearboxes oldest first, "3-speed (1973)" to "8-speed (2013)", with a visually hidden "Gearbox" label; on the Sandbox it shows "Gearbox". The Sandbox link is ink, weight 600, never wrapping, with a 3px ink underline when current. It tightens under 520px and again under 400px, and below 370px the wordmark makes way so it stays on one line.
 
 ## Do's and Don'ts
 

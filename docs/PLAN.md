@@ -151,9 +151,9 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **6. Focus and phone polish → v1.4** ✅ | Click a part and the camera glides to it; a readout pill and four phone fixes found by playing at 375 px | Every part can be focused on both gearboxes, and the phone problems are gone. Release v1.4.0 |
 | **7. ZF 6-speed → v1.5** ✅ | A third gearbox: the ZF 6HP26 in a 2005 BMW 545i, with its Lepelletier gear train and a real Ravigneaux in 3D | The Lepelletier idea can be found by playing. Release v1.5.0 |
 | **8. Units → v1.6** ✅ | A Metric · UK · US setting for the live readouts (speed, fuel, power), defaulting from the browser's language | Every live number follows the setting on all three gearboxes. Release v1.6.0 |
-| **9. TH350 → v1.7** | A fourth gearbox: the 3-speed TH350 in a 1973 Chevrolet C10, with its Simpson gearset and no lock-up clutch; a gearbox dropdown in the top bar | The Simpson idea can be found by playing; every gearbox reachable on a phone. Release v1.7.0 |
+| **9. TH350 → v1.7** ✅ | A fourth gearbox: the 3-speed TH350 in a 1973 Chevrolet C10, with its Simpson gearset and no lock-up clutch; a gearbox dropdown in the top bar | The Simpson idea can be found by playing; every gearbox reachable on a phone. Release v1.7.0 |
 
-v1 was released on 28 November 2026, and v1.1 to v1.6 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
+v1 was released on 28 November 2026, and v1.1 to v1.7 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
 ### Phase 3: ZF 8HP → v1.1
 
@@ -388,9 +388,9 @@ v1 was released on 28 November 2026, and v1.1 to v1.6 on 29 November 2026, at [s
 | Ratios | 2.52 / 1.52 / 1.00 forward | [P] |
 | Reverse | Quoted as 1.93, 1.94 or 2.07; the tooth counts give 1.94, which we use | [D] |
 | Tooth counts | Suns 34, rings 66, in both sets; they reproduce every forward ratio | [V] |
-| Hardware | Forward, direct and intermediate clutches; intermediate one-way sprag; intermediate overrun band; low and reverse clutch; low roller clutch (confirmed from public sources in 9a) | [P] |
+| Hardware | Forward, direct and intermediate clutches; intermediate one-way sprag; intermediate overrun band; low and reverse clutch; low roller clutch (TransGo THM 350 reference chart) | [P] |
 | Engine braking | In D only 3rd: 1st freewheels on the low roller, 2nd on the intermediate sprag. 2 applies the overrun band; 1 applies the low and reverse clutch | [P] |
-| Truck | 1973 C10 with the 350 V8: rated output, weight and axle ratio sourced in 9a | [P] |
+| Truck | 1973 C10 with the 350 four-barrel V8: 155 hp at 4,000 rpm, 255 lb-ft at 2,400 rpm (SAE net); curb weights 3,234–3,836 lb. The 1973 axle options weren't found, so 3.07 [A] | [P] |
 
 **Decisions**
 
@@ -411,7 +411,7 @@ v1 was released on 28 November 2026, and v1.1 to v1.6 on 29 November 2026, at [s
 |---|---|---|
 | **9a. Data and truck** | TH350 transmission data; the 1973 C10's settings with sourced engine figures; no lock-up; ranges 2 and 1; data docs | Tests: the forward ratios and reverse 1.94; it shifts 1 to 3; it freewheels when lifting off in D 1st and engine-brakes in 1; it never locks up; 100 km/h fuel in the representative range |
 | **9b. 3-speed scene** | The Simpson gearset, clutches, band, sprag and roller, tags, focus; one finish-review round | All three gears and reverse show the right parts applied and turning; readable on a phone |
-| **9c. Dropdown, text, release** | The top-bar gearbox dropdown and `#3speed`, the five entries, tips, notes, docs | The Simpson idea can be found by playing and every gearbox is reachable from the dropdown on a phone. Release v1.7.0 |
+| **9c. Dropdown, text, release** | The top-bar gearbox dropdown and `#3speed`, the five entries, tips, notes, docs (the entries, tips and `#3speed` landed with 9b) | The Simpson idea can be found by playing and every gearbox is reachable from the dropdown on a phone. Release v1.7.0 |
 
 ### Later (no order yet)
 Nothing queued. New ideas start here and are judged against "educational yet fun" before they get a phase.

@@ -11,6 +11,9 @@ import type { LabelRegistry, LabelSpec } from './labelTypes'
 
 const v = new Vector3()
 
+/** A new label starts hidden; the projector shows it once it has a position, so nothing flashes in the corner. */
+const HIDDEN_UNTIL_PLACED = { visibility: 'hidden' } as const
+
 /** Inside the Canvas: moves each label to its 3D point's spot on screen. */
 export function LabelProjector(props: { labels: LabelSpec[]; registry: LabelRegistry; insetRight?: number }) {
   const { labels, registry, insetRight = 0 } = props
@@ -50,6 +53,7 @@ export function LabelLayer(props: {
         <div
           key={label.id}
           className={label.selected && props.selectedClass ? props.selectedClass : label.strong ? props.strongClass : props.labelClass}
+          style={HIDDEN_UNTIL_PLACED}
           ref={(el) => {
             if (el) registry.current.set(label.id, el)
             else registry.current.delete(label.id)

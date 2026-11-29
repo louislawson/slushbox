@@ -22,7 +22,7 @@ export function GearboxScene(props: GearboxSceneProps) {
     <SceneFrame
       {...props}
       ariaLabel="3D view of a 4L60-E automatic gearbox. Click a part to find out what it does."
-      camera={{ radius: 4.45, target: [-2.35, 0, 0], narrow: { target: [-1.5, 0, 0], radius: 6.2 } }}
+      camera={{ radius: 4.45, target: [-2.35, 0, 0], narrow: { target: [-1.95, 0.2, 0], radius: 5.4 } }}
     >
       <Gearbox {...props} />
     </SceneFrame>

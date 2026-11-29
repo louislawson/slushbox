@@ -35,7 +35,7 @@ export function EightSpeedScene(props: GearboxSceneProps) {
     <SceneFrame
       {...props}
       ariaLabel="3D view of a ZF 8-speed automatic gearbox. Click a part to find out what it does."
-      camera={{ radius: 4.45, target: [-3.1, 0.15, 0], narrow: { target: [-1.2, 0, 0], radius: 5.7 } }}
+      camera={{ radius: 4.45, target: [-3.1, 0.15, 0], narrow: { target: [-1.75, -0.25, 0], radius: 5.4 } }}
     >
       <Gearbox {...props} />
     </SceneFrame>

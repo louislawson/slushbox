@@ -258,6 +258,11 @@
 }
 
 /* Top right: the "Things to try" button and the representative-data note. */
+/* Phones only: gear, rpm and speed over the 3D view (the full card is below the controls there). */
+.miniReadout {
+  display: none;
+}
+
 .topRight {
   position: absolute;
   top: calc(var(--space) * 3);
@@ -530,6 +535,23 @@
   .topRight {
     top: var(--space);
     right: var(--space);
+  }
+
+  .miniReadout {
+    display: block;
+    position: absolute;
+    top: var(--space);
+    left: var(--space);
+    z-index: 15;
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .note {

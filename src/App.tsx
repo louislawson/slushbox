@@ -1,5 +1,5 @@
 import '@fontsource-variable/figtree'
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import styles from './App.module.css'
 import { startEngineSound, stopEngineSound } from './audio/engineSound'
 import { Gearbox } from './gearbox/Gearbox'
@@ -23,6 +23,10 @@ function useScene(): Scene {
 
 export default function App() {
   const scene = useScene()
+  // A new scene starts at the top of the page, not wherever the last one was scrolled to.
+  useEffect(() => {
+    window.scrollTo(0, 0) // braces: newer browsers return a promise here, which React mustn't get
+  }, [scene])
   const [soundOn, setSoundOn] = useState(false)
   const toggleSound = () => {
     // Browsers only allow audio to start from a click, so this happens here, not in an effect.

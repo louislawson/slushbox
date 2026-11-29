@@ -120,6 +120,10 @@ export function Gearbox({ view }: { view: GearboxView }) {
             strongClass={styles.tagApplied}
             selectedClass={styles.tagSelected}
           />
+          {/* Phones only: the card sits below the controls there, so keep the key numbers in view. */}
+          <p className={styles.miniReadout} aria-hidden="true">
+            {gearText(readout, inputs)} · {rpm(readout.engineRpm)} rpm · {Math.abs(readout.speedKmh).toFixed(0)} km/h
+          </p>
           <button type="button" className={styles.resetView} onClick={resetView}>
             {controlText.resetView}
           </button>
@@ -188,6 +192,13 @@ export function Gearbox({ view }: { view: GearboxView }) {
 }
 
 /** Top-left card: gear, engine speed, road speed, what the converter is doing, and the lock-up control. */
+/** "P", "R", "N", or the lever position and gear, e.g. "D · 3" or "1 · 2" (1 holding 2nd at speed). */
+function gearText(r: DriveReadout, inputs: DriveInputs): string {
+  if (r.gearLabel === 'P' || r.gearLabel === 'R' || r.gearLabel === 'N') return r.gearLabel
+  const lever = inputs.selector === 'P' || inputs.selector === 'R' || inputs.selector === 'N' ? 'D' : inputs.selector
+  return `${lever} · ${r.gearLabel}`
+}
+
 function GearCard(props: {
   view: GearboxView
   readout: DriveReadout
@@ -198,9 +209,7 @@ function GearCard(props: {
   const { view, readout: r, inputs } = props
   const fault: ConverterFault = inputs.fault ?? 'none'
   const freewheeling = fault === 'statorFreewheel' && (r.phase === 'Stall' || r.phase === 'Pulling away')
-  const parked = r.gearLabel === 'P' || r.gearLabel === 'R' || r.gearLabel === 'N'
-  // In 3, 2 or 1 the lever position comes first, then the gear it's actually in (1 at speed holds 2nd).
-  const gear = parked ? r.gearLabel : `${inputs.selector === 'P' || inputs.selector === 'R' || inputs.selector === 'N' ? 'D' : inputs.selector} · ${r.gearLabel}`
+  const gear = gearText(r, inputs)
   // Only R and P wait for the truck to slow down; 3, 2 and 1 take effect at once.
   const waiting = (inputs.selector === 'R' || inputs.selector === 'P') && inputs.selector !== r.gearLabel
   return (

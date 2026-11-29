@@ -196,8 +196,11 @@ Everything is rounded and chunky. Cards are 22px, the control cluster 28px, butt
 ### Segmented control
 Putty track, selected segment solid ink with white text. Used for P R N D (large: 1.15rem, 750) and lock-up Auto/On/Off.
 
+### Dropdown
+The browser's own select, lightly styled: Figtree 600, white, 2px line border turning ink on hover, 12px corners, cobalt focus ring. Used once, for "Break something" in the Things to try panel, where long option labels wouldn't fit a segmented control.
+
 ### Cards / Containers
-White, 22px, soft float, 16px by 20px padding. The readout card opens with a small ink-soft line naming the truck and gearbox, and stops above the control cluster, scrolling if its expander is open. Expanders inside use an ink CSS chevron and a hairline top border.
+White, 22px, soft float, 16px by 20px padding. The readout card opens with a small ink-soft line naming the truck and gearbox; while a converter fault is on, a "Broken: …" line in warning text follows the gear, with a small quiet Fix pill; and stops above the control cluster, scrolling if its expander is open. Expanders inside use an ink CSS chevron and a hairline top border.
 
 ### Throttle pedal
 A 28px-tall pill track that fills tomato to the pressed amount over a 14% tomato tint, with a 44px tomato thumb ringed in white.

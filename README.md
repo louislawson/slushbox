@@ -8,7 +8,7 @@ There are two to drive, 20 years apart: the 4-speed GM 4L60-E in a 1993 Chevrole
 
 **Try it:** [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk)
 
-**Status:** v1.1 released.
+**Status:** v1.2 released.
 
 ## What you can do
 
@@ -17,6 +17,7 @@ There are two to drive, 20 years apart: the 4-speed GM 4L60-E in a 1993 Chevrole
   - Switch the **lock-up clutch** off at cruise and watch the revs, the oil heating and the fuel climb.
 - **8-speed:** the ZF 8HP: four gearsets, two brakes and three clutches, with exactly three applied in every gear. It locks up from 20 km/h and kicks down from 8th to 4th in one go.
 - **Fuel:** a live fuel readout on both trucks. Hold 100 km/h in each and see why more gears use less fuel.
+- **Break it:** wear out the converter's stator or kill the lock-up clutch from "Things to try", then diagnose it the way a mechanic would, with a stall test and a cruise.
 - **Click any part** for a plain-English explanation, with a "How does this really work?" expander for the maths. "Things to try" lists the best experiments.
 - **Sandbox:** one planetary gearset. Drive, hold or free each part and see how the ratio changes, including reverse and overdrive.
 - Optional **engine sound**, muted until you turn it on.

@@ -146,9 +146,9 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **1. Planetary sandbox** ✅ | 3D sandbox scene (also the three.js learning project), first Azure deploy to `slushbox.louislawson.co.uk` (portal + generated workflow) | Any Drive/Hold/Output combination gives the right ratio, with visibly turning gears |
 | **2. Gearbox → v1** ✅ | Full 4L60-E scene: converter with arrow flow, spread-out gearsets, P R N D, instant shifts, crude vehicle, lock-up, stall test, engine hum, readouts, "Things to try", ~15 explanations | All four learning goals can be met by playing. Public release |
 | **3. ZF 8HP → v1.1** ✅ | A 2013 truck (5.7 L Hemi, Ram 1500, ZF 8HP70) beside the 1993 one, a fuel readout on both, and a 4-speed / 8-speed switch in the top bar | Learning goal 5 can be met by playing. Release v1.1.0 |
-| **4. Break it → v1.2** | Two converter faults (stator freewheels, lock-up won't apply) chosen from Things to try, on both trucks | Both faults can be found by playing. Release v1.2.0 |
+| **4. Break it → v1.2** ✅ | Two converter faults (stator freewheels, lock-up won't apply) chosen from Things to try, on both trucks | Both faults can be found by playing. Release v1.2.0 |
 
-v1 was released on 28 November 2026 and v1.1 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
+v1 was released on 28 November 2026, and v1.1 and v1.2 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
 ### Phase 3: ZF 8HP → v1.1
 
@@ -216,6 +216,8 @@ v1 was released on 28 November 2026 and v1.1 on 29 November 2026, at [slushbox.l
 |---|---|---|
 | **4a. Faults in the simulation** | A fault setting next to the lock-up mode, the two converter tweaks, stator spin driven by the fault | Two tests on the 1993 truck: freewheel lowers stall speed by 300–500 rpm and slows 0–100 km/h; lock-up-won't-apply never locks, even with Lock-up On. Every existing test still passes |
 | **4b. Control, text, release** | Dropdown, fault text, card line with Fix, the honest converter line, tips, docs | Both faults can be found by playing, on both trucks. Release v1.2.0 |
+
+**Changed in build.** A freewheeling stator barely slows the 8-speed's pull-away: at full throttle the tyres limit it, and its short 1st gear and early lock-up hardly lean on the converter. So its fault text and tip point to the stall test (about 500 rpm low) rather than promising a sluggish launch, which turned into a lesson of its own. The stall converter line gets the honest wording too, not just pulling away.
 
 ### Later (no order yet)
 Manual ranges (3, 2, 1) with coasting and engine braking · camera presets and click-to-focus · phone polish.

@@ -43,7 +43,7 @@ Slushbox is an educational yet fun web toy that lets you see inside a torque-con
 - Metric units, with mph shown alongside speeds. English only, with all text kept in content files.
 - No analytics, cookies or backend.
 - **Keep it simple:** solo hobby project. No over-engineering. Prefer the simplest option that teaches the idea, and park richer ideas on the Later list (docs/PLAN.md section 8).
-- Next (v1.2): converter failure modes to break and diagnose. Later: manual ranges with engine braking (docs/PLAN.md section 8).
+- Two converter faults to break and diagnose from "Things to try". Later: manual ranges with engine braking (docs/PLAN.md section 8).
 
 ## Brand Commitments
 

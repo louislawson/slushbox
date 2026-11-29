@@ -9,12 +9,20 @@ import { Sandbox } from './sandbox/Sandbox'
 
 type Scene = 'sandbox' | 'gearbox' | '3speed' | '6speed' | '8speed'
 
+/** The gearbox dropdown, oldest first. The 4-speed keeps the plain `#gearbox` address (the default). */
+const GEARBOXES: Array<[Exclude<Scene, 'sandbox'>, string]> = [
+  ['3speed', '3-speed (1973)'],
+  ['gearbox', '4-speed (1993)'],
+  ['6speed', '6-speed (2005)'],
+  ['8speed', '8-speed (2013)'],
+]
+
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange)
   return () => window.removeEventListener('hashchange', onChange)
 }
 
-/** The scene comes from the address bar (#sandbox, #8speed, otherwise the 4-speed gearbox), so links and Back work. */
+/** The scene comes from the address bar (#sandbox, #3speed, #6speed, #8speed, otherwise the 4-speed gearbox), so links and Back work. */
 function useScene(): Scene {
   return useSyncExternalStore(subscribe, () => {
     const hash = window.location.hash
@@ -48,9 +56,24 @@ export default function App() {
         <span className={styles.brand}>Slushbox</span>
         <nav aria-label="Scenes">
           <ul className={styles.nav}>
-            <li>{link('gearbox', '4-speed')}</li>
-            <li>{link('6speed', '6-speed')}</li>
-            <li>{link('8speed', '8-speed')}</li>
+            <li>
+              <label className={styles.gearbox}>
+                <span className={styles.srOnly}>Gearbox</span>
+                {/* Picking one changes the address, so Back still works. */}
+                <select value={scene === 'sandbox' ? '' : scene} onChange={(e) => (window.location.hash = e.target.value)}>
+                  {scene === 'sandbox' && (
+                    <option value="" disabled>
+                      Gearbox
+                    </option>
+                  )}
+                  {GEARBOXES.map(([target, label]) => (
+                    <option key={target} value={target}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </li>
             <li>{link('sandbox', 'Sandbox')}</li>
             {scene !== 'sandbox' && (
               <li>

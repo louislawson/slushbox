@@ -59,6 +59,36 @@
   outline-offset: 2px;
 }
 
+/* The gearbox picker: a native dropdown in the house style, sized to sit beside Sound. */
+.gearbox select {
+  font: inherit;
+  font-weight: 650;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 2px solid var(--color-line);
+  border-radius: 12px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.gearbox select:hover {
+  border-color: var(--color-ink);
+}
+
+.gearbox select:focus-visible {
+  outline: 3px solid var(--color-cobalt);
+  outline-offset: 2px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .link:hover {
   border-bottom-color: var(--color-line);
 }
@@ -89,7 +119,7 @@
   }
 }
 
-/* Small phones: four scene links and Sound still fit on one line. */
+/* Small phones: the gearbox picker, Sandbox and Sound still fit on one line. */
 @media (max-width: 400px) {
   .topbar {
     padding: 0 var(--space);

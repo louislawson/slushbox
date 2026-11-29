@@ -134,7 +134,7 @@ export const faultText = {
   about: {
     statorFreewheel: [
       'The stator’s one-way clutch has worn out, so the stator spins freely both ways. It can’t turn the oil round any more, so nothing multiplies the torque: watch it spin all the time.',
-      'Try a stall test: the revs stall about 450 lower on the 4-speed and 500 lower on the 8-speed. The 4-speed also pulls away as if it were in 2nd. The 8-speed hardly notices, because its short 1st gear and early lock-up barely lean on the converter.',
+      'Try a stall test: the revs stall about 400 to 500 lower, depending on the gearbox. The 3-speed and 4-speed also pull away sluggishly, as if they were in 2nd. The 8-speed hardly notices, because its short 1st gear and early lock-up barely lean on the converter.',
       'A mechanic spots this from a stall speed a few hundred rpm low with normal driving at cruise. The fix is a new converter.',
     ],
     lockupDead: [

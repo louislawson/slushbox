@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { gearRatio, solveSpeeds } from './solver'
+import { gearRatio, solveSpeeds, solveTorques } from './solver'
 import { gm4l60e } from './transmissions/gm4l60e'
+import { zf6hp26 } from './transmissions/zf6hp26'
 import { zf8hp45, zf8hp70 } from './transmissions/zf8hp'
 import type { TransmissionConfig } from './types'
 
@@ -15,6 +16,8 @@ const PUBLISHED: Array<[TransmissionConfig, Record<string, number>]> = [
     { '1': 4.714, '2': 3.143, '3': 2.106, '4': 1.667, '5': 1.285, '6': 1.0, '7': 0.839, '8': 0.667, R: -3.295 },
   ],
   [gm4l60e, { '1': 3.059, '2': 1.625, '3': 1.0, '4': 0.696, R: -2.294 }],
+  // ATSG ZF6HP26 application chart ratios.
+  [zf6hp26, { '1': 4.171, '2': 2.34, '3': 1.521, '4': 1.143, '5': 0.867, '6': 0.691, R: -3.403 }],
 ]
 
 describe('published gear ratios', () => {
@@ -106,5 +109,35 @@ describe('validation', () => {
       gearsets: [{ id: 'input', sun: 70, ring: 34 }, gm4l60e.gearsets[1]],
     }
     expect(() => solveSpeeds(broken, broken.gears['1'])).toThrow(/ring must have more teeth/i)
+  })
+})
+
+describe('ZF 6HP26 (Lepelletier)', () => {
+  it('the front set always turns its carrier at 71/108 of input speed for clutches A and B', () => {
+    for (const gear of ['1', '2', '3', '4', '5', 'R']) {
+      const { shafts } = solveSpeeds(zf6hp26, zf6hp26.gears[gear])
+      expect(shafts.S1).toBeCloseTo(0, 9) // the front sun is held by the case
+      expect(shafts.C1).toBeCloseTo(71 / 108, 9)
+    }
+  })
+
+  it('in 3rd both suns turn together, so the Ravigneaux turns as one block', () => {
+    const { shafts } = solveSpeeds(zf6hp26, zf6hp26.gears['3'])
+    expect(shafts.S2).toBeCloseTo(shafts.S3, 9)
+    expect(shafts.C2).toBeCloseTo(shafts.output, 9)
+  })
+
+  it('in 6th the front set carries no load, while in 1st it does', () => {
+    const sixth = solveTorques(zf6hp26, zf6hp26.gears['6'])
+    expect(sixth.determined).toBe(true)
+    expect(sixth.gearsetLoad.front).toBeCloseTo(0, 9)
+    expect(sixth.outputTorque).toBeCloseTo(0.691, 3)
+    const first = solveTorques(zf6hp26, zf6hp26.gears['1'])
+    expect(Math.abs(first.gearsetLoad.front)).toBeGreaterThan(0.01)
+    expect(first.outputTorque).toBeCloseTo(4.171, 3)
+  })
+
+  it('needs no permanent element listed in its gears: the held sun is added by itself', () => {
+    for (const engaged of Object.values(zf6hp26.gears)) expect(engaged).toHaveLength(2)
   })
 })

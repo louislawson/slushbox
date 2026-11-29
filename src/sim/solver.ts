@@ -1,6 +1,25 @@
-import type { Member, SpeedResult, TransmissionConfig } from './types'
+import type { Gearset, Member, SpeedResult, TransmissionConfig } from './types'
 
 const EPS = 1e-9
+
+/**
+ * The Willis equation's coefficients for each member, a·ωS + b·ωR + c·ωC = 0.
+ * Simple set: s·ωS + r·ωR = (s + r)·ωC. Double-pinion set: s·ωS − r·ωR = (s − r)·ωC.
+ * The same numbers split the torque between the members.
+ */
+function coefficients(g: Gearset): Record<Member, number> {
+  return g.kind === 'doublePinion'
+    ? { sun: g.sun, ring: -g.ring, carrier: -(g.sun - g.ring) }
+    : { sun: g.sun, ring: g.ring, carrier: -(g.sun + g.ring) }
+}
+
+/** The engaged elements plus any that are always applied. */
+function withPermanent(config: TransmissionConfig, engaged: readonly string[]): string[] {
+  const permanent = Object.entries(config.elements)
+    .filter(([id, el]) => el.kind === 'brake' && el.permanent && !engaged.includes(id))
+    .map(([id]) => id)
+  return [...engaged, ...permanent]
+}
 
 /**
  * Solve every shaft speed for a set of engaged elements.
@@ -20,6 +39,7 @@ export function solveSpeeds(
   inputSpeed = 1,
   outputSpeed?: number,
 ): SpeedResult {
+  engaged = withPermanent(config, engaged)
   const memberShaft = validate(config, engaged)
   const shaftIds = Object.keys(config.shafts)
   const col = new Map(shaftIds.map((id, i) => [id, i]))
@@ -35,10 +55,11 @@ export function solveSpeeds(
 
   for (const gs of config.gearsets) {
     const at = (m: Member) => memberShaft.get(`${gs.id}.${m}`)!
+    const k = coefficients(gs)
     row([
-      [at('sun'), gs.sun],
-      [at('ring'), gs.ring],
-      [at('carrier'), -(gs.sun + gs.ring)],
+      [at('sun'), k.sun],
+      [at('ring'), k.ring],
+      [at('carrier'), k.carrier],
     ])
   }
   row([[config.input, 1]], inputSpeed)
@@ -77,7 +98,7 @@ export interface TorqueResult {
   determined: boolean
   /** Torque leaving the output shaft for an input torque of 1. Equals the gear ratio. */
   outputTorque: number
-  /** Per gearset: its torque scale τ (sun s·τ, ring r·τ, carrier −(s+r)·τ). Zero means it just idles. */
+  /** Per gearset: its torque scale τ (each member gets its Willis coefficient × τ; simple set: sun s·τ, ring r·τ, carrier −(s+r)·τ). Zero means it just idles. */
   gearsetLoad: Record<string, number>
   /** Torque carried by each engaged element. */
   elementTorque: Record<string, number>
@@ -93,6 +114,7 @@ export interface TorqueResult {
 export function solveTorques(config: TransmissionConfig, engaged: readonly string[]): TorqueResult {
   const empty: TorqueResult = { determined: false, outputTorque: 0, gearsetLoad: {}, elementTorque: {} }
   if (!solveSpeeds(config, engaged).determined) return empty
+  engaged = withPermanent(config, engaged)
   const memberShaft = validate(config, engaged)
   const shaftIds = Object.keys(config.shafts)
   const row = new Map(shaftIds.map((id, i) => [id, i]))
@@ -101,7 +123,7 @@ export function solveTorques(config: TransmissionConfig, engaged: readonly strin
   const m = shaftIds.map(() => new Array<number>(n + 1).fill(0))
 
   gs.forEach((g, k) => {
-    const coeff: Record<Member, number> = { sun: g.sun, ring: g.ring, carrier: -(g.sun + g.ring) }
+    const coeff = coefficients(g)
     for (const member of ['sun', 'ring', 'carrier'] as const) {
       m[row.get(memberShaft.get(`${g.id}.${member}`)!)!][k] -= coeff[member] // torque the shaft hands to the gearset
     }

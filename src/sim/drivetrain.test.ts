@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { downshiftSpeed, initialState, readout, simulate, upshiftSpeed } from './drivetrain'
 import type { DriveInputs, DriveState } from './drivetrain'
 import type { Truck } from './truck'
+import { bmw545i } from './trucks/bmw545i'
 import { c1500 } from './trucks/c1500'
 import { ram1500 } from './trucks/ram1500'
 
@@ -374,5 +375,35 @@ describe('coasting from a locked-up cruise in D', () => {
     }
     expect(s.gear).toBe(4)
     expect(readout(s, inputs()).coasting).toBe('engineBraking')
+  })
+})
+
+describe('2005 BMW 545i (N62 V8, ZF 6HP26; shift chart and fuel representative)', () => {
+  it('gentle throttle climbs 1 to 6 in order, then locks up', () => {
+    let s = initialState(bmw545i)
+    const gears: number[] = []
+    for (let t = 0; t < 90; t += 1 / 60) {
+      s = simulate(s, inputs({ throttle: 0.25 }), 1 / 60, bmw545i)
+      if (gears[gears.length - 1] !== s.gear) gears.push(s.gear)
+    }
+    expect(gears).toEqual([1, 2, 3, 4, 5, 6])
+    expect(s.lockupEngaged).toBe(true)
+  })
+
+  it('a steady 100 km/h runs in 6th within about 10% of the EPA highway figure (22 US mpg)', () => {
+    const { state, readout: r } = cruise(100, 'auto', bmw545i)
+    expect(state.gear).toBe(6)
+    expect(r.fuelMpgUs!).toBeGreaterThan(22 * 0.9)
+    expect(r.fuelMpgUs!).toBeLessThan(22 * 1.1)
+  })
+
+  it('has no one-way clutches, so lifting off in 1st engine-brakes', () => {
+    let s = initialState(bmw545i)
+    while (s.speed * 3.6 < 10) s = simulate(s, inputs({ throttle: 1 }), 1 / 60, bmw545i)
+    expect(s.gear).toBe(1)
+    for (let t = 0; t < 0.5; t += 1 / 60) s = simulate(s, inputs(), 1 / 60, bmw545i)
+    const r = readout(s, inputs(), bmw545i)
+    expect(r.coasting).toBe('engineBraking')
+    expect(r.engaged).toEqual(['A', 'D']) // the held front sun is never listed
   })
 })

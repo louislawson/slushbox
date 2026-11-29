@@ -1,11 +1,18 @@
 /** A member of a simple planetary gearset. */
 export type Member = 'sun' | 'ring' | 'carrier'
 
-/** A simple planetary gearset, defined by its sun and ring tooth counts. */
+/**
+ * A planetary gearset, defined by its sun and ring tooth counts. Simple sets
+ * have one ring of planets. A double-pinion set has pairs of planets between
+ * sun and ring (one half of a Ravigneaux), so with the carrier held the sun and
+ * ring turn the same way.
+ */
 export interface Gearset {
   id: string
   sun: number
   ring: number
+  /** Defaults to 'simple'. */
+  kind?: 'simple' | 'doublePinion'
 }
 
 /** A reference to one member of one gearset, e.g. "GS1.sun". */
@@ -20,7 +27,14 @@ export type ElementDisplay = 'clutch' | 'brake' | 'band' | 'oneWay'
  * brakes in the gears where they hold.
  */
 export type ShiftElement =
-  | { kind: 'brake'; name: string; display: ElementDisplay; shaft: string }
+  | {
+      kind: 'brake'
+      name: string
+      display: ElementDisplay
+      shaft: string
+      /** Always applied, in every gear (e.g. the 6HP's front sun, splined to the case). Never shown as a shift element. */
+      permanent?: boolean
+    }
   | { kind: 'clutch'; name: string; display: ElementDisplay; shafts: [string, string] }
 
 export interface TransmissionConfig {

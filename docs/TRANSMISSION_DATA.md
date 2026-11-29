@@ -1,6 +1,6 @@
 # Transmission Reference Data
 
-Reference data for the two transmissions Slushbox models, the **GM 4L60-E** (v1, default) and the **ZF 8HP70** (v1.1), and for the two trucks they sit in (section 3). This file is the source of truth for the simulation's transmission configs, truck settings and the expected values in their tests.
+Reference data for the three transmissions Slushbox models, the **GM 4L60-E** (v1, default), the **ZF 8HP70** (v1.1) and the **ZF 6HP26** (v1.5, section 5), and for the vehicles they sit in (section 3). This file is the source of truth for the simulation's transmission configs, truck settings and the expected values in their tests.
 
 ## Confidence levels
 
@@ -273,6 +273,24 @@ The ATSG chart row says "C10": that's GM's body code. The 1988-on trucks were so
 | EPA highway figure | 21 US mpg (2013 2WD 5.7 L 8-speed, from a copy of the EPA data); 22 for the 2014 model on fueleconomy.gov | [P] |
 | Results | 21.0 US mpg (11.2 L/100 km) at a steady 100 km/h, 1,419 rpm in 8th, locked up. 0–100 km/h in about 6.9 s. Stall speed about 2,300 rpm. Flooring it from cruise kicks down 8 → 4 | [D] |
 
+### 2005 BMW 545i (4.4 L N62 V8, ZF 6HP26)
+
+| Item | Value | Label |
+|---|---|---|
+| Transmission | ZF 6HP26 in the 545i (the 525i and 530i mostly used the 6HP19) | [P] |
+| Engine | 245 kW (333 PS) at 6,100 rpm, 450 N·m at 3,600 rpm | [P] |
+| Torque curve | Shaped round those two points | [A] |
+| Idle / rev limit | 650 / 6,500 rpm | [A] |
+| Mass | 1,700 kg (automatic) | [P] |
+| Final drive | 3.38 (automatic) | [P] |
+| Tyre radius | 0.33 m (245/45 R17) | [A] |
+| Drag area | 0.63 m² (Cd about 0.28 × about 2.25 m²); a car, so its fuel can't be compared directly with the trucks' | [A] |
+| Shift points | Hand-picked like the 8HP's: up at a gearbox input of 1,300 / 1,900 / 3,600 / 6,100 rpm at 10 / 30 / 60 / 100% throttle; down at light throttle at 700 rpm | [A] |
+| Lock-up | On/off stand-in for the real slip control: from 2nd above 30 km/h at light throttle, off below 20 km/h or near full throttle | [A] |
+| Fuel model | Efficiency 0.34, loss torque 82 + 0.006 × rpm N·m | [A] |
+| EPA highway figure | 22 US mpg (2005 545i automatic, from copies of the EPA data; another record gives 24, probably the SMG) | [P] |
+| Results | 22.1 US mpg (10.7 L/100 km) at a steady 100 km/h, 1,878 rpm in 6th, locked up. 0–100 km/h in about 5.7 s. Stall speed about 2,050 rpm. Kicks down 6 → 3 | [D] |
+
 ---
 
 ## 4. Suggested config shape (for Phase 0)
@@ -324,6 +342,59 @@ Because the 8HP70 is the most demanding config, the Phase 0 tests should still c
 
 ---
 
+## 5. ZF 6HP26 (Lepelletier 6-speed)
+
+### Key facts **[P]** (ATSG *ZF6HP26 Technical Service Information*, 2008)
+- 6 forward gears, 1 reverse. Torque converter with lock-up.
+- 3 driving clutches (A, B, E) and 2 brakes (C, D): two applied in every gear.
+- A Lepelletier gear train: a simple front gearset feeding a Ravigneaux set.
+- No freewheel devices: every shift is clutch-to-clutch, so every gear engine-brakes.
+- Lock-up is slip-controlled from 2nd to 6th, fully applied in any gear from 80 km/h, released below 20 km/h or at full load.
+
+### Gearsets
+| Gearset | Sun | Ring | Notes | Label |
+|---|---|---|---|---|
+| Front (simple) | 37 | 71 | Sun held by the case; planets 17 if standard | [V] / [A] |
+| Ravigneaux, long-pinion half (simple) | 38 (large sun, #2) | 85 | Long pinions not a standard gear (would need 23.5 teeth) | [V] |
+| Ravigneaux, short-pinion half (double-pinion) | 31 (small sun, #3) | 85 | Short pinions mesh the long ones | [V] |
+
+Tooth counts are from Wikipedia's 6HP table; they reproduce every published ratio exactly, hence **[V]**. The Ravigneaux is modelled as two gearsets sharing one ring and one carrier. A double-pinion set obeys s·ωS − r·ωR = (s − r)·ωC.
+
+### Permanent connections (shafts) **[P]**
+| Shaft | Members joined |
+|---|---|
+| Input | Front ring (through the E clutch drum) |
+| S1 | Front sun, held by the case |
+| C1 | Front carrier: the A and B clutch drums |
+| S2 | Large Ravigneaux sun (#2) |
+| S3 | Small Ravigneaux sun (#3) |
+| C2 | Ravigneaux carrier (long and short pinions) |
+| Output | Ravigneaux ring |
+
+### Shift elements **[P]**
+| Element | Type | Function |
+|---|---|---|
+| A | Clutch | Joins C1 (reduced speed) to the small sun S3 |
+| B | Clutch | Joins C1 to the large sun S2 |
+| E | Clutch | Joins the input to the Ravigneaux carrier C2 |
+| C | Brake | Holds the large sun S2 |
+| D | Brake | Holds the Ravigneaux carrier C2 |
+
+### Engagement and ratios **[P]**
+| Gear | Applied | Ratio |
+|---|---|---|
+| 1 | A D | 4.171 |
+| 2 | A C | 2.340 |
+| 3 | A B | 1.521 |
+| 4 | A E | 1.143 |
+| 5 | B E | 0.867 |
+| 6 | C E | 0.691 |
+| R | B D | −3.403 |
+
+The front carrier always turns at 71/108 = 0.657 of input speed **[D]**, which is why 3rd (both suns at that speed, the Ravigneaux locked as one block) is 1.521 rather than 1:1. In 6th the front set carries no load **[D]**.
+
+---
+
 ## Sources
 
 - ZF 8HP: ratios, tooth counts, shift elements: https://en.wikipedia.org/wiki/ZF_8HP_transmission
@@ -336,4 +407,6 @@ Because the 8HP70 is the most demanding config, the Phase 0 tests should still c
 - ZF lock-up ("can be applied very early on"): https://www.zf.com/products/en/cars/products_65854.html
 - ZF 8HP fuel saving at launch (about 6% against ZF's second-generation 6-speed): SEMA eNews, 2007, https://sema.org/news-media/enews/2007/20/8-speed-automatic-transmission-makes-its-debut
 - Willans-line fuel model: Ford, FISITA 2014 paper F2014-CET-140, https://go.fisita.com/store/papers/FISITA2014/F2014-CET-140
+- ZF 6HP26: gear train, clutch application, lock-up: Automatic Transmission Service Group (ATSG), *ZF6HP26 Technical Service Information* (© ATSG 2008). Only facts are used; no drawings or text are reproduced. Ratios and tooth counts: https://en.wikipedia.org/wiki/ZF_6HP_transmission
+- 2005 BMW 545i: final drive and transmission, BMW Group press technical data, https://www.press.bmwgroup.com/africa-dom-easteurope/article/attachment/T0050535EN/74395 · engine output, https://www.auto-data.net/en/bmw-5-series-e60-545i-333hp-automatic-21200 · weight, BMW 2005 5 Series brochure · EPA figures (copies of EPA data), https://mpgbuddy.com/cars/bmw/545i/2005 · https://driveclean.ca.gov/taxonomy/term/35454
 - Verification: all **[V]** and **[D]** values were produced by a small linear solver applying the Willis equation to the data above (see PLAN.md, section 5).

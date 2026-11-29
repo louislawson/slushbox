@@ -146,6 +146,7 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **1. Planetary sandbox** ✅ | 3D sandbox scene (also the three.js learning project), first Azure deploy to `slushbox.louislawson.co.uk` (portal + generated workflow) | Any Drive/Hold/Output combination gives the right ratio, with visibly turning gears |
 | **2. Gearbox → v1** ✅ | Full 4L60-E scene: converter with arrow flow, spread-out gearsets, P R N D, instant shifts, crude vehicle, lock-up, stall test, engine hum, readouts, "Things to try", ~15 explanations | All four learning goals can be met by playing. Public release |
 | **3. ZF 8HP → v1.1** ✅ | A 2013 truck (5.7 L Hemi, Ram 1500, ZF 8HP70) beside the 1993 one, a fuel readout on both, and a 4-speed / 8-speed switch in the top bar | Learning goal 5 can be met by playing. Release v1.1.0 |
+| **4. Break it → v1.2** | Two converter faults (stator freewheels, lock-up won't apply) chosen from Things to try, on both trucks | Both faults can be found by playing. Release v1.2.0 |
 
 v1 was released on 28 November 2026 and v1.1 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
@@ -186,10 +187,40 @@ v1 was released on 28 November 2026 and v1.1 on 29 November 2026, at [slushbox.l
 
 **Risks.** 3D clarity is the big one: four gearsets and five elements is more than the 4L60-E, so the spread-out layout and power-flow dimming matter even more. The 8HP shift chart and both fuel models are representative, and the UI says so.
 
-### Later (no order yet)
-Manual ranges (3, 2, 1) with coasting and engine braking · failure modes ("what if the stator clutch fails?") · power-flow chevrons · camera presets and click-to-focus · phone polish.
+### Phase 4: "Break it" → v1.2
 
-Parked: clutch-to-clutch shift dynamics, particle fluid, lever diagram (Advanced), guided tours, missions, cookieless analytics. Each costs a lot for what it would teach, or "Things to try" already covers it.
+**The idea.** Break one part of the torque converter from "Things to try", then drive and see what changes. Mechanics diagnose these faults with a stall test and a road test, and both are already in Slushbox. Two faults, one control, almost no new physics: each is a small tweak to the existing converter model, on both trucks. Released on its own as v1.2.0.
+
+**The faults**
+
+| Fault | What really happens | How it's modelled | What you'd see |
+|---|---|---|---|
+| **Stator freewheels** (its one-way clutch slips both ways) | No torque multiplication, so it pulls away as if in 2nd. Stall speed reads about 350–500 rpm low; normal at cruise [P] | Torque ratio held at 1.0, and a lower K-factor drops the stall speed by about 400 rpm [A] | The 3D stator spins all the time; stall about 1,600 rpm instead of 1,980; slower 0–100 km/h |
+| **Lock-up won't apply** (failed solenoid or clutch) | The converter slips for ever at cruise | Lock-up forced off. It beats the Lock-up switch: On does nothing, and the switch is left showing On | Cruise revs, oil heat and fuel never come down |
+
+**Decisions**
+
+| Area | Decision |
+|---|---|
+| Control | A native "Break something" dropdown at the top of the Things to try panel: Nothing / Stator freewheels / Lock-up won't apply. Light house styling (Figtree, 2px line border turning ink on hover, rounded, cobalt focus ring), recorded in DESIGN.md |
+| Fault text | Two or three sentences under the dropdown for the selected fault: what broke, what to try, what a mechanic would notice. Hidden on Nothing |
+| Readout card | While a fault is on, one "Broken: …" line in the warning text colour with a small Fix button. With the stator freewheeling, the converter line reads "The stator is spinning free, so nothing multiplies the torque" instead of the usual one |
+| 3D | No new "broken" tag style. The freewheeling stator shows itself by spinning all the time |
+| Tips | One new line per gearbox: break the stator, then do a stall test |
+| Lifetime | A fault lasts until you pick Nothing, press Fix or switch gearbox (switching already starts each truck fresh) |
+| Not in Phase 4 | A seized stator (subtle symptoms, hidden by lock-up at cruise, weakest model), slipping gearbox clutches or bands (needs partial slip in the gear solver), damage or heat that builds up over time, a repair game, engine faults, a broken-tag style |
+
+**Steps** (commit approval in between)
+
+| Step | What | Done when |
+|---|---|---|
+| **4a. Faults in the simulation** | A fault setting next to the lock-up mode, the two converter tweaks, stator spin driven by the fault | Two tests on the 1993 truck: freewheel lowers stall speed by 300–500 rpm and slows 0–100 km/h; lock-up-won't-apply never locks, even with Lock-up On. Every existing test still passes |
+| **4b. Control, text, release** | Dropdown, fault text, card line with Fix, the honest converter line, tips, docs | Both faults can be found by playing, on both trucks. Release v1.2.0 |
+
+### Later (no order yet)
+Manual ranges (3, 2, 1) with coasting and engine braking · camera presets and click-to-focus · phone polish.
+
+Parked: clutch-to-clutch shift dynamics, particle fluid, lever diagram (Advanced), guided tours, missions, cookieless analytics, slipping gearbox clutches, a seized-stator fault. Each costs a lot for what it would teach, or "Things to try" already covers it. Power-flow chevrons are parked too: the 8-speed scene doesn't draw the drums that carry power between its gearsets, so there's no honest path for them, and load dimming already does most of the teaching.
 
 ---
 
@@ -212,6 +243,7 @@ Parked: clutch-to-clutch shift dynamics, particle fluid, lever diagram (Advanced
 - GM 4L60-E: ratios, solenoid pattern: https://en.wikipedia.org/wiki/GM_4L60-E_transmission · https://www.dieselhub.com/trans/4l60e.html
 - GM 4L60-E: application chart, planetary layout, shift speed chart: Automatic Transmission Service Group (ATSG), *THM 4L60-E* technical service manual (© ATSG 1999), pp. 3, 8, 50–51. Only facts are used; no drawings or text are reproduced.
 - Converter definitions (TR, K-factor, coupling point, efficiency): US patent 9879769, https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9879769 · SAE J643 Hydrodynamic Drive Test Code, https://saemobilus.sae.org/content/j643_201812 · EPA 40 CFR 1037.570 converter mapping, https://www.law.cornell.edu/cfr/text/40/1037.570
+- Converter faults and the stall test: Chrysler TorqueFlite A727/A904 diagnosis guide, https://www.scribd.com/document/457579700/TORGUEFLIGHT-A727-A904-2-pdf · Ford stall-test troubleshooting, https://www.manualslib.com/manual/1187502/Ford-Corsar.html?page=526 · Toyota Camry stall test, https://www.manualslib.com/manual/1584684/Toyota-Camry.html?page=131
 - Converter components / lock-up: https://en.wikipedia.org/wiki/Torque_converter · Schaeffler symposium paper, https://www.schaeffler.com/remotemedien/media/_shared_media/08_media_library/01_publications/schaeffler_2/symposia_1/downloads_11/5_Torque_Converter_1.pdf · https://www.aa1car.com/library/torque_converters.htm
 - Lever analogy (parked): Benford & Leising, SAE 810102, https://saemobilus.sae.org/content/810102 · ASEE teaching paper, https://peer.asee.org/using-lever-analogy-diagrams-in-teaching-compound-planetary-gear-trains.pdf
 - Interactive-explainer inspiration: Bartosz Ciechanowski, *Gears* https://ciechanow.ski/gears/ and *Internal Combustion Engine* https://ciechanow.ski/internal-combustion-engine/

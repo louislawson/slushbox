@@ -3,6 +3,7 @@ import { downshiftSpeed, initialState, readout, simulate, upshiftSpeed } from '.
 import type { DriveInputs, DriveState } from './drivetrain'
 import type { Truck } from './truck'
 import { bmw545i } from './trucks/bmw545i'
+import { c10 } from './trucks/c10'
 import { c1500 } from './trucks/c1500'
 import { ram1500 } from './trucks/ram1500'
 
@@ -405,5 +406,93 @@ describe('2005 BMW 545i (N62 V8, ZF 6HP26; shift chart and fuel representative)'
     const r = readout(s, inputs(), bmw545i)
     expect(r.coasting).toBe('engineBraking')
     expect(r.engaged).toEqual(['A', 'D']) // the held front sun is never listed
+  })
+})
+
+describe('1973 Chevrolet C10 (350 V8, TH350; shift chart and fuel representative)', () => {
+  /** Drive the C10 for `seconds`, recording the gears it passes through. */
+  function drive(seconds: number, inp: DriveInputs, start: DriveState = initialState(c10)) {
+    let s = start
+    const gears: number[] = []
+    let everLocked = false
+    for (let t = 0; t < seconds; t += 1 / 60) {
+      s = simulate(s, inp, 1 / 60, c10)
+      if (gears[gears.length - 1] !== s.gear) gears.push(s.gear)
+      everLocked ||= s.lockupEngaged
+    }
+    return { state: s, gears, everLocked }
+  }
+
+  /** Accelerate in `selector` until `kmh`, then lift off for `seconds`. */
+  function liftOff(selector: DriveInputs['selector'], kmh: number, seconds: number, throttle = 1) {
+    let s = initialState(c10)
+    while (s.speed * 3.6 < kmh) s = simulate(s, inputs({ throttle, selector }), 1 / 60, c10)
+    const gearAtLiftOff = s.gear
+    for (let t = 0; t < seconds; t += 1 / 60) s = simulate(s, inputs({ selector }), 1 / 60, c10)
+    return { state: s, gearAtLiftOff, readout: readout(s, inputs({ selector }), c10) }
+  }
+
+  it('climbs 1 to 3 in order, at full throttle and at gentle throttle', () => {
+    expect(drive(30, inputs({ throttle: 1 })).gears).toEqual([1, 2, 3])
+    expect(drive(60, inputs({ throttle: 0.25 })).gears).toEqual([1, 2, 3])
+  })
+
+  it('has no lock-up clutch: it never locks, even with Lock-up set to On', () => {
+    const { state, everLocked } = drive(60, inputs({ throttle: 0.25, lockup: 'on' }))
+    expect(state.gear).toBe(3)
+    expect(everLocked).toBe(false)
+    expect(readout(state, inputs({ throttle: 0.25, lockup: 'on' }), c10).heatKw).toBeGreaterThan(0)
+  })
+
+  it('in D, lifting off in 1st freewheels on the low roller', () => {
+    const { state, readout: r } = liftOff('D', 15, 2)
+    expect(state.gear).toBe(1)
+    expect(r.coasting).toBe('freewheeling')
+    expect(state.engineRpm).toBeLessThan(750)
+    expect(r.engaged).toEqual(['forward'])
+  })
+
+  it('in 1, lifting off engine-brakes on the low and reverse clutch: the revs stay up and it slows faster', () => {
+    const d = liftOff('D', 25, 1)
+    const { state, readout: r } = liftOff('1', 25, 1)
+    expect(state.gear).toBe(1)
+    expect(r.coasting).toBe('engineBraking')
+    expect(state.engineRpm).toBeGreaterThan(1000) // held well above the 600 idle
+    expect(state.speed).toBeLessThan(d.state.speed - 0.2)
+    expect(r.engaged).toEqual(['forward', 'lowRoller', 'lowRev'])
+  })
+
+  it('in D 2nd it freewheels on the sprag; in 2 the overrun band makes 2nd engine-brake', () => {
+    const d = liftOff('D', 40, 1, 0.3)
+    expect(d.gearAtLiftOff).toBe(2)
+    expect(d.state.gear).toBe(2)
+    expect(d.readout.coasting).toBe('freewheeling')
+    expect(d.readout.engaged).toEqual(['forward'])
+
+    const two = liftOff('2', 40, 1, 0.3)
+    expect(two.state.gear).toBe(2)
+    expect(two.readout.coasting).toBe('engineBraking')
+    expect(two.readout.engaged).toEqual(['forward', 'intermediate', 'overrunBand'])
+  })
+
+  it('in 2 it starts in 1st and stops at 2nd', () => {
+    const { gears } = drive(20, inputs({ throttle: 0.5, selector: '2' }))
+    expect(gears).toEqual([1, 2])
+  })
+
+  it('reverse is 1.94 to 1: direct clutch and low and reverse clutch', () => {
+    let s = initialState(c10)
+    for (let t = 0; t < 3; t += 1 / 60) s = simulate(s, inputs({ throttle: 0.3, selector: 'R' }), 1 / 60, c10)
+    const r = readout(s, inputs({ throttle: 0.3, selector: 'R' }), c10)
+    expect(s.speed).toBeLessThan(0)
+    expect(r.engaged).toEqual(['direct', 'lowRev'])
+  })
+
+  it('a steady 100 km/h in 3rd burns a representative 12–13 US mpg (no official figure exists)', () => {
+    const { state, readout: r } = cruise(100, 'auto', c10)
+    expect(state.gear).toBe(3)
+    expect(state.lockupEngaged).toBe(false)
+    expect(r.fuelMpgUs!).toBeGreaterThan(11.5)
+    expect(r.fuelMpgUs!).toBeLessThan(13.5)
   })
 })

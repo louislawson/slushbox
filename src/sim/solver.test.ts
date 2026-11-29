@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { gearRatio, solveSpeeds, solveTorques } from './solver'
 import { gm4l60e } from './transmissions/gm4l60e'
+import { th350 } from './transmissions/th350'
 import { zf6hp26 } from './transmissions/zf6hp26'
 import { zf8hp45, zf8hp70 } from './transmissions/zf8hp'
 import type { TransmissionConfig } from './types'
@@ -18,6 +19,8 @@ const PUBLISHED: Array<[TransmissionConfig, Record<string, number>]> = [
   [gm4l60e, { '1': 3.059, '2': 1.625, '3': 1.0, '4': 0.696, R: -2.294 }],
   // ATSG ZF6HP26 application chart ratios.
   [zf6hp26, { '1': 4.171, '2': 2.34, '3': 1.521, '4': 1.143, '5': 0.867, '6': 0.691, R: -3.403 }],
+  // Published 2.52 / 1.52 / 1.00; the 34/66 tooth counts give these exactly (reverse 66/34).
+  [th350, { '1': 2.515, '2': 1.515, '3': 1.0, R: -1.941 }],
 ]
 
 describe('published gear ratios', () => {

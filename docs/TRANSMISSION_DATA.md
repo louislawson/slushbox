@@ -1,6 +1,6 @@
 # Transmission Reference Data
 
-Reference data for the three transmissions Slushbox models, the **GM 4L60-E** (v1, default), the **ZF 8HP70** (v1.1) and the **ZF 6HP26** (v1.5, section 5), and for the vehicles they sit in (section 3). This file is the source of truth for the simulation's transmission configs, truck settings and the expected values in their tests.
+Reference data for the four transmissions Slushbox models, the **GM 4L60-E** (v1, default), the **ZF 8HP70** (v1.1), the **ZF 6HP26** (v1.5, section 5) and the **GM TH350** (v1.7, section 6), and for the vehicles they sit in (section 3). This file is the source of truth for the simulation's transmission configs, truck settings and the expected values in their tests.
 
 ## Confidence levels
 
@@ -236,7 +236,7 @@ One-way clutch behaviour **[D]**. In v1 the solver simply treats a one-way clutc
 
 ## 3. Trucks
 
-Each truck is one settings object in `src/sim/trucks/`. Gear ratios and engaged elements come from sections 1 and 2. Converter, friction, inertia and drag numbers are representative **[A]**, and the same converter is used in both trucks.
+Each truck is one settings object in `src/sim/trucks/`. Gear ratios and engaged elements come from sections 1, 2, 5 and 6. Converter, friction, inertia and drag numbers are representative **[A]**, and every vehicle uses the same converter.
 
 ### 1993 Chevrolet C1500 (5.7 L L05, 4L60-E)
 
@@ -290,6 +290,24 @@ The ATSG chart row says "C10": that's GM's body code. The 1988-on trucks were so
 | Fuel model | Efficiency 0.34, loss torque 82 + 0.006 × rpm N·m | [A] |
 | EPA highway figure | 22 US mpg (2005 545i automatic, from copies of the EPA data; another record gives 24, probably the SMG) | [P] |
 | Results | 22.1 US mpg (10.7 L/100 km) at a steady 100 km/h, 1,878 rpm in 6th, locked up. 0–100 km/h in about 5.7 s. Stall speed about 2,050 rpm. Kicks down 6 → 3 | [D] |
+
+### 1973 Chevrolet C10 (350 V8, TH350)
+
+| Item | Value | Label |
+|---|---|---|
+| Transmission | Turbo-Hydramatic 350, offered in the 1973 C10 | [P] |
+| Engine | 350 cu in (5.7 L) four-barrel V8 (LS9): 155 hp at 4,000 rpm, 255 lb-ft (346 N·m) at 2,400 rpm, SAE net, as in the 1973 sales brochure (quoted by secondary sources; the rpm figures are from the 1973 Blazer with the same engine) | [P] |
+| Torque curve | Shaped round those two points | [A] |
+| Idle / rev limit | 600 / 4,600 rpm (no limiter; about where it runs out of breath) | [A] |
+| Mass | 1,800 kg: curb weights ran from 3,234 lb (short chassis and cab) to 3,836 lb (long Step-Side), plus a driver | [P] / [A] |
+| Axle ratio | 3.07, a common highway ratio for these trucks (a 1978 C10 table lists it; the 1973 options weren't found) | [A] |
+| Tyre radius | 0.35 m (G78-15) | [A] |
+| Drag | The same as the other trucks | [A] |
+| Shift points | Hand-picked like the 8HP's: up at a gearbox input of 1,500 / 2,200 / 3,400 / 4,200 rpm at 10 / 30 / 60 / 100% throttle; down at light throttle at 750 rpm | [A] |
+| Lock-up | None: GM added a lock-up converter to the TH350 only around 1980–81 (the TH350-C) | [P] |
+| Fuel model | Efficiency 0.30, loss torque 95 + 0.007 × rpm N·m | [A] |
+| Fuel figure | No official figure: EPA ratings for pickups began later. Tuned to a representative period figure of about 12–13 US mpg at 100 km/h | [A] |
+| Results | 12.2 US mpg (19.3 L/100 km) at a steady 100 km/h, 2,480 rpm in 3rd, the converter still slipping. 0–100 km/h in about 11.4 s. Stall speed about 1,850 rpm | [D] |
 
 ---
 
@@ -395,6 +413,66 @@ The front carrier always turns at 71/108 = 0.657 of input speed **[D]**, which i
 
 ---
 
+## 6. GM Turbo-Hydramatic 350 (Simpson 3-speed)
+
+### Key facts
+- 3 forward gears, 1 reverse; introduced for 1969, used in Chevrolet and GMC pickups until 1986 **[P]**.
+- No lock-up clutch until the TH350-C of about 1980–81 **[P]**.
+- A Simpson gearset: two simple gearsets sharing one sun. The forward clutch drives the front ring, the direct clutch drives the sun, the front carrier and rear ring are joined to the output, and the rear carrier is held for 1st and Reverse **[P]** (Ate Up With Motor, *Secrets of the Simpson Gearset*).
+
+### Gearsets **[V]**
+| Gearset | Sun | Ring | Notes |
+|---|---|---|---|
+| Front | 34 | 66 | Planets 16 if standard **[A]** |
+| Rear | 34 | 66 | The same sun |
+
+No source gave tooth counts; these reproduce the three published forward ratios, hence **[V]**.
+
+### Permanent connections (shafts)
+| Shaft | Members joined |
+|---|---|
+| Input | Forward and direct clutch drums |
+| ringF | Front ring |
+| sun | Front and rear sun (one part) |
+| Output | Front carrier and rear ring |
+| carrierR | Rear carrier |
+
+### Shift elements **[P]**
+| Element | Type | Function |
+|---|---|---|
+| Forward clutch | Clutch | Joins the input to the front ring, in every forward gear |
+| Direct clutch | Clutch | Joins the input to the sun (3rd and Reverse) |
+| Intermediate clutch + sprag | One-way brake | The clutch holds the sprag's outer race; the sprag stops the sun turning backwards (2nd) |
+| Intermediate overrun band | Band (brake) | Holds the sun both ways, in manual 2 only (engine braking in 2nd) |
+| Low and reverse clutch | Brake | Holds the rear carrier (Manual Low and Reverse) |
+| Low roller clutch | One-way brake | Stops the rear carrier turning backwards (1st) |
+
+### Application chart **[P]** (TransGo *THM 350/350C General Reference Data*)
+| Range | Gear | Applied or holding | Overrunning |
+|---|---|---|---|
+| P, N | | Nothing (Park is the pawl) | |
+| R | | Direct clutch, low and reverse clutch | |
+| D | 1st | Forward clutch, low roller | |
+| D | 2nd | Forward clutch, intermediate clutch + sprag | Low roller |
+| D | 3rd | Forward clutch, direct clutch (intermediate clutch applied but ineffective) | Sprag, low roller |
+| 2 | 1st | As D 1st | |
+| 2 | 2nd | As D 2nd, plus the overrun band | Low roller |
+| 1 | 1st | Forward clutch, low roller, low and reverse clutch | |
+
+So in D only 3rd engine-brakes: 1st freewheels on the low roller and 2nd on the sprag **[D]**. 2nd in 1 (while it waits to step down) isn't listed; it keeps the band as in 2 **[A]**.
+
+### Ratios
+| Gear | Applied | Ratio (tooth counts) | Published | Label |
+|---|---|---|---|---|
+| 1 | Forward + low roller | (34 + 66 + 66) / 66 = 2.515 | 2.52 | [V] |
+| 2 | Forward + intermediate | (34 + 66) / 66 = 1.515 | 1.52 | [V] |
+| 3 | Forward + direct | 1.000 | 1.00 | [V] |
+| R | Direct + low and reverse | −66 / 34 = −1.941 | 2.07, also quoted as 1.93 or 1.94 | [D] |
+
+The reverse figure that's most often published (2.07) doesn't fit the tooth counts that give every forward ratio; 1.94 is used.
+
+---
+
 ## Sources
 
 - ZF 8HP: ratios, tooth counts, shift elements: https://en.wikipedia.org/wiki/ZF_8HP_transmission
@@ -409,4 +487,6 @@ The front carrier always turns at 71/108 = 0.657 of input speed **[D]**, which i
 - Willans-line fuel model: Ford, FISITA 2014 paper F2014-CET-140, https://go.fisita.com/store/papers/FISITA2014/F2014-CET-140
 - ZF 6HP26: gear train, clutch application, lock-up: Automatic Transmission Service Group (ATSG), *ZF6HP26 Technical Service Information* (© ATSG 2008). Only facts are used; no drawings or text are reproduced. Ratios and tooth counts: https://en.wikipedia.org/wiki/ZF_6HP_transmission
 - 2005 BMW 545i: final drive and transmission, BMW Group press technical data, https://www.press.bmwgroup.com/africa-dom-easteurope/article/attachment/T0050535EN/74395 · engine output, https://www.auto-data.net/en/bmw-5-series-e60-545i-333hp-automatic-21200 · weight, BMW 2005 5 Series brochure · EPA figures (copies of EPA data), https://mpgbuddy.com/cars/bmw/545i/2005 · https://driveclean.ca.gov/taxonomy/term/35454
+- GM TH350: ratios, lock-up history: https://en.wikipedia.org/wiki/Turbo-Hydramatic · https://www.dieselhub.com/transmission/th350.html · application chart: TransGo, *THM 350/350C General Reference Data*, https://files.transgo.com/GM350unit.pdf (facts only) · Simpson layout: https://ateupwithmotor.com/terms-technology-definitions/simpson-gearset/2/
+- 1973 Chevrolet C10: engine output, https://barnfinds.com/upgraded-v8-1973-chevrolet-c10-cheyenne-pickup/ · https://aldanamerican.com/blog/1973-a-new-generation-of-chevy-trucks-and-their-first-dually/ · rpm figures, https://www.automobile-catalog.com/car/1973/121445/chevrolet_blazer_k_hardtop_350_v-8_4-speed.html · curb weights, https://itstillruns.com/1973-chevy-c10-truck-specs-7560690.html
 - Verification: all **[V]** and **[D]** values were produced by a small linear solver applying the Willis equation to the data above (see PLAN.md, section 5).

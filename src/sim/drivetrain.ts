@@ -312,8 +312,8 @@ function lockupLogic(s: DriveState, inp: DriveInputs, p: Truck): DriveState {
   const driving = isForward(s.selector) || s.selector === 'R'
   const kmh = Math.abs(s.speed) * 3.6
   let want = s.lockupEngaged
-  // A freewheeling gearbox has nothing to lock up to.
-  if (!driving || inp.lockup === 'off' || inp.fault === 'lockupDead' || s.freewheeling) want = false
+  // No lock-up clutch at all, or a freewheeling gearbox with nothing to lock up to.
+  if (!rule || !driving || inp.lockup === 'off' || inp.fault === 'lockupDead' || s.freewheeling) want = false
   else if (inp.lockup === 'on') want = true
   else if (!s.lockupEngaged) {
     const sr = s.engineRpm > 0 ? s.turbineRpm / s.engineRpm : 0

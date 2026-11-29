@@ -60,7 +60,8 @@ export interface Truck {
   engineBraking: Partial<Record<'D' | ManualRange, number[]>>
   /** The one-way clutch that freewheels in each gear that can't engine-brake (to draw true speeds while coasting). */
   freewheelElement?: Record<number, string>
-  lockup: LockupRule
+  /** Absent for a gearbox without a lock-up clutch (the 1973 TH350): the converter always slips. */
+  lockup?: LockupRule
   converter: ConverterParams
   idleRpm: number
   revLimitRpm: number

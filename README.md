@@ -8,7 +8,7 @@ There are four to drive, picked from the top bar: the 3-speed GM TH350 in a 1973
 
 **Try it:** [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk)
 
-**Status:** v1.7 released.
+**Status:** v1.8 released.
 
 ## What you can do
 
@@ -22,6 +22,7 @@ There are four to drive, picked from the top bar: the 3-speed GM TH350 in a 1973
 - **Units:** Metric, UK or US for the live numbers (km/h or mph, L/100 km or UK or US mpg, kW or hp), picked from your browser's language and changeable in "Things to try".
 - **Engine braking:** lift off and feel the difference. The 3-speed and 4-speed freewheel in D (their one-way clutches let the wheels run free), so their levers have 2 and 1 (and 3 on the 4-speed); the ZF gearboxes engine-brake in every gear.
 - **Break it:** wear out the converter's stator or kill the lock-up clutch from "Things to try", then diagnose it the way a mechanic would, with a stall test and a cruise.
+- **Try it buttons** on the fiddly tips set the experiment up in one click: **Hold** works the throttle like a cruise control (hold 100 km/h and read the fuel), and **Lift off** drives up to a speed and lets go, so you can compare coasting in D, 2 and 1. Touch the throttle, brake or lever to take over.
 - **Click any part** and the camera glides in on it, with a plain-English explanation and a "How does this really work?" expander for the maths. "Things to try" lists the best experiments.
 - **Sandbox:** one planetary gearset. Drive, hold or free each part and see how the ratio changes, including reverse and overdrive.
 - Optional **engine sound**, muted until you turn it on.

@@ -191,6 +191,7 @@ Everything is rounded and chunky. Cards are 22px, the control cluster 28px, butt
 - **Pill** (white, soft float, 2px transparent border, weight 650-700): Things to try, Reset view, Sandbox view buttons. Hover: border turns ink.
 - **Quiet pill**: the same on putty without shadow, for buttons inside panels (Back, presets, part list chips at 0.92rem).
 - **Toggle** (Brake, Sound): outlined white when off, solid ink when on.
+- **Try it pill** (white, 2px ink outline, 0.88rem, weight 650): the "Try it" buttons under a tip, wrapping onto new lines on phones. Plain actions: they never stay highlighted. Hover: putty fill. While a helper is working, the throttle label adds "· holding 100 km/h" or "· lifting off at 30 km/h" in soft ink.
 - **Focus:** every control gets a 3px cobalt outline, offset 2-3px.
 
 ### Segmented control

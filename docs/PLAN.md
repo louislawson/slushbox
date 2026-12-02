@@ -152,6 +152,7 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **7. ZF 6-speed → v1.5** ✅ | A third gearbox: the ZF 6HP26 in a 2005 BMW 545i, with its Lepelletier gear train and a real Ravigneaux in 3D | The Lepelletier idea can be found by playing. Release v1.5.0 |
 | **8. Units → v1.6** ✅ | A Metric · UK · US setting for the live readouts (speed, fuel, power), defaulting from the browser's language | Every live number follows the setting on all three gearboxes. Release v1.6.0 |
 | **9. TH350 → v1.7** ✅ | A fourth gearbox: the 3-speed TH350 in a 1973 Chevrolet C10, with its Simpson gearset and no lock-up clutch; a gearbox dropdown in the top bar | The Simpson idea can be found by playing; every gearbox reachable on a phone. Release v1.7.0 |
+| **10. "Try it" buttons → v1.8** | Buttons on the fiddly tips, with a Hold (cruise) and a Lift off helper, on all four gearboxes | The fuel, lock-up and engine-braking tips can each be set up in one click, on a phone too. Release v1.8.0 |
 
 v1 was released on 28 November 2026, and v1.1 to v1.7 on 29 November 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
@@ -413,10 +414,55 @@ v1 was released on 28 November 2026, and v1.1 to v1.7 on 29 November 2026, at [s
 | **9b. 3-speed scene** | The Simpson gearset, clutches, band, sprag and roller, tags, focus; one finish-review round | All three gears and reverse show the right parts applied and turning; readable on a phone |
 | **9c. Dropdown, text, release** | The top-bar gearbox dropdown and `#3speed`, the five entries, tips, notes, docs (the entries, tips and `#3speed` landed with 9b) | The Simpson idea can be found by playing and every gearbox is reachable from the dropdown on a phone. Release v1.7.0 |
 
+### Phase 10: "Try it" buttons → v1.8
+
+**The idea.** The tips that are fiddly to do by hand get a small button that sets the experiment up for you. Two helpers make the speed tips doable: **Hold** works the throttle like a simple cruise control, and **Lift off** drives up to a speed, then lets go. The tips stay the teaching; the buttons make the hardest ones one click away. Holding a steady 100 km/h with a slider is the hardest thing on the site today, and it's what the fuel and lock-up tips (learning goals 4 and 5) depend on. It revives the cheap half of the parked "guided tours" idea. Released on its own as v1.8.0.
+
+**What the buttons do**
+
+| Kind | What happens | Example |
+|---|---|---|
+| Set | Sets every control at once | "Lock-up off at cruise": holds 70 km/h with Lock-up Off |
+| From rest | As Set, but first puts the truck back at rest instantly (idling, 0 km/h, 1st) | Reverse, "Broken stator + stall test" |
+| Hold | Holds a speed by working the throttle, capped at 60% so it climbs and shifts up gently | "Hold 100 km/h", "Cruise until lock-up" (70 km/h) |
+| Lift off | Always from rest: half throttle up to a speed, then the throttle closes and the truck coasts with the lever where it is | "Lift off at 30 km/h", "In D" and "In 1" |
+
+**Buttons** (16)
+
+| Gearbox | Buttons |
+|---|---|
+| 4-speed (7) | Cruise until lock-up · Lock-up off at cruise · Hold 100 km/h · Reverse · Lift off at 30 km/h, "In D" and "In 1" · Broken stator + stall test |
+| 3-speed (4) | Lift off at 40 km/h, "In D" and "In 2", and at 20 km/h "In 1" · Hold 100 km/h |
+| 6-speed (2) | Lift off at 40 km/h · Hold 100 km/h |
+| 8-speed (3) | Hold 100 km/h · Lift off at 30 km/h · Broken stator + stall test |
+
+A plain stall test, "Gentle 25%" and "Floor it" each take one or two actions by hand, so those tips stay text only, as do "Watch…", "Look at…" and "Click any part".
+
+**Decisions**
+
+| Area | Decision |
+|---|---|
+| Every control | Each button sets the lever, brake, throttle, lock-up and fault, defaulting to D, brake off, throttle 0, Lock-up Auto and nothing broken, and changes only what its experiment needs. So each experiment does what its tip says, whatever was set before |
+| Taking over | The throttle, the brake or the lever take over from a helper. Lock-up, Break something, Units and the camera don't (you can hold 70 km/h and flip Lock-up to Off) |
+| Showing it | The throttle slider moves with the helper, and its label adds "· holding 100 km/h" or "· lifting off at 30 km/h". Buttons are plain actions that never stay highlighted |
+| Labels | Each button says what it does ("Hold 100 km/h", "In D"), never a generic "Try it". Metric for everyone, like the tips. Labels live in the content files |
+| Tips | Still readable as by-hand instructions, with light rewording where needed (e.g. the cruise until lock-up gives a speed) |
+| Where | At the end of its tip in the "Things to try" panel, as a small pill in the house style. On a phone the page scrolls back up to the gearbox after a press (instantly with reduced motion); on desktop the panel stays open |
+| The helpers | One small pure module in `src/sim`, tested like the rest; the simulation tests' cruise helper reuses it |
+| Review | No finish-review round: a small change to an existing panel. Checked on desktop and at 375 px |
+| Not in Phase 10 | Scripted multi-step tours, captions, a cruise-control button in the main controls, a helper that resumes after you take over, buttons in the Sandbox, mph button labels |
+
+**Steps** (commit approval in between)
+
+| Step | What | Done when |
+|---|---|---|
+| **10a. Hold** | The Hold helper and its takeover rules; the slider and label following it; the Hold buttons (the three cruise buttons on the 4-speed, Hold 100 km/h on the others) with every control set; scroll-up on phones | Tests: Hold keeps 100 km/h within about 2 km/h on all four vehicles, and taking over cancels it. The Hold buttons work on desktop and at 375 px |
+| **10b. Lift off and release** | The Lift off helper; the remaining buttons (lift-offs, Reverse, broken stator); tip wording; docs | Tests: Lift off lets go at its speed and then coasts. Every button does what its tip says. Release v1.8.0 |
+
 ### Later (no order yet)
 Nothing queued. New ideas start here and are judged against "educational yet fun" before they get a phase.
 
-Parked: camera presets, clutch-to-clutch shift dynamics, particle fluid, lever diagram (Advanced), guided tours, missions, cookieless analytics, slipping gearbox clutches, a seized-stator fault. Each costs a lot for what it would teach, or "Things to try" already covers it. Power-flow chevrons are parked too: the 8-speed scene doesn't draw the drums that carry power between its gearsets, so there's no honest path for them, and load dimming already does most of the teaching.
+Parked: camera presets, clutch-to-clutch shift dynamics, particle fluid, lever diagram (Advanced), scripted guided tours (Phase 10's buttons cover the cheap half), missions, cookieless analytics, slipping gearbox clutches, a seized-stator fault. Each costs a lot for what it would teach, or "Things to try" already covers it. Power-flow chevrons are parked too: the 8-speed scene doesn't draw the drums that carry power between its gearsets, so there's no honest path for them, and load dimming already does most of the teaching.
 
 ---
 

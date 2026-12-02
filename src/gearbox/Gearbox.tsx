@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { silenceEngineSound, updateEngineSound } from '../audio/engineSound'
-import { cardText, coastingText, controlText, faultText, phaseLines } from '../content/gearbox'
+import { cardText, coastingText, controlText, faultText, phaseLines, shiftCaption, slowMotionText } from '../content/gearbox'
 import { panelText } from '../content/parts'
 import type { PartId, TryIt } from '../content/parts'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import type { ConverterFault, DriveInputs, DriveReadout, LockupMode } from '../sim/drivetrain'
 import { startHold, startLiftOff, takesOver } from '../sim/assist'
+import { isForward } from '../sim/drivetrain'
+import { findHandover, HANDOVER_S, SLOW_MOTION } from '../sim/handover'
 import { solveTorques } from '../sim/solver'
 import { useLabelRegistry } from '../three/labelTypes'
 import { LabelLayer } from '../three/labels'
@@ -23,6 +25,8 @@ const LOCKUP_MODES: LockupMode[] = ['auto', 'on', 'off']
 /** What every "Try it" button starts from before its own changes (docs/PLAN.md Phase 10). */
 const TRY_DEFAULTS: Omit<DriveInputs, 'fault'> & { fault: ConverterFault } = { throttle: 0, brake: 0, selector: 'D', lockup: 'auto', fault: 'none' }
 const rpm = (n: number) => Math.round(n).toLocaleString('en-GB')
+/** The slow-motion caption stays through the slowed handover and 2 s after it, in real milliseconds. */
+const CAPTION_MS = (HANDOVER_S / SLOW_MOTION) * 1000 + 2000
 /** The panel's width on wide screens (22rem in Gearbox.module.css). */
 const PANEL_WIDTH_PX = 352
 
@@ -58,6 +62,7 @@ export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Un
   /** A tip's "Try it" button: set every control, start its helper, and bring the gearbox into view on phones. */
   const tryIt = (t: TryIt) => {
     setInputs({ ...TRY_DEFAULTS, ...t.set })
+    if (t.slowMotion) setSlowMotion(true)
     const { hold, liftOff } = t
     const make = hold !== undefined ? (current: number) => startHold(hold, current) : liftOff !== undefined ? () => startLiftOff(liftOff) : null
     // A lift-off always starts from rest, so every run is the same experiment.
@@ -109,6 +114,31 @@ export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Un
     if (wasOpen.current && !panelOpen) openButtonRef.current?.focus()
     wasOpen.current = panelOpen
   }, [panelOpen])
+
+  // Slow-motion caption: on each gear change while driving forwards, say what hands over to what.
+  const [caption, setCaption] = useState<{ text: string; at: number } | null>(null)
+  const last = useRef({ gear: state.gear, forward: isForward(state.selector), engaged: readout.engaged })
+  useEffect(() => {
+    const before = last.current
+    const forward = isForward(state.selector)
+    last.current = { gear: state.gear, forward, engaged: readout.engaged }
+    if (!slowMotion || !forward || !before.forward || before.gear === state.gear) return
+    const box = view.truck.transmission
+    const handover = findHandover(box, before.engaged, readout.engaged)
+    const text = shiftCaption(
+      before.gear,
+      state.gear,
+      handover,
+      (id) => view.elementLabels[id] ?? box.elements[id]?.name ?? id,
+      (id) => box.elements[id]?.oneWay === true,
+    )
+    setCaption({ text, at: performance.now() })
+  }, [slowMotion, state.gear, state.selector, readout.engaged, view])
+  useEffect(() => {
+    if (!caption) return
+    const id = setTimeout(() => setCaption(null), CAPTION_MS)
+    return () => clearTimeout(id)
+  }, [caption])
 
   const engagedKey = readout.engaged.join(',')
   const loadKey = readout.loadPath.join(',')
@@ -164,6 +194,15 @@ export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Un
             </div>
           )}
         </div>
+        {/*
+          Slow motion only: what's handing over to what, readable while it plays out. Floats above the
+          controls on desktop; on phones it keeps a place under the gearbox so nothing jumps at each shift.
+        */}
+        {slowMotion && (
+          <p className={caption ? styles.caption : styles.captionIdle} role="status">
+            {caption ? caption.text : slowMotionText.waiting}
+          </p>
+        )}
         {panelOpen && (
           <PartsPanel
             partIds={view.partIds}

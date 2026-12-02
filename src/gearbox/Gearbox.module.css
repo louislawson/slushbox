@@ -228,6 +228,30 @@
   font-size: 1.05rem;
 }
 
+/* The slow-motion caption: one line above the control cluster, saying what hands over to what. */
+.captionIdle {
+  display: none; /* desktop shows the caption only during a shift */
+}
+
+.caption {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--space) * 4 + 104px);
+  transform: translateX(-50%);
+  z-index: 18;
+  width: max-content;
+  max-width: min(36rem, calc(100% - var(--space) * 4));
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+  font-size: 0.95rem;
+  font-weight: 650;
+  text-align: center;
+  pointer-events: none;
+}
+
 /* "· holding 100 km/h" after the throttle percentage. */
 .holding {
   font-weight: 600;
@@ -571,6 +595,32 @@
   .topRight {
     top: var(--space);
     right: var(--space);
+  }
+
+  /* Phones: a place under the gearbox, tall enough for three lines, so the page doesn't jump at each shift. */
+  .caption,
+  .captionIdle {
+    display: block;
+    order: 1;
+    position: static;
+    transform: none;
+    width: auto;
+    max-width: none;
+    min-height: calc(3 * 1.35 * 0.88rem + 16px);
+    margin: var(--space) var(--space) 0;
+    padding: 8px 14px;
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+    font-size: 0.88rem;
+    font-weight: 650;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .captionIdle {
+    color: var(--color-ink-soft);
+    font-weight: 600;
   }
 
   .miniReadout {

@@ -120,6 +120,47 @@ export const unitsText = {
 export const slowMotionText = {
   label: 'Slow-motion shifts',
   options: { off: 'Off', on: 'On' },
+  /** Phones: the caption's place under the gearbox, between shifts. */
+  waiting: 'Slow motion is on: the next shift plays out here.',
+}
+
+/** "the 2-4 band", but "brake A" (a lettered name takes no "the"): an element's on-screen name inside a sentence. */
+function inSentence(name: string): string {
+  const lower = `${name.charAt(0).toLowerCase()}${name.slice(1)}`
+  return /\s[A-Z]$/.test(name) ? lower : `the ${lower}`
+}
+/** "a", "a and b", "a, b and c". */
+const listOf = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`)
+
+/**
+ * The slow-motion caption for one gear change, e.g. "2 → 3, timed: the 2-4
+ * band releases as the 3-4 clutch applies" or "1 → 2, self-timed: the 2-4
+ * band applies and the lo/roller clutch lets go by itself". `name` gives an
+ * element's on-screen name; `oneWay` says whether it acts through a one-way clutch.
+ */
+export function shiftCaption(
+  from: number,
+  to: number,
+  handover: { releasing: string[]; applying: string[]; selfTimed: boolean },
+  name: (id: string) => string,
+  oneWay: (id: string) => boolean,
+): string {
+  const { releasing, applying, selfTimed } = handover
+  const the = (ids: string[]) => listOf(ids.map((id) => inSentence(name(id))))
+  const verb = (ids: string[], one: string, many: string) => (ids.length > 1 ? many : one)
+  if (!selfTimed) {
+    return `${from} → ${to}, timed: ${the(releasing)} ${verb(releasing, 'releases', 'release')} as ${the(applying)} ${verb(applying, 'applies', 'apply')}`
+  }
+  // Self-timed: plain elements apply or release; one-way ones let go or take hold by themselves.
+  const plain = [
+    ...applying.filter((id) => !oneWay(id)).map((id) => `${inSentence(name(id))} applies`),
+    ...releasing.filter((id) => !oneWay(id)).map((id) => `${inSentence(name(id))} releases`),
+  ]
+  const free = [
+    ...applying.filter(oneWay).map((id) => `${inSentence(name(id))} takes hold by itself`),
+    ...releasing.filter(oneWay).map((id) => `${inSentence(name(id))} lets go by itself`),
+  ]
+  return `${from} → ${to}, self-timed: ${listOf([...plain, ...free])}`
 }
 
 /** "Break something": the converter faults you can try (docs/PLAN.md Phase 4). */

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { representativeNotes } from '../content/gearbox'
+import { eightSpeedElementLabels, elementLabels, representativeNotes, sixSpeedElementLabels, threeSpeedElementLabels } from '../content/gearbox'
 import {
   eightSpeedParts,
   eightSpeedThingsToTry,
@@ -37,6 +37,8 @@ export interface GearboxView {
   partIds: readonly PartId[]
   /** Where the camera aims for a selected part, or null to leave it where it is. */
   focus: (id: PartId) => [number, number, number] | null
+  /** Short on-screen names for the gearbox's clutches and brakes (for the slow-motion caption). */
+  elementLabels: Record<string, string>
   /** Lever positions, in order. */
   selectors: readonly Selector[]
   thingsToTry: readonly ThingToTry[]
@@ -52,6 +54,7 @@ export const threeSpeed: GearboxView = {
   labels: threeSpeedLabels,
   partIds: threeSpeedParts,
   focus: threeSpeedFocus,
+  elementLabels: threeSpeedElementLabels,
   selectors: ['P', 'R', 'N', 'D', '2', '1'],
   thingsToTry: threeSpeedThingsToTry,
   note: representativeNotes.threeSpeed,
@@ -64,6 +67,7 @@ export const fourSpeed: GearboxView = {
   labels: gearboxLabels,
   partIds: fourSpeedParts,
   focus: fourSpeedFocus,
+  elementLabels,
   selectors: ['P', 'R', 'N', 'D', '3', '2', '1'],
   thingsToTry,
   note: representativeNotes.fourSpeed,
@@ -75,6 +79,7 @@ export const sixSpeed: GearboxView = {
   labels: sixSpeedLabels,
   partIds: sixSpeedParts,
   focus: sixSpeedFocus,
+  elementLabels: sixSpeedElementLabels,
   selectors: ['P', 'R', 'N', 'D'],
   thingsToTry: sixSpeedThingsToTry,
   note: representativeNotes.sixSpeed,
@@ -86,6 +91,7 @@ export const eightSpeed: GearboxView = {
   labels: eightSpeedLabels,
   partIds: eightSpeedParts,
   focus: eightSpeedFocus,
+  elementLabels: eightSpeedElementLabels,
   selectors: ['P', 'R', 'N', 'D'],
   thingsToTry: eightSpeedThingsToTry,
   note: representativeNotes.eightSpeed,

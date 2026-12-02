@@ -21,6 +21,8 @@ export interface TryIt {
   hold?: number
   /** From rest, accelerate to this speed in km/h, then close the throttle and coast. */
   liftOff?: number
+  /** Turn on Slow-motion shifts (a viewing setting the other buttons leave alone). */
+  slowMotion?: boolean
 }
 
 /** A tip: plain text, or text with buttons that set it up. */
@@ -42,6 +44,7 @@ export type PartId =
   | 'loRoller'
   | 'loRev'
   | 'shafts'
+  | 'changingGear'
   // ZF 8HP (8-speed scene)
   | 'eightSpeed'
   | 'gearsets8'
@@ -196,6 +199,17 @@ export const parts: Record<PartId, PartEntry> = {
     title: 'Lo/reverse clutch',
     simple: ['A multi-plate clutch that holds the reaction carrier still in both directions. Applied in reverse and Park.'],
     advanced: ['With the lever in 1 it’s applied as well, holding the carrier both ways, so 1st engine-brakes instead of freewheeling on the lo/roller clutch.'],
+  },
+  changingGear: {
+    title: 'Changing gear',
+    simple: [
+      'Every shift is a handover: one clutch, brake or band lets go as another takes over. Turn on Slow-motion shifts in Things to try to watch each one fade from one to the next, with a caption saying what hands over to what.',
+      'Some shifts time themselves: a one-way clutch simply lets go as the next element applies, so nothing can go wrong. The 3-speed’s shifts and the 4-speed’s 1-2 and 3-4 work like that. The rest are timed: one element must release just as the other applies. That’s the 4-speed’s 2-3 and every shift on the 6-speed and 8-speed.',
+    ],
+    advanced: [
+      'Get a timed shift wrong and you feel it. Release too early and the engine flares, revving up between gears; release too late and the gearbox briefly ties itself up, so the drive sags. The 4-speed matches its 2-3 shift with oil: the oil that applies the 3-4 clutch also pushes the 2-4 band off. Modern gearboxes time it electronically, and the ZF 8-speed does a shift in about 0.2 seconds.',
+      'The fade is a picture: the simulation swaps the elements instantly, and the fade lasts 0.4 seconds of truck time on every gearbox.',
+    ],
   },
   shafts: {
     title: 'Input and output shafts',
@@ -356,6 +370,7 @@ export const parts: Record<PartId, PartEntry> = {
 /** The parts each gearbox's panel lists (and so can explain from the keyboard). */
 export const threeSpeedParts: PartId[] = [
   'threeSpeed',
+  'changingGear',
   'converter',
   'impeller',
   'turbine',
@@ -367,6 +382,7 @@ export const threeSpeedParts: PartId[] = [
   'shafts',
 ]
 export const fourSpeedParts: PartId[] = [
+  'changingGear',
   'converter',
   'impeller',
   'turbine',
@@ -385,6 +401,7 @@ export const fourSpeedParts: PartId[] = [
 ]
 export const sixSpeedParts: PartId[] = [
   'sixSpeed',
+  'changingGear',
   'converter',
   'impeller',
   'turbine',
@@ -398,6 +415,7 @@ export const sixSpeedParts: PartId[] = [
 ]
 export const eightSpeedParts: PartId[] = [
   'eightSpeed',
+  'changingGear',
   'converter',
   'impeller',
   'turbine',
@@ -414,6 +432,10 @@ export const eightSpeedParts: PartId[] = [
 export const thingsToTry: ThingToTry[] = [
   'Keep the brake on and floor the throttle. That’s a stall test: watch the oil churn and the heat climb.',
   'Brake off and a gentle throttle (about 25%). Watch the clutches and band swap over at each shift.',
+  {
+    text: 'Turn on Slow-motion shifts and pull away gently: 1-2 and 3-4 let go by themselves, but 2-3 is a timed handover from the band to the 3-4 clutch.',
+    tryIt: [{ label: 'Watch the shifts', fromRest: true, slowMotion: true, set: { throttle: 0.25 } }],
+  },
   {
     text: 'Hold a steady 70 km/h until the lock-up clutch clicks in. The rpm drops and the oil stops heating.',
     tryIt: [{ label: 'Cruise until lock-up', hold: 70 }],
@@ -448,6 +470,10 @@ export const thingsToTry: ThingToTry[] = [
 /** "Things to try" on the 3-speed. */
 export const threeSpeedThingsToTry: ThingToTry[] = [
   'Brake off and a gentle throttle (about 25%). Count the shifts: just two, and each one applies a single clutch.',
+  {
+    text: 'Turn on Slow-motion shifts and pull away gently: both shifts time themselves, because a one-way clutch simply lets go each time.',
+    tryIt: [{ label: 'Watch the shifts', fromRest: true, slowMotion: true, set: { throttle: 0.25 } }],
+  },
   'Watch the gearsets: in 1st both work, in 2nd the rear set fades out, and in 3rd everything turns as one block at 1:1.',
   {
     text: 'Get to 40 km/h in D and lift off: the revs drop and it rolls on. Try again in 2, then at 20 km/h in 1: now the revs stay up and it slows.',
@@ -468,6 +494,10 @@ export const threeSpeedThingsToTry: ThingToTry[] = [
 /** "Things to try" on the 6-speed. */
 export const sixSpeedThingsToTry: ThingToTry[] = [
   'Brake off and a gentle throttle (about 25%). Count the six gears and the two ink tags in every gear: each shift swaps just one.',
+  {
+    text: 'Turn on Slow-motion shifts and pull away gently: every shift is a timed handover, one clutch or brake releasing just as the next applies.',
+    tryIt: [{ label: 'Watch the shifts', fromRest: true, slowMotion: true, set: { throttle: 0.25 } }],
+  },
   'Watch 3rd: clutches A and B drive both suns together, so the Ravigneaux turns as one block.',
   'Watch 6th: the front set fades out, because it’s doing nothing and the Ravigneaux does it all.',
   {
@@ -485,6 +515,10 @@ export const sixSpeedThingsToTry: ThingToTry[] = [
 /** "Things to try" on the 8-speed. */
 export const eightSpeedThingsToTry: ThingToTry[] = [
   'Brake off and a gentle throttle (about 25%). Count the shifts all the way up to 8th, and the three ink tags in every gear.',
+  {
+    text: 'Turn on Slow-motion shifts and pull away gently: all seven shifts are timed handovers, one element releasing just as the next applies.',
+    tryIt: [{ label: 'Watch the shifts', fromRest: true, slowMotion: true, set: { throttle: 0.25 } }],
+  },
   'Watch the lock-up clutch apply at about 20 km/h, far earlier than the 4-speed’s 55.',
   {
     text: 'Hold a steady 100 km/h: about 1,400 rpm in 8th and 21 US mpg. Then try the same on the 4-speed.',

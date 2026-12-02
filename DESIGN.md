@@ -200,6 +200,12 @@ Putty track, selected segment solid ink with white text. Used for the gear lever
 ### Units
 A normal segmented control (Metric · UK · US) at the top of the Things to try panel. It changes only the live numbers; text keeps its metric figures.
 
+### Slow-motion shifts
+An Off · On segmented control under Units. Clutches, brakes and bands fade between ink and pale over a shift (mid-grey reads as "partly applied"), whether or not slow motion is on.
+
+### Shift caption
+While slow motion is on, a white pill with a soft float sits centred above the control cluster during each gear change (0.95rem, weight 650), e.g. "2 → 3, timed: the 2-4 band releases as the 3-4 clutch applies". On phones it keeps a fixed place under the gearbox, three lines tall, so the page doesn't jump at each shift; between shifts it reads "Slow motion is on: the next shift plays out here." in soft ink.
+
 ### Dropdown
 The browser's own select, lightly styled: Figtree 600, white, 2px line border turning ink on hover, 12px corners, cobalt focus ring. Used once, for "Break something" in the Things to try panel, where long option labels wouldn't fit a segmented control.
 

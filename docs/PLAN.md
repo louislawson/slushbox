@@ -153,9 +153,9 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **8. Units → v1.6** ✅ | A Metric · UK · US setting for the live readouts (speed, fuel, power), defaulting from the browser's language | Every live number follows the setting on all three gearboxes. Release v1.6.0 |
 | **9. TH350 → v1.7** ✅ | A fourth gearbox: the 3-speed TH350 in a 1973 Chevrolet C10, with its Simpson gearset and no lock-up clutch; a gearbox dropdown in the top bar | The Simpson idea can be found by playing; every gearbox reachable on a phone. Release v1.7.0 |
 | **10. "Try it" buttons → v1.8** ✅ | Buttons on the fiddly tips, with a Hold (cruise) and a Lift off helper, on all four gearboxes | The fuel, lock-up and engine-braking tips can each be set up in one click, on a phone too. Release v1.8.0 |
-| **11. Slow-motion shifts → v1.9** | Every shift fades from one element to the next; a slow-motion switch and a caption show timed against self-timed handovers on all four gearboxes | The difference between a timed and a self-timed shift can be found by playing. Release v1.9.0 |
+| **11. Slow-motion shifts → v1.9** ✅ | Every shift fades from one element to the next; a slow-motion switch and a caption show timed against self-timed handovers on all four gearboxes | The difference between a timed and a self-timed shift can be found by playing. Release v1.9.0 |
 
-v1 was released on 28 November 2026, v1.1 to v1.7 on 29 November 2026, and v1.8 on 2 December 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
+v1 was released on 28 November 2026, v1.1 to v1.7 on 29 November 2026, and v1.8 and v1.9 on 2 December 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
 ### Phase 3: ZF 8HP → v1.1
 

@@ -10,7 +10,7 @@ import {
   threeSpeedParts,
   threeSpeedThingsToTry,
 } from '../content/parts'
-import type { PartId } from '../content/parts'
+import type { PartId, ThingToTry } from '../content/parts'
 import type { Selector } from '../sim/drivetrain'
 import type { Truck } from '../sim/truck'
 import { bmw545i } from '../sim/trucks/bmw545i'
@@ -39,7 +39,7 @@ export interface GearboxView {
   focus: (id: PartId) => [number, number, number] | null
   /** Lever positions, in order. */
   selectors: readonly Selector[]
-  thingsToTry: readonly string[]
+  thingsToTry: readonly ThingToTry[]
   /** The "representative numbers" note. */
   note: string
   /** The fuel figure at a steady 100 km/h the fuel model is tuned to, in US mpg: the EPA highway figure, or a representative one when there's none. */

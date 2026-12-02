@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { startHold, stepAssist } from './assist'
+import type { Assist } from './assist'
 import { downshiftSpeed, initialState, readout, simulate, upshiftSpeed } from './drivetrain'
 import type { DriveInputs, DriveState } from './drivetrain'
 import type { Truck } from './truck'
@@ -179,15 +181,15 @@ describe('readout', () => {
   })
 })
 
-/** Hold a steady speed with a simple cruise control on the throttle, then report the readout. */
+/** Hold a steady speed with the site's own Hold helper (the "Try it" cruise control), then report the readout. */
 function cruise(kmh: number, lockup: DriveInputs['lockup'] = 'auto', truck: Truck = c1500) {
   let s = initialState(truck)
-  let throttle = 0.3
-  let integral = 0.15
+  let assist: Assist = startHold(kmh, 0)
+  let throttle = 0
   for (let t = 0; t < 120; t += 1 / 60) {
-    const err = kmh - s.speed * 3.6
-    integral = Math.min(1, Math.max(0, integral + err * 0.0005))
-    throttle = Math.min(1, Math.max(0, integral + err * 0.02))
+    const step = stepAssist(assist, s.speed * 3.6, 1 / 60)
+    assist = step.assist
+    throttle = step.throttle
     s = simulate(s, inputs({ throttle, lockup }), 1 / 60, truck)
   }
   return { state: s, readout: readout(s, inputs({ throttle, lockup }), truck) }

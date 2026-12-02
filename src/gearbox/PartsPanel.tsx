@@ -4,7 +4,7 @@ import { panelText, parts } from '../content/parts'
 import type { ConverterFault } from '../sim/drivetrain'
 import { Segmented } from '../ui/Segmented'
 import type { Units } from '../units'
-import type { PartId } from '../content/parts'
+import type { PartId, ThingToTry, TryIt } from '../content/parts'
 import styles from './Gearbox.module.css'
 
 const FAULTS: ConverterFault[] = ['none', 'statorFreewheel', 'lockupDead']
@@ -18,7 +18,9 @@ const UNITS: Units[] = ['metric', 'uk', 'us']
  */
 export function PartsPanel(props: {
   partIds: readonly PartId[]
-  thingsToTry: readonly string[]
+  thingsToTry: readonly ThingToTry[]
+  /** A tip's button was pressed. */
+  onTry: (tryIt: TryIt) => void
   note: string
   units: Units
   onUnits: (units: Units) => void
@@ -30,7 +32,7 @@ export function PartsPanel(props: {
   onSelect: (id: PartId | null) => void
   onClose: () => void
 }) {
-  const { partIds, thingsToTry, note, units, onUnits, hasLockup, fault, onFault, selected, onSelect, onClose } = props
+  const { partIds, thingsToTry, onTry, note, units, onUnits, hasLockup, fault, onFault, selected, onSelect, onClose } = props
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Move focus to the new heading so keyboard and screen-reader users land on the content.
@@ -108,9 +110,22 @@ export function PartsPanel(props: {
             </div>
           )}
           <ul className={styles.tips}>
-            {thingsToTry.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
+            {thingsToTry.map((t) =>
+              typeof t === 'string' ? (
+                <li key={t}>{t}</li>
+              ) : (
+                <li key={t.text}>
+                  {t.text}
+                  <span className={styles.tryIt}>
+                    {t.tryIt.map((b) => (
+                      <button key={b.label} type="button" onClick={() => onTry(b)}>
+                        {b.label}
+                      </button>
+                    ))}
+                  </span>
+                </li>
+              ),
+            )}
           </ul>
           <h3 className={styles.panelSubtitle}>{panelText.partsTitle}</h3>
           <ul className={styles.partList}>

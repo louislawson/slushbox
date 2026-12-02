@@ -149,6 +149,8 @@ export const faultText = {
 
 export const controlText = {
   throttle: 'Throttle',
+  /** After the throttle percentage while Hold is working it. */
+  holding: (kmh: number) => `holding ${kmh} km/h`,
   brakeOn: 'Brake on',
   brakeOff: 'Brake off',
   selector: 'Gear lever',

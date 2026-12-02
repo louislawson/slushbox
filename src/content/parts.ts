@@ -5,6 +5,25 @@
  * docs/PLAN.md; anything representative is said to be.
  */
 
+import type { DriveInputs } from '../sim/drivetrain'
+
+/**
+ * A "Try it" button on a tip (docs/PLAN.md Phase 10). Every press sets every
+ * control: D, brake off, throttle 0, Lock-up Auto and nothing broken, changed by `set`.
+ */
+export interface TryIt {
+  /** Says what it does, e.g. "Hold 100 km/h". Metric for everyone, like the tips. */
+  label: string
+  set?: Partial<Pick<DriveInputs, 'selector' | 'brake' | 'throttle' | 'lockup' | 'fault'>>
+  /** Put the truck back at rest first. */
+  fromRest?: boolean
+  /** Hold this speed in km/h, working the throttle like a cruise control. */
+  hold?: number
+}
+
+/** A tip: plain text, or text with buttons that set it up. */
+export type ThingToTry = string | { text: string; tryIt: TryIt[] }
+
 export type PartId =
   | 'converter'
   | 'impeller'
@@ -390,12 +409,21 @@ export const eightSpeedParts: PartId[] = [
 ]
 
 /** "Things to try" on the 4-speed. */
-export const thingsToTry: string[] = [
+export const thingsToTry: ThingToTry[] = [
   'Keep the brake on and floor the throttle. That’s a stall test: watch the oil churn and the heat climb.',
   'Brake off and a gentle throttle (about 25%). Watch the clutches and band swap over at each shift.',
-  'Hold a steady cruise until the lock-up clutch clicks in. The rpm drops and the oil stops heating.',
-  'Now set Lock-up to Off at cruise. The engine runs faster, the heat comes back and the fuel figure climbs.',
-  'Hold a steady 100 km/h and read the fuel: about 17 US mpg, close to the real truck. Then try 60 and 120 km/h.',
+  {
+    text: 'Hold a steady 70 km/h until the lock-up clutch clicks in. The rpm drops and the oil stops heating.',
+    tryIt: [{ label: 'Cruise until lock-up', hold: 70 }],
+  },
+  {
+    text: 'Now set Lock-up to Off at cruise. The engine runs faster, the heat comes back and the fuel figure climbs.',
+    tryIt: [{ label: 'Lock-up off at cruise', hold: 70, set: { lockup: 'off' } }],
+  },
+  {
+    text: 'Hold a steady 100 km/h and read the fuel: about 17 US mpg, close to the real truck. Then try 60 and 120 km/h.',
+    tryIt: [{ label: 'Hold 100 km/h', hold: 100 }],
+  },
   'Floor it from a standstill. It holds each gear longer and never takes 4th at full throttle, just like the real 4L60-E.',
   'Stop, then pick R. The reverse input and lo/reverse clutches take over, and the reaction set does the work.',
   'Get to 30 km/h in D and lift off: the revs drop to idle and it rolls on. Now try it in 1.',
@@ -404,31 +432,40 @@ export const thingsToTry: string[] = [
 ]
 
 /** "Things to try" on the 3-speed. */
-export const threeSpeedThingsToTry: string[] = [
+export const threeSpeedThingsToTry: ThingToTry[] = [
   'Brake off and a gentle throttle (about 25%). Count the shifts: just two, and each one applies a single clutch.',
   'Watch the gearsets: in 1st both work, in 2nd the rear set fades out, and in 3rd everything turns as one block at 1:1.',
   'Get to 40 km/h in D and lift off: the revs drop and it rolls on. Try again in 2, then at 20 km/h in 1: now the revs stay up and it slows.',
-  'Hold a steady 100 km/h: about 2,500 rpm, the converter never locks, and about 12 US mpg. Then try the same on the 4-speed.',
+  {
+    text: 'Hold a steady 100 km/h: about 2,500 rpm, the converter never locks, and about 12 US mpg. Then try the same on the 4-speed.',
+    tryIt: [{ label: 'Hold 100 km/h', hold: 100 }],
+  },
   'Keep the brake on and floor it for a stall test, then compare the stall speed with the others.',
   'Click any part to find out what it does.',
 ]
 
 /** "Things to try" on the 6-speed. */
-export const sixSpeedThingsToTry: string[] = [
+export const sixSpeedThingsToTry: ThingToTry[] = [
   'Brake off and a gentle throttle (about 25%). Count the six gears and the two ink tags in every gear: each shift swaps just one.',
   'Watch 3rd: clutches A and B drive both suns together, so the Ravigneaux turns as one block.',
   'Watch 6th: the front set fades out, because it’s doing nothing and the Ravigneaux does it all.',
   'Lift off in any gear: the revs stay up and it slows, because there are no one-way clutches to freewheel.',
   'Keep the brake on and floor it for a stall test, then compare the stall speed with the other two.',
-  'Hold a steady 100 km/h: about 1,900 rpm in 6th and 22 US mpg. It’s a lighter car than the trucks, so it isn’t a fair fuel race.',
+  {
+    text: 'Hold a steady 100 km/h: about 1,900 rpm in 6th and 22 US mpg. It’s a lighter car than the trucks, so it isn’t a fair fuel race.',
+    tryIt: [{ label: 'Hold 100 km/h', hold: 100 }],
+  },
   'Click any part to find out what it does.',
 ]
 
 /** "Things to try" on the 8-speed. */
-export const eightSpeedThingsToTry: string[] = [
+export const eightSpeedThingsToTry: ThingToTry[] = [
   'Brake off and a gentle throttle (about 25%). Count the shifts all the way up to 8th, and the three ink tags in every gear.',
   'Watch the lock-up clutch apply at about 20 km/h, far earlier than the 4-speed’s 55.',
-  'Hold a steady 100 km/h: about 1,400 rpm in 8th and 21 US mpg. Then try the same on the 4-speed.',
+  {
+    text: 'Hold a steady 100 km/h: about 1,400 rpm in 8th and 21 US mpg. Then try the same on the 4-speed.',
+    tryIt: [{ label: 'Hold 100 km/h', hold: 100 }],
+  },
   'From that cruise, floor it. It kicks straight down from 8th to 4th.',
   'Look at 1st gear: only gearset 4 is lit, because it makes 1st on its own.',
   'Keep the brake on and floor it for a stall test, then compare the stall speed with the 4-speed.',

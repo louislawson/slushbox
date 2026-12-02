@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { silenceEngineSound, updateEngineSound } from '../audio/engineSound'
 import { cardText, coastingText, controlText, faultText, phaseLines } from '../content/gearbox'
 import { panelText } from '../content/parts'
-import type { PartId } from '../content/parts'
+import type { PartId, TryIt } from '../content/parts'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import type { ConverterFault, DriveInputs, DriveReadout, LockupMode } from '../sim/drivetrain'
+import { startHold, takesOver } from '../sim/assist'
 import { solveTorques } from '../sim/solver'
 import { useLabelRegistry } from '../three/labelTypes'
 import { LabelLayer } from '../three/labels'
@@ -19,6 +20,8 @@ import { useDriveSim } from './useDriveSim'
 import type { GearboxView } from './views'
 
 const LOCKUP_MODES: LockupMode[] = ['auto', 'on', 'off']
+/** What every "Try it" button starts from before its own changes (docs/PLAN.md Phase 10). */
+const TRY_DEFAULTS: Omit<DriveInputs, 'fault'> & { fault: ConverterFault } = { throttle: 0, brake: 0, selector: 'D', lockup: 'auto', fault: 'none' }
 const rpm = (n: number) => Math.round(n).toLocaleString('en-GB')
 /** The panel's width on wide screens (22rem in Gearbox.module.css). */
 const PANEL_WIDTH_PX = 352
@@ -26,19 +29,37 @@ const PANEL_WIDTH_PX = 352
 /** A gearbox screen: the 3D gearbox, the gear card and the control cluster. */
 export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Units; onUnits: (units: Units) => void }) {
   const [inputs, setInputs] = useState<DriveInputs>({ throttle: 0, brake: 1, selector: 'D', lockup: 'auto', fault: 'none' })
-  const { state, readout } = useDriveSim(inputs, view.truck)
+  const { state, readout, throttle, assist, startAssist, stopAssist } = useDriveSim(inputs, view.truck)
   const { Scene } = view
   // Engine hum follows rpm and throttle (silent unless the visitor turned sound on).
-  useEffect(() => updateEngineSound(readout.engineRpm, inputs.throttle), [readout.engineRpm, inputs.throttle])
+  useEffect(() => updateEngineSound(readout.engineRpm, throttle), [readout.engineRpm, throttle])
   useEffect(() => silenceEngineSound, [])
   const reducedMotion = useReducedMotion()
   const controlsRef = useRef<OrbitControlsHandle | null>(null)
   const labelRegistry = useLabelRegistry()
-  const set = (patch: Partial<DriveInputs>) => setInputs((prev) => ({ ...prev, ...patch }))
   const [panelOpen, setPanelOpen] = useState(false)
   const wideLayout = useMediaQuery('(min-width: 861px)')
   const [selected, setSelected] = useState<PartId | null>(null)
   const openButtonRef = useRef<HTMLButtonElement>(null)
+  const canvasWrapRef = useRef<HTMLDivElement>(null)
+  /**
+   * Change controls. The throttle, brake or lever take over from a running
+   * helper, leaving the throttle where the helper had it, like lifting your
+   * foot off cruise control. Putting the brake on also closes the throttle.
+   */
+  const set = (patch: Partial<DriveInputs>) => {
+    const takeOver = (Object.keys(patch) as Array<keyof DriveInputs>).some(takesOver)
+    const helperThrottle = takeOver ? stopAssist() : null
+    const handBack = helperThrottle === null ? {} : { throttle: (patch.brake ?? 0) > 0 ? 0 : helperThrottle }
+    setInputs((prev) => ({ ...prev, ...handBack, ...patch }))
+  }
+  /** A tip's "Try it" button: set every control, start its helper, and bring the gearbox into view on phones. */
+  const tryIt = (t: TryIt) => {
+    setInputs({ ...TRY_DEFAULTS, ...t.set })
+    const kmh = t.hold
+    startAssist(kmh === undefined ? null : (current) => startHold(kmh, current), t.fromRest ?? false)
+    if (!wideLayout) canvasWrapRef.current?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' })
+  }
 
   // Camera focus: glide to a selected part; back to the normal view when the panel
   // closes; unchanged for whole-gearbox entries and "Back to things to try".
@@ -100,7 +121,7 @@ export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Un
   return (
     <div className={styles.layout}>
       <section className={styles.stage} aria-label="Gearbox">
-        <div className={styles.canvasWrap}>
+        <div className={styles.canvasWrap} ref={canvasWrapRef}>
           <Scene
             readout={readout}
             lockupEngaged={state.lockupEngaged}
@@ -142,6 +163,7 @@ export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Un
           <PartsPanel
             partIds={view.partIds}
             thingsToTry={view.thingsToTry}
+            onTry={tryIt}
             note={view.note}
             units={units}
             onUnits={onUnits}
@@ -168,15 +190,17 @@ export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Un
 
         <label className={styles.throttle}>
           <span className={styles.throttleLabel}>
-            {controlText.throttle} <strong>{Math.round(inputs.throttle * 100)}%</strong>
+            {controlText.throttle} <strong>{Math.round(throttle * 100)}%</strong>
+            {assist && <span className={styles.holding}> · {controlText.holding(assist.kmh)}</span>}
           </span>
+          {/* While Hold is working, the slider shows the throttle it's using; moving it takes over. */}
           <input
             type="range"
             min={0}
             max={100}
             step={1}
-            value={Math.round(inputs.throttle * 100)}
-            style={{ ['--fill' as string]: `${inputs.throttle * 100}%` }}
+            value={Math.round(throttle * 100)}
+            style={{ ['--fill' as string]: `${throttle * 100}%` }}
             onChange={(e) => set({ throttle: Number(e.target.value) / 100 })}
           />
         </label>

@@ -153,6 +153,7 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | **8. Units → v1.6** ✅ | A Metric · UK · US setting for the live readouts (speed, fuel, power), defaulting from the browser's language | Every live number follows the setting on all three gearboxes. Release v1.6.0 |
 | **9. TH350 → v1.7** ✅ | A fourth gearbox: the 3-speed TH350 in a 1973 Chevrolet C10, with its Simpson gearset and no lock-up clutch; a gearbox dropdown in the top bar | The Simpson idea can be found by playing; every gearbox reachable on a phone. Release v1.7.0 |
 | **10. "Try it" buttons → v1.8** ✅ | Buttons on the fiddly tips, with a Hold (cruise) and a Lift off helper, on all four gearboxes | The fuel, lock-up and engine-braking tips can each be set up in one click, on a phone too. Release v1.8.0 |
+| **11. Slow-motion shifts → v1.9** | Every shift fades from one element to the next; a slow-motion switch and a caption show timed against self-timed handovers on all four gearboxes | The difference between a timed and a self-timed shift can be found by playing. Release v1.9.0 |
 
 v1 was released on 28 November 2026, v1.1 to v1.7 on 29 November 2026, and v1.8 on 2 December 2026, at [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk).
 
@@ -459,10 +460,43 @@ A plain stall test, "Gentle 25%" and "Floor it" each take one or two actions by 
 | **10a. Hold** | The Hold helper and its takeover rules; the slider and label following it; the Hold buttons (the three cruise buttons on the 4-speed, Hold 100 km/h on the others) with every control set; scroll-up on phones | Tests: Hold keeps 100 km/h within about 2 km/h on all four vehicles, and taking over cancels it. The Hold buttons work on desktop and at 375 px |
 | **10b. Lift off and release** | The Lift off helper; the remaining buttons (lift-offs, Reverse, broken stator); tip wording; docs | Tests: Lift off lets go at its speed and then coasts. Every button does what its tip says. Release v1.8.0 |
 
+### Phase 11: Slow-motion shifts → v1.9
+
+**The idea.** Every shift becomes a visible handover: the old element fades out as the new one fades in. A "Slow-motion shifts" switch slows the truck down for the moment of each gear change, and a caption says what's handing over to what. The point is the contrast. In a **self-timed** shift a one-way clutch simply lets go (the 3-speed's shifts, the 4-speed's 1-2 and 3-4). In a **timed** shift one element must release just as another applies (the 4-speed's 2-3, every shift on the ZF gearboxes), which is why modern gearboxes need precise electronic control. It deepens learning goal 3 with no new 3D parts and no change to the physics. It's the visual half of the parked "clutch-to-clutch shift dynamics" idea. Released on its own as v1.9.0.
+
+**What the sources say**
+
+| Fact | Value | Label |
+|---|---|---|
+| Phases of a clutch-to-clutch shift | Fill, then a torque phase (the load passes from one clutch to the other), then an inertia phase (the engine speed changes) | [P] |
+| Getting the timing wrong | Releasing too early lets the engine flare; releasing too late ties the gearbox up and the drive sags | [P] |
+| Shift time | The ZF 8HP takes about 200 ms per shift | [P] |
+| The 4L60-E's 2-3 shift | The oil that applies the 3-4 clutch also pushes the 2-4 band's servo off, so the two are matched hydraulically | [P] |
+| Which shifts are self-timed | 3-speed: 1-2 and 2-3. 4-speed: 1-2 and 3-4 (and their downshifts). Every other shift on the four gearboxes is timed | [D] from the application charts |
+
+**Decisions**
+
+| Area | Decision |
+|---|---|
+| The fade | Always on, on all four gearboxes. Any change in the applied elements (a shift or a lever move) fades the releasing element from ink to pale and the applying one from pale to ink over 0.4 s of truck time. One length for every gearbox: it's a picture, not a measurement. The simulation still shifts instantly, and the "Changing gear" entry says so |
+| Slow motion | An Off/On "Slow-motion shifts" switch in "Things to try", under Units; off by default and not remembered. While it's on, gear changes when driving forwards run at an eighth of normal speed (about 3 s each), with the 3D parts slowed to match; the truck runs at normal speed in between. Lever moves, Park and Reverse fade but aren't slowed. Hold and Lift off keep working. The engine hum simply follows the slowed rpm |
+| The caption | While slow motion is on, one line at the bottom of the gearbox view during each gear change, from its start until 2 s after it finishes: "2 → 3, timed: the 2-4 band releases as the 3-4 clutch applies", or "1 → 2, self-timed: the 2-4 band applies and the lo/roller lets go by itself" ("takes hold by itself" on the way down). Built once for all four gearboxes from the existing element names, so the scenes' tag layouts don't change; the "applied" tags simply move to the new element at the shift. Seen on phones too, since it sits in the gearbox view |
+| Data | A small flag on each element that acts through a one-way clutch: the 4L60-E's forward clutch (with its sprag) and lo/roller, and the TH350's intermediate clutch + sprag and low roller. That's what tells a self-timed shift from a timed one |
+| Text | One new entry, "Changing gear", in every gearbox's parts list straight after the gearbox's own entry, leaving the camera where it is: self-timed against timed, flare and tie-up, the 8HP's 0.2 s, and the fade being a picture. One new tip per gearbox with a "Watch the shifts" button: slow motion on, then a gentle 25% pull-away from rest. Other buttons leave the slow-motion setting as it is, like Units |
+| Review | No finish-review round: the same parts with an in-between state. A slowed shift is checked on each gearbox on desktop and at 375 px |
+| Not in Phase 11 | Real clutch slip, revs that flare or sag, "bad timing" faults, a different shift time for each gearbox, handover tags in the scenes, a gear arrow on the readout, remembering the setting, the caption at normal speed |
+
+**Steps** (commit approval in between)
+
+| Step | What | Done when |
+|---|---|---|
+| **11a. Fade and slow motion** | Clutches, brakes and bands that fade instead of switching; the handover found from the applied elements and marked timed or self-timed; the slow-motion switch slowing truck time and the 3D parts during gear changes | Tests: the handover lists the right elements for every shift on all four gearboxes and marks the self-timed ones; slow motion stretches a gear change to about 3 s and leaves lever moves alone. Watchable on desktop and at 375 px |
+| **11b. Caption, text and release** | The shift caption, the "Changing gear" entry, a tip and "Watch the shifts" button per gearbox, docs | The difference between a timed and a self-timed shift can be found by playing, on a phone too. Release v1.9.0 |
+
 ### Later (no order yet)
 Nothing queued. New ideas start here and are judged against "educational yet fun" before they get a phase.
 
-Parked: camera presets, clutch-to-clutch shift dynamics, particle fluid, lever diagram (Advanced), scripted guided tours (Phase 10's buttons cover the cheap half), missions, cookieless analytics, slipping gearbox clutches, a seized-stator fault. Each costs a lot for what it would teach, or "Things to try" already covers it. Power-flow chevrons are parked too: the 8-speed scene doesn't draw the drums that carry power between its gearsets, so there's no honest path for them, and load dimming already does most of the teaching.
+Parked: camera presets, clutch-to-clutch shift physics (Phase 11 shows the handover as a picture), particle fluid, lever diagram (Advanced), scripted guided tours (Phase 10's buttons cover the cheap half), missions, cookieless analytics, slipping gearbox clutches, a seized-stator fault. Each costs a lot for what it would teach, or "Things to try" already covers it. Power-flow chevrons are parked too: the 8-speed scene doesn't draw the drums that carry power between its gearsets, so there's no honest path for them, and load dimming already does most of the teaching.
 
 ---
 
@@ -490,6 +524,9 @@ Parked: camera presets, clutch-to-clutch shift dynamics, particle fluid, lever d
 - GM TH350 and the Simpson gearset: https://en.wikipedia.org/wiki/Simpson_planetary_gearset · https://ateupwithmotor.com/terms-technology-definitions/simpson-gearset/view-all/ · https://www.dieselhub.com/transmission/th350.html · https://gearstar.com/blog/an-overview-of-the-gm-turbo-350-performance-transmission
 - Converter faults and the stall test: Chrysler TorqueFlite A727/A904 diagnosis guide, https://www.scribd.com/document/457579700/TORGUEFLIGHT-A727-A904-2-pdf · Ford stall-test troubleshooting, https://www.manualslib.com/manual/1187502/Ford-Corsar.html?page=526 · Toyota Camry stall test, https://www.manualslib.com/manual/1584684/Toyota-Camry.html?page=131
 - Converter components / lock-up: https://en.wikipedia.org/wiki/Torque_converter · Schaeffler symposium paper, https://www.schaeffler.com/remotemedien/media/_shared_media/08_media_library/01_publications/schaeffler_2/symposia_1/downloads_11/5_Torque_Converter_1.pdf · https://www.aa1car.com/library/torque_converters.htm
+- Shift phases, flare and tie-up: GM patent US5119695A, https://patents.google.com/patent/US5119695A/en
+- 4L60-E 2-3 shift (3-4 clutch oil releasing the 2-4 servo): US patent 5536221, https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5536221
+- ZF 8HP shift time (about 200 ms): https://en.wikipedia.org/wiki/ZF_8HP_transmission
 - Lever analogy (parked): Benford & Leising, SAE 810102, https://saemobilus.sae.org/content/810102 · ASEE teaching paper, https://peer.asee.org/using-lever-analogy-diagrams-in-teaching-compound-planetary-gear-trains.pdf
 - Interactive-explainer inspiration: Bartosz Ciechanowski, *Gears* https://ciechanow.ski/gears/ and *Internal Combustion Engine* https://ciechanow.ski/internal-combustion-engine/
 - To read: BeamNG's torque converter notes, https://wiki.beamng.com/TorqueConverter

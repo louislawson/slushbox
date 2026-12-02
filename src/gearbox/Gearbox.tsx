@@ -29,7 +29,9 @@ const PANEL_WIDTH_PX = 352
 /** A gearbox screen: the 3D gearbox, the gear card and the control cluster. */
 export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Units; onUnits: (units: Units) => void }) {
   const [inputs, setInputs] = useState<DriveInputs>({ throttle: 0, brake: 1, selector: 'D', lockup: 'auto', fault: 'none' })
-  const { state, readout, throttle, assist, startAssist, stopAssist } = useDriveSim(inputs, view.truck)
+  // Slow-motion shifts: a viewing setting, like Units, so "Try it" buttons leave it alone. Not remembered.
+  const [slowMotion, setSlowMotion] = useState(false)
+  const { state, readout, throttle, assist, timeScale, startAssist, stopAssist } = useDriveSim(inputs, view.truck, slowMotion)
   const { Scene } = view
   // Engine hum follows rpm and throttle (silent unless the visitor turned sound on).
   useEffect(() => updateEngineSound(readout.engineRpm, throttle), [readout.engineRpm, throttle])
@@ -136,6 +138,7 @@ export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Un
             labelInsetRight={panelOpen && wideLayout ? PANEL_WIDTH_PX : 0}
             focus={focus}
             resetKey={resetKey}
+            timeScale={timeScale}
           />
           <LabelLayer
             labels={labels}
@@ -169,6 +172,8 @@ export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Un
             note={view.note}
             units={units}
             onUnits={onUnits}
+            slowMotion={slowMotion}
+            onSlowMotion={setSlowMotion}
             hasLockup={view.truck.lockup !== undefined}
             fault={inputs.fault ?? 'none'}
             onFault={(fault) => set({ fault })}

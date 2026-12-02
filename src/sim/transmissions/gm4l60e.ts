@@ -29,13 +29,13 @@ export const gm4l60e: TransmissionConfig = {
   input: 'input',
   output: 'output',
   elements: {
-    forward: { kind: 'clutch', name: 'Forward clutch + forward sprag', display: 'clutch', shafts: ['Si', 'input'] },
+    forward: { kind: 'clutch', name: 'Forward clutch + forward sprag', display: 'clutch', shafts: ['Si', 'input'], oneWay: true },
     // Bypasses the forward sprag in 3, 2 and 1 so the sun is driven both ways (engine braking).
     overrun: { kind: 'clutch', name: 'Overrun clutch', display: 'clutch', shafts: ['Si', 'input'] },
     clutch34: { kind: 'clutch', name: '3-4 clutch', display: 'clutch', shafts: ['Rc', 'input'] },
     reverseInput: { kind: 'clutch', name: 'Reverse input clutch', display: 'clutch', shafts: ['Sr', 'input'] },
     band24: { kind: 'brake', name: '2-4 band', display: 'band', shaft: 'Sr' },
-    loRoller: { kind: 'brake', name: 'Lo/roller clutch', display: 'oneWay', shaft: 'Rc' },
+    loRoller: { kind: 'brake', name: 'Lo/roller clutch', display: 'oneWay', shaft: 'Rc', oneWay: true },
     loRev: { kind: 'brake', name: 'Lo/reverse clutch', display: 'brake', shaft: 'Rc' },
   },
   gears: {

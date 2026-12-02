@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { stepAssist } from '../sim/assist'
 import type { Assist } from '../sim/assist'
 import { initialState, readout, simulate } from '../sim/drivetrain'
+import { nextHandoverLeft, timeScaleFor } from '../sim/handover'
 import type { DriveInputs, DriveReadout, DriveState } from '../sim/drivetrain'
 import type { Truck } from '../sim/truck'
 
@@ -13,8 +14,10 @@ import type { Truck } from '../sim/truck'
  *
  * A running helper (Hold or Lift off) works the throttle every frame in place of
  * `inputs.throttle`; the snapshot's `throttle` is the one actually in use.
+ * With `slowMotion` on, truck time slows while each gear change plays out
+ * (the snapshot's `timeScale`, which the 3D parts follow).
  */
-export function useDriveSim(inputs: DriveInputs, truck: Truck) {
+export function useDriveSim(inputs: DriveInputs, truck: Truck, slowMotion = false) {
   const truckRef = useRef(truck)
   const inputsRef = useRef(inputs)
   useEffect(() => {
@@ -23,9 +26,15 @@ export function useDriveSim(inputs: DriveInputs, truck: Truck) {
   const stateRef = useRef<DriveState | null>(null)
   const assistRef = useRef<Assist | null>(null)
   const throttleRef = useRef(inputs.throttle)
+  const slowRef = useRef(slowMotion)
+  useEffect(() => {
+    slowRef.current = slowMotion
+  }, [slowMotion])
+  /** Truck time left in the current gear change's handover. */
+  const handoverLeftRef = useRef(0)
   const [snapshot, setSnapshot] = useState(() => {
     const state = initialState(truck)
-    return { state, readout: readout(state, inputs, truck), throttle: inputs.throttle, assist: null as Assist | null }
+    return { state, readout: readout(state, inputs, truck), throttle: inputs.throttle, assist: null as Assist | null, timeScale: 1 }
   })
 
   useEffect(() => {
@@ -37,19 +46,23 @@ export function useDriveSim(inputs: DriveInputs, truck: Truck) {
       last = now
       const t = truckRef.current
       const before = stateRef.current ?? initialState(t)
+      // Truck time: slowed while a gear change plays out in slow motion.
+      const timeScale = timeScaleFor(handoverLeftRef.current, slowRef.current)
+      const simDt = dt * timeScale
       let inp = inputsRef.current
       if (assistRef.current) {
-        const step = stepAssist(assistRef.current, before.speed * 3.6, dt)
+        const step = stepAssist(assistRef.current, before.speed * 3.6, simDt)
         assistRef.current = step.assist
         inp = { ...inp, throttle: step.throttle }
       }
       throttleRef.current = inp.throttle
-      stateRef.current = simulate(before, inp, dt, t)
+      stateRef.current = simulate(before, inp, simDt, t)
+      handoverLeftRef.current = nextHandoverLeft(before, stateRef.current, handoverLeftRef.current, simDt)
       sinceSnapshot += dt
       if (sinceSnapshot >= 1 / 15) {
         sinceSnapshot = 0
         const state = stateRef.current
-        setSnapshot({ state, readout: readout(state, inp, t), throttle: inp.throttle, assist: assistRef.current })
+        setSnapshot({ state, readout: readout(state, inp, t), throttle: inp.throttle, assist: assistRef.current, timeScale })
       }
       frame = requestAnimationFrame(tick)
     }

@@ -116,6 +116,12 @@ export const unitsText = {
   options: { metric: 'Metric', uk: 'UK', us: 'US' },
 }
 
+/** The slow-motion shifts setting (docs/PLAN.md Phase 11). */
+export const slowMotionText = {
+  label: 'Slow-motion shifts',
+  options: { off: 'Off', on: 'On' },
+}
+
 /** "Break something": the converter faults you can try (docs/PLAN.md Phase 4). */
 export const faultText = {
   label: 'Break something',

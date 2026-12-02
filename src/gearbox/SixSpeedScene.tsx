@@ -28,13 +28,13 @@ export function SixSpeedScene(props: GearboxSceneProps) {
   )
 }
 
-function Gearbox({ readout, lockupEngaged, loaded, reducedMotion, onSelect }: GearboxSceneProps) {
+function Gearbox({ readout, lockupEngaged, loaded, reducedMotion, timeScale, onSelect }: GearboxSceneProps) {
   const pick = (id: PartId, children: ReactNode) => (
     <Pick id={id} onSelect={onSelect}>
       {children}
     </Pick>
   )
-  const k = visualRate(reducedMotion)
+  const k = visualRate(reducedMotion) * timeScale // slowed with the truck during a slow-motion shift
   const sh = readout.shafts
   const engaged = new Set(readout.engaged)
   // Front set: sun held (S1), ring = input, carrier = C1 (the A and B drums).

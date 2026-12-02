@@ -1,11 +1,12 @@
 import { OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
-import { DoubleSide, Group, LatheGeometry, Vector2 } from 'three'
+import { Color, DoubleSide, Group, LatheGeometry, Mesh, MeshStandardMaterial, Vector2 } from 'three'
 import type { PartId } from '../content/parts'
 import type { DriveReadout } from '../sim/drivetrain'
+import { HANDOVER_S } from '../sim/handover'
 import { colors } from '../theme'
 import { FlowArrows } from './FlowArrows'
 import { CameraFocus } from '../three/CameraFocus'
@@ -37,7 +38,12 @@ export interface GearboxSceneProps {
   focus: [number, number, number] | null
   /** Changes when Reset view is pressed: glide back to the normal view. */
   resetKey: number
+  /** How fast truck time runs right now: below 1 while a slow-motion shift plays out. */
+  timeScale: number
 }
+
+/** Truck time's current rate, for parts that animate by themselves (the clutch and band fades). */
+const SceneTime = createContext<RefObject<number>>({ current: 1 })
 
 /** The canvas, lights, floor, labels and camera; the gearbox itself goes in as children. */
 export function SceneFrame(
@@ -47,6 +53,10 @@ export function SceneFrame(
     children: ReactNode
   },
 ) {
+  const timeScale = useRef(props.timeScale)
+  useEffect(() => {
+    timeScale.current = props.timeScale
+  }, [props.timeScale])
   return (
     <Canvas
       shadows
@@ -61,7 +71,7 @@ export function SceneFrame(
       <directionalLight position={[2, 8, 9]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-radius={6}>
         <orthographicCamera attach="shadow-camera" args={[-9, 9, 6, -6, 0.1, 40]} />
       </directionalLight>
-      {props.children}
+      <SceneTime.Provider value={timeScale}>{props.children}</SceneTime.Provider>
       <LabelProjector labels={props.labels} registry={props.labelRegistry} insetRight={props.labelInsetRight} />
       <mesh position={[0, -2.2, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[60, 60]} />
@@ -242,7 +252,30 @@ function Converter(props: {
   )
 }
 
-/** A stack of clutch plates round the shaft: solid ink when clamped (applied), a pale ghost when released. */
+const INK = new Color(colors.ink)
+const RELEASED = new Color(colors.released)
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+
+/**
+ * How applied a part looks, from 0 (released) to 1 (applied), easing towards
+ * `engaged` over one handover (HANDOVER_S of truck time), so every shift
+ * shows one element fading out as the next fades in. Calls `draw` every frame.
+ */
+function useFade(engaged: boolean, draw: (amount: number) => void) {
+  const time = useContext(SceneTime)
+  const amount = useRef(engaged ? 1 : 0)
+  useFrame((_, delta) => {
+    const step = (Math.min(delta, 0.1) * (time.current ?? 1)) / HANDOVER_S
+    const target = engaged ? 1 : 0
+    amount.current = target > amount.current ? Math.min(target, amount.current + step) : Math.max(target, amount.current - step)
+    draw(amount.current)
+  })
+}
+
+/**
+ * A stack of clutch plates round the shaft: solid ink when clamped (applied),
+ * a pale ghost when released, fading between the two at a shift.
+ */
 export function ClutchPack(props: {
   x: number
   inner: number
@@ -253,7 +286,19 @@ export function ClutchPack(props: {
   releasedAsRim?: boolean
 }) {
   const { x, inner, outer, engaged, plates = 3, releasedAsRim = false } = props
-  const gap = engaged ? 0.09 : 0.15 // plates squeeze together when the clutch applies
+  // Drawn once at the starting state; the fade moves, squeezes and recolours the plates each frame after that.
+  const [start] = useState(engaged)
+  const meshes = useRef<Array<Mesh | null>>([])
+  useFade(engaged, (a) => {
+    const gap = lerp(0.15, 0.09, a) // plates squeeze together as the clutch applies
+    meshes.current.forEach((m, i) => {
+      if (!m) return
+      m.position.x = (i - (plates - 1) / 2) * gap
+      const mat = m.material as MeshStandardMaterial
+      mat.color.lerpColors(RELEASED, INK, a)
+      mat.opacity = lerp(0.55, 1, a)
+    })
+  })
   // A flat washer with real thickness: a thin rectangle spun round the shaft.
   const plate = useMemo(() => {
     const t = 0.055
@@ -278,13 +323,23 @@ export function ClutchPack(props: {
   return (
     <group position={[x, 0, 0]}>
       {Array.from({ length: plates }, (_, i) => (
-        <mesh key={i} geometry={plate} position={[(i - (plates - 1) / 2) * gap, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>
+        <mesh
+          key={i}
+          ref={(m) => {
+            meshes.current[i] = m
+          }}
+          geometry={plate}
+          position={[(i - (plates - 1) / 2) * (start ? 0.09 : 0.15), 0, 0]}
+          rotation={[0, 0, Math.PI / 2]}
+          castShadow
+          receiveShadow
+        >
           <meshStandardMaterial
-            color={engaged ? colors.ink : colors.released}
+            color={start ? colors.ink : colors.released}
             roughness={0.7}
             side={DoubleSide}
             transparent
-            opacity={engaged ? 1 : 0.55}
+            opacity={start ? 1 : 0.55}
           />
         </mesh>
       ))}
@@ -292,17 +347,24 @@ export function ClutchPack(props: {
   )
 }
 
-/** A band: a strap round a drum, pulled tight in ink when applied, loose and pale when released. */
+/** A band: a strap round a drum, pulled tight in ink when applied, loose and pale when released, fading between at a shift. */
 export function Band({ x, engaged }: { x: number; engaged: boolean }) {
+  const [start] = useState(engaged)
+  const ref = useRef<Mesh>(null)
+  useFade(engaged, (a) => {
+    const m = ref.current
+    if (!m) return
+    const s = lerp(1, 1.02 / 1.12, a) // pulls in from 1.12 to 1.02 round the drum
+    m.scale.set(s, s, 1)
+    const mat = m.material as MeshStandardMaterial
+    mat.color.lerpColors(RELEASED, INK, a)
+    mat.opacity = lerp(0.6, 1, a)
+  })
+  const s0 = start ? 1.02 / 1.12 : 1
   return (
-    <mesh position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0.4]}>
-      <torusGeometry args={[engaged ? 1.02 : 1.12, 0.06, 12, 64, Math.PI * 1.85]} />
-      <meshStandardMaterial
-        color={engaged ? colors.ink : colors.released}
-        roughness={0.6}
-        transparent
-        opacity={engaged ? 1 : 0.6}
-      />
+    <mesh ref={ref} position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0.4]} scale={[s0, s0, 1]}>
+      <torusGeometry args={[1.12, 0.06, 12, 64, Math.PI * 1.85]} />
+      <meshStandardMaterial color={start ? colors.ink : colors.released} roughness={0.6} transparent opacity={start ? 1 : 0.6} />
     </mesh>
   )
 }

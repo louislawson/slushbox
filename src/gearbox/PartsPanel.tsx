@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { faultText, unitsText } from '../content/gearbox'
+import { faultText, slowMotionText, unitsText } from '../content/gearbox'
 import { panelText, parts } from '../content/parts'
 import type { ConverterFault } from '../sim/drivetrain'
 import { Segmented } from '../ui/Segmented'
@@ -9,6 +9,7 @@ import styles from './Gearbox.module.css'
 
 const FAULTS: ConverterFault[] = ['none', 'statorFreewheel', 'lockupDead']
 const UNITS: Units[] = ['metric', 'uk', 'us']
+const SLOW_MOTION: Array<'off' | 'on'> = ['off', 'on']
 
 /**
  * The right-hand panel. With a part selected it explains that part (plain
@@ -24,6 +25,8 @@ export function PartsPanel(props: {
   note: string
   units: Units
   onUnits: (units: Units) => void
+  slowMotion: boolean
+  onSlowMotion: (on: boolean) => void
   /** False for a gearbox without a lock-up clutch: "Lock-up won't apply" isn't offered. */
   hasLockup: boolean
   fault: ConverterFault
@@ -32,7 +35,7 @@ export function PartsPanel(props: {
   onSelect: (id: PartId | null) => void
   onClose: () => void
 }) {
-  const { partIds, thingsToTry, onTry, note, units, onUnits, hasLockup, fault, onFault, selected, onSelect, onClose } = props
+  const { partIds, thingsToTry, onTry, note, units, onUnits, slowMotion, onSlowMotion, hasLockup, fault, onFault, selected, onSelect, onClose } = props
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Move focus to the new heading so keyboard and screen-reader users land on the content.
@@ -90,6 +93,15 @@ export function PartsPanel(props: {
               options={UNITS.map((u) => ({ value: u, label: unitsText.options[u] }))}
               value={units}
               onChange={onUnits}
+            />
+          </div>
+          <div className={styles.units}>
+            <Segmented
+              name="slowMotion"
+              label={slowMotionText.label}
+              options={SLOW_MOTION.map((v) => ({ value: v, label: slowMotionText.options[v] }))}
+              value={slowMotion ? 'on' : 'off'}
+              onChange={(v) => onSlowMotion(v === 'on')}
             />
           </div>
           <label className={styles.breakIt}>

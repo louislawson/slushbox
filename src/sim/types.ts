@@ -34,8 +34,10 @@ export type ShiftElement =
       shaft: string
       /** Always applied, in every gear (e.g. the 6HP's front sun, splined to the case). Never shown as a shift element. */
       permanent?: boolean
+      /** Acts through a one-way clutch, so it lets go or takes hold by itself and its shifts need no timing. */
+      oneWay?: boolean
     }
-  | { kind: 'clutch'; name: string; display: ElementDisplay; shafts: [string, string] }
+  | { kind: 'clutch'; name: string; display: ElementDisplay; shafts: [string, string]; oneWay?: boolean }
 
 export interface TransmissionConfig {
   id: string

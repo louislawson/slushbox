@@ -36,11 +36,11 @@ export const th350: TransmissionConfig = {
   elements: {
     forward: { kind: 'clutch', name: 'Forward clutch', display: 'clutch', shafts: ['ringF', 'input'] },
     direct: { kind: 'clutch', name: 'Direct clutch', display: 'clutch', shafts: ['sun', 'input'] },
-    intermediate: { kind: 'brake', name: 'Intermediate clutch + sprag', display: 'oneWay', shaft: 'sun' },
+    intermediate: { kind: 'brake', name: 'Intermediate clutch + sprag', display: 'oneWay', shaft: 'sun', oneWay: true },
     // Manual 2 only: holds the sun both ways, so 2nd can engine-brake.
     overrunBand: { kind: 'brake', name: 'Intermediate overrun band', display: 'band', shaft: 'sun' },
     lowRev: { kind: 'brake', name: 'Low and reverse clutch', display: 'brake', shaft: 'carrierR' },
-    lowRoller: { kind: 'brake', name: 'Low roller clutch', display: 'oneWay', shaft: 'carrierR' },
+    lowRoller: { kind: 'brake', name: 'Low roller clutch', display: 'oneWay', shaft: 'carrierR', oneWay: true },
   },
   gears: {
     '1': ['forward', 'lowRoller'],

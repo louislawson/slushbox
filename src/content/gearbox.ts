@@ -151,6 +151,8 @@ export const controlText = {
   throttle: 'Throttle',
   /** After the throttle percentage while Hold is working it. */
   holding: (kmh: number) => `holding ${kmh} km/h`,
+  /** The same while Lift off is accelerating. */
+  liftingOff: (kmh: number) => `lifting off at ${kmh} km/h`,
   brakeOn: 'Brake on',
   brakeOff: 'Brake off',
   selector: 'Gear lever',

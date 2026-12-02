@@ -11,7 +11,7 @@ import type { Truck } from '../sim/truck'
  * the 3D parts integrate their own angles every frame). The truck is fixed
  * for the life of the component (switching trucks remounts the screen).
  *
- * A running helper (Hold) works the throttle every frame in place of
+ * A running helper (Hold or Lift off) works the throttle every frame in place of
  * `inputs.throttle`; the snapshot's `throttle` is the one actually in use.
  */
 export function useDriveSim(inputs: DriveInputs, truck: Truck) {

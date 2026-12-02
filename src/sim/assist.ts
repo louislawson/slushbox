@@ -2,8 +2,9 @@ import type { DriveInputs } from './drivetrain'
 
 /**
  * Driving helpers for the "Try it" buttons (docs/PLAN.md Phase 10). Hold works
- * the throttle like a simple cruise control; it only drives the existing
- * simulation, so every number on screen stays the truck's own.
+ * the throttle like a simple cruise control; Lift off drives up to a speed and
+ * lets go. They only drive the existing simulation, so every number on screen
+ * stays the truck's own.
  */
 
 /** Hold never presses harder than this, so it climbs and shifts up gently instead of kicking down. */
@@ -22,7 +23,16 @@ export interface Hold {
   integral: number
 }
 
-export type Assist = Hold
+/** Accelerating to `kmh`, after which the throttle closes and the helper ends. */
+export interface LiftOff {
+  kind: 'liftOff'
+  kmh: number
+}
+
+/** Lift off accelerates at this throttle: brisk, but no kickdown. */
+export const LIFT_OFF_THROTTLE = 0.5
+
+export type Assist = Hold | LiftOff
 
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x))
 
@@ -31,8 +41,16 @@ export function startHold(kmh: number, throttle: number): Hold {
   return { kind: 'hold', kmh, integral: clamp(throttle, 0, HOLD_MAX_THROTTLE) }
 }
 
-/** One step of a helper: the throttle it wants now, and its updated state. */
-export function stepAssist(assist: Assist, speedKmh: number, dt: number): { assist: Assist; throttle: number } {
+/** Start a lift-off at `kmh` (the truck starts from rest). */
+export function startLiftOff(kmh: number): LiftOff {
+  return { kind: 'liftOff', kmh }
+}
+
+/** One step of a helper: the throttle it wants now, and its updated state (null once it has finished). */
+export function stepAssist(assist: Assist, speedKmh: number, dt: number): { assist: Assist | null; throttle: number } {
+  if (assist.kind === 'liftOff') {
+    return speedKmh >= assist.kmh ? { assist: null, throttle: 0 } : { assist, throttle: LIFT_OFF_THROTTLE }
+  }
   const err = assist.kmh - speedKmh
   const integral = Math.abs(err) < HOLD_I_BAND_KMH ? clamp(assist.integral + err * HOLD_I * dt, 0, HOLD_MAX_THROTTLE) : assist.integral
   const throttle = clamp(integral + err * HOLD_P, 0, HOLD_MAX_THROTTLE)

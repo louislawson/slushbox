@@ -19,6 +19,8 @@ export interface TryIt {
   fromRest?: boolean
   /** Hold this speed in km/h, working the throttle like a cruise control. */
   hold?: number
+  /** From rest, accelerate to this speed in km/h, then close the throttle and coast. */
+  liftOff?: number
 }
 
 /** A tip: plain text, or text with buttons that set it up. */
@@ -425,9 +427,21 @@ export const thingsToTry: ThingToTry[] = [
     tryIt: [{ label: 'Hold 100 km/h', hold: 100 }],
   },
   'Floor it from a standstill. It holds each gear longer and never takes 4th at full throttle, just like the real 4L60-E.',
-  'Stop, then pick R. The reverse input and lo/reverse clutches take over, and the reaction set does the work.',
-  'Get to 30 km/h in D and lift off: the revs drop to idle and it rolls on. Now try it in 1.',
-  'Break the stator above, then do a stall test: the revs stall about 450 lower, and it pulls away as if it were in 2nd.',
+  {
+    text: 'Stop, then pick R. The reverse input and lo/reverse clutches take over, and the reaction set does the work.',
+    tryIt: [{ label: 'Reverse', fromRest: true, set: { selector: 'R', throttle: 0.2 } }],
+  },
+  {
+    text: 'Get to 30 km/h in D and lift off: the revs drop to idle and it rolls on. Now try it in 1.',
+    tryIt: [
+      { label: 'Lift off in D', liftOff: 30 },
+      { label: 'Lift off in 1', liftOff: 30, set: { selector: '1' } },
+    ],
+  },
+  {
+    text: 'Break the stator above, then do a stall test: the revs stall about 450 lower, and it pulls away as if it were in 2nd.',
+    tryIt: [{ label: 'Broken stator stall test', fromRest: true, set: { fault: 'statorFreewheel', brake: 1, throttle: 1 } }],
+  },
   'Click any part to find out what it does.',
 ]
 
@@ -435,7 +449,14 @@ export const thingsToTry: ThingToTry[] = [
 export const threeSpeedThingsToTry: ThingToTry[] = [
   'Brake off and a gentle throttle (about 25%). Count the shifts: just two, and each one applies a single clutch.',
   'Watch the gearsets: in 1st both work, in 2nd the rear set fades out, and in 3rd everything turns as one block at 1:1.',
-  'Get to 40 km/h in D and lift off: the revs drop and it rolls on. Try again in 2, then at 20 km/h in 1: now the revs stay up and it slows.',
+  {
+    text: 'Get to 40 km/h in D and lift off: the revs drop and it rolls on. Try again in 2, then at 20 km/h in 1: now the revs stay up and it slows.',
+    tryIt: [
+      { label: 'Lift off in D', liftOff: 40 },
+      { label: 'Lift off in 2', liftOff: 40, set: { selector: '2' } },
+      { label: 'Lift off in 1', liftOff: 20, set: { selector: '1' } },
+    ],
+  },
   {
     text: 'Hold a steady 100 km/h: about 2,500 rpm, the converter never locks, and about 12 US mpg. Then try the same on the 4-speed.',
     tryIt: [{ label: 'Hold 100 km/h', hold: 100 }],
@@ -449,7 +470,10 @@ export const sixSpeedThingsToTry: ThingToTry[] = [
   'Brake off and a gentle throttle (about 25%). Count the six gears and the two ink tags in every gear: each shift swaps just one.',
   'Watch 3rd: clutches A and B drive both suns together, so the Ravigneaux turns as one block.',
   'Watch 6th: the front set fades out, because it’s doing nothing and the Ravigneaux does it all.',
-  'Lift off in any gear: the revs stay up and it slows, because there are no one-way clutches to freewheel.',
+  {
+    text: 'Lift off in any gear: the revs stay up and it slows, because there are no one-way clutches to freewheel.',
+    tryIt: [{ label: 'Lift off at 40 km/h', liftOff: 40 }],
+  },
   'Keep the brake on and floor it for a stall test, then compare the stall speed with the other two.',
   {
     text: 'Hold a steady 100 km/h: about 1,900 rpm in 6th and 22 US mpg. It’s a lighter car than the trucks, so it isn’t a fair fuel race.',
@@ -469,8 +493,14 @@ export const eightSpeedThingsToTry: ThingToTry[] = [
   'From that cruise, floor it. It kicks straight down from 8th to 4th.',
   'Look at 1st gear: only gearset 4 is lit, because it makes 1st on its own.',
   'Keep the brake on and floor it for a stall test, then compare the stall speed with the 4-speed.',
-  'Lift off at 30 km/h: the revs stay up and it slows, because the 8-speed has no one-way clutches to freewheel.',
-  'Break the stator above, then do a stall test: the revs stall about 500 lower. Pulling away it hardly notices, because its short 1st gear and early lock-up barely need the converter.',
+  {
+    text: 'Lift off at 30 km/h: the revs stay up and it slows, because the 8-speed has no one-way clutches to freewheel.',
+    tryIt: [{ label: 'Lift off at 30 km/h', liftOff: 30 }],
+  },
+  {
+    text: 'Break the stator above, then do a stall test: the revs stall about 500 lower. Pulling away it hardly notices, because its short 1st gear and early lock-up barely need the converter.',
+    tryIt: [{ label: 'Broken stator stall test', fromRest: true, set: { fault: 'statorFreewheel', brake: 1, throttle: 1 } }],
+  },
   'Click any part to find out what it does.',
 ]
 

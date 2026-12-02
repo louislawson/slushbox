@@ -6,7 +6,7 @@ import type { PartId, TryIt } from '../content/parts'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import type { ConverterFault, DriveInputs, DriveReadout, LockupMode } from '../sim/drivetrain'
-import { startHold, takesOver } from '../sim/assist'
+import { startHold, startLiftOff, takesOver } from '../sim/assist'
 import { solveTorques } from '../sim/solver'
 import { useLabelRegistry } from '../three/labelTypes'
 import { LabelLayer } from '../three/labels'
@@ -56,8 +56,10 @@ export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Un
   /** A tip's "Try it" button: set every control, start its helper, and bring the gearbox into view on phones. */
   const tryIt = (t: TryIt) => {
     setInputs({ ...TRY_DEFAULTS, ...t.set })
-    const kmh = t.hold
-    startAssist(kmh === undefined ? null : (current) => startHold(kmh, current), t.fromRest ?? false)
+    const { hold, liftOff } = t
+    const make = hold !== undefined ? (current: number) => startHold(hold, current) : liftOff !== undefined ? () => startLiftOff(liftOff) : null
+    // A lift-off always starts from rest, so every run is the same experiment.
+    startAssist(make, (t.fromRest ?? false) || liftOff !== undefined)
     if (!wideLayout) canvasWrapRef.current?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' })
   }
 
@@ -191,7 +193,12 @@ export function Gearbox({ view, units, onUnits }: { view: GearboxView; units: Un
         <label className={styles.throttle}>
           <span className={styles.throttleLabel}>
             {controlText.throttle} <strong>{Math.round(throttle * 100)}%</strong>
-            {assist && <span className={styles.holding}> · {controlText.holding(assist.kmh)}</span>}
+            {assist && (
+              <span className={styles.holding}>
+                {' · '}
+                {assist.kind === 'hold' ? controlText.holding(assist.kmh) : controlText.liftingOff(assist.kmh)}
+              </span>
+            )}
           </span>
           {/* While Hold is working, the slider shows the throttle it's using; moving it takes over. */}
           <input

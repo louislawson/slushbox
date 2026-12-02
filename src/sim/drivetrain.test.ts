@@ -188,7 +188,7 @@ function cruise(kmh: number, lockup: DriveInputs['lockup'] = 'auto', truck: Truc
   let throttle = 0
   for (let t = 0; t < 120; t += 1 / 60) {
     const step = stepAssist(assist, s.speed * 3.6, 1 / 60)
-    assist = step.assist
+    if (step.assist) assist = step.assist // Hold never finishes by itself
     throttle = step.throttle
     s = simulate(s, inputs({ throttle, lockup }), 1 / 60, truck)
   }

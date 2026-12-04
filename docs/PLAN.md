@@ -125,7 +125,7 @@ Labels as well as colour; readable text; animation slows when the OS "reduce mot
 | UI | React. Bootstrapped from Vite's official `react-ts` template |
 | Styling | Plain CSS, no UI framework: custom properties for design tokens (shared with the 3D materials), Vite's built-in CSS Modules, native HTML controls, `@fontsource` for the typeface |
 | 3D | three.js via React Three Fiber + drei |
-| State | Zustand |
+| State | Plain React state. The simulation runs in one hook that steps the truck every frame and hands the screen a snapshot about 15 times a second, passed down as props. (Zustand was planned and installed at the start but never needed, so it was removed after v1.9) |
 | Simulation | Plain TypeScript module with no rendering dependencies |
 | Tests | Vitest. Simulation is written test-first: every published ratio in TRANSMISSION_DATA.md becomes a test |
 | Sound | Web Audio oscillator tied to engine rpm |

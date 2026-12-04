@@ -8,6 +8,8 @@ Slushbox is an educational yet fun web toy. You drive a real torque-converter au
 
 **Try it:** [slushbox.louislawson.co.uk](https://slushbox.louislawson.co.uk). It works in any modern browser, on a phone too.
 
+**Read the write-up:** [louislawson.co.uk/projects/slushbox](https://louislawson.co.uk/projects/slushbox/)
+
 ## Four gearboxes, forty years apart
 
 | Gearbox | Vehicle | What to look for |
@@ -74,7 +76,7 @@ Vite, TypeScript, React, three.js (React Three Fiber and drei), plain CSS Module
 
 ## About
 
-By Louis Lawson. A write-up will appear on [louislawson.co.uk](https://louislawson.co.uk).
+By Louis Lawson. The project's write-up is on [louislawson.co.uk](https://louislawson.co.uk/projects/slushbox/).
 
 ## Licence
 

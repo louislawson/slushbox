@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Vite + TypeScript + React, with three.js via React Three Fiber + drei for the 3D scene. Zustand for state, Vitest for the simulation tests, Web Audio for sound. The simulation is a plain TypeScript module with no rendering dependencies. Deployed as a static build to Azure Static Web Apps from a public GitHub repo. The project is documented on louislawson.co.uk. Full detail: docs/PLAN.md section 7.
+Vite + TypeScript + React, with three.js via React Three Fiber + drei for the 3D scene. Zustand for state, Vitest for the simulation tests, Web Audio for sound. The simulation is a plain TypeScript module with no rendering dependencies. Deployed as a static build to Azure Static Web Apps from a public GitHub repo. The project is documented at https://louislawson.co.uk/projects/slushbox/. Full detail: docs/PLAN.md section 7.
 
 ## Users
 
